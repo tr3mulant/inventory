@@ -65,4 +65,18 @@ return [
      */
     'sku_separator' => '',
 
+    /*
+     *--------------------------------------------------------------------------
+     * Auto-load Migrations
+     *--------------------------------------------------------------------------
+     *
+     * If true, migrations will be loaded automatically from the package.
+     * If false (default), you should publish migrations to your project:
+     * php artisan vendor:publish --tag=migrations
+     *
+     * Set to false for multi-tenant setups or when you need migrations
+     * in a specific location.
+     *
+    */
+    'load_migrations' => false,
 ];

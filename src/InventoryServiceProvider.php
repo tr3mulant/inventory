@@ -55,26 +55,28 @@ class InventoryServiceProvider extends ServiceProvider
         /*
             * Load the inventory translations from the inventory lang folder
             */
-        $this->loadTranslationsFrom(__DIR__.'/lang', 'inventory');
+        $this->loadTranslationsFrom(__DIR__ . '/lang', 'inventory');
 
         /*
             * Assign the configuration as publishable, and tag it as 'config'
             */
         $this->publishes([
-            __DIR__.'/config/config.php' => config_path('inventory.php'),
+            __DIR__ . '/config/config.php' => config_path('inventory.php'),
         ], 'config');
 
-        /*
-            * Assign the migrations as publishable, and tag it as 'migrations'
-            */
-        // $this->publishes([
-        //     __DIR__.'/migrations/' => base_path('database/migrations'),
-        // ], 'migrations');
+        /**
+         * Assign the migrations as publishable, and tag it as 'migrations'
+         */
+        $this->publishes([
+            __DIR__ . '/migrations/' => base_path('database/migrations'),
+        ], 'migrations');
 
         /**
-         * Load migrations
+         * Load migrations if configured
          */
-        $this->loadMigrationsFrom(__DIR__.'/migrations');
+        if (config('inventory.load_migrations', false)) {
+            $this->loadMigrationsFrom(__DIR__ . '/migrations');
+        }
     }
 
     /**
@@ -123,7 +125,7 @@ class InventoryServiceProvider extends ServiceProvider
         /*
          * Include the helpers file
          */
-        include __DIR__.'/helpers.php';
+        include __DIR__ . '/helpers.php';
     }
 
     /**
