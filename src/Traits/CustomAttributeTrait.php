@@ -323,9 +323,9 @@ trait CustomAttributeTrait
      */
     public function setCustomAttribute($identifier, $value, $type = null)
     {
-        try {
-            $attr = $this->resolveCustomAttributeObject($identifier);
+        $attr = $this->resolveCustomAttributeObject($identifier);
 
+        try {
             if (is_null($value) && $attr->required) {
                 throw new RequiredCustomAttributeException('Cannot set required attribute to null');
             }
@@ -461,7 +461,7 @@ trait CustomAttributeTrait
 
             $attrValObj = $this->customAttributeValues()
                 ->where('custom_attribute_id', $attrObj->getKey())
-                ->get()->first();
+                ->first();
 
             return $attrValObj;
         } catch (\Exception $e) {

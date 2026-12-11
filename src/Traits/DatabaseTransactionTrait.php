@@ -25,30 +25,30 @@ trait DatabaseTransactionTrait
     /**
      * Alias for beginning a database transaction.
      *
-     * @return mixed
+     * @return void
      */
     protected function dbStartTransaction()
     {
-        return DB::beginTransaction();
+        DB::beginTransaction();
     }
 
     /**
      * Alias for committing a database transaction.
      *
-     * @return mixed
+     * @return void
      */
     protected function dbCommitTransaction()
     {
-        return DB::commit();
+        DB::commit();
     }
 
     /**
      * Alias for rolling back a transaction.
      *
-     * @return mixed
+     * @return void
      */
     protected function dbRollbackTransaction()
     {
-        return DB::rollback();
+        DB::rollback();
     }
 }

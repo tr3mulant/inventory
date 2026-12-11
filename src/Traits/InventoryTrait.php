@@ -302,13 +302,7 @@ trait InventoryTrait
                 /*
                  * We want to make sure stock doesn't exist on the specified location already
                  */
-                if ($this->getStockFromLocation($location)) {
-                    $message = Lang::get('inventory::exceptions.StockAlreadyExistsException', [
-                        'location' => $location->name,
-                    ]);
-
-                    throw new StockAlreadyExistsException($message);
-                }
+                $this->getStockFromLocation($location);
             } catch (StockNotFoundException $e) {
                 /*
                  * Create a new stock model instance
@@ -324,6 +318,12 @@ trait InventoryTrait
 
                 return $stock;
             }
+
+            $message = Lang::get('inventory::exceptions.StockAlreadyExistsException', [
+                'location' => $location->name,
+            ]);
+
+            throw new StockAlreadyExistsException($message);
         } else {
             $message = Lang::get('inventory::exceptions.IsParentException', [
                 'parentName' => $this->name,

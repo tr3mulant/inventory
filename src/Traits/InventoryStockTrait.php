@@ -170,9 +170,9 @@ trait InventoryStockTrait
      */
     public function updateQuantity($quantity, $reason = '', $cost = 0)
     {
-        if ($this->isValidQuantity($quantity)) {
-            return $this->processUpdateQuantityOperation($quantity, $reason, $cost);
-        }
+        $this->isValidQuantity($quantity);
+
+        return $this->processUpdateQuantityOperation($quantity, $reason, $cost);
     }
 
     /**
@@ -201,9 +201,10 @@ trait InventoryStockTrait
      */
     public function take($quantity, $reason = '', $cost = 0)
     {
-        if ($this->isValidQuantity($quantity) && $this->hasEnoughStock($quantity)) {
-            return $this->processTakeOperation($quantity, $reason, $cost);
-        }
+        $this->isValidQuantity($quantity);
+        $this->hasEnoughStock($quantity);
+
+        return $this->processTakeOperation($quantity, $reason, $cost);
     }
 
     /**
@@ -231,9 +232,9 @@ trait InventoryStockTrait
      */
     public function put($quantity, $reason = '', $cost = 0)
     {
-        if ($this->isValidQuantity($quantity)) {
-            return $this->processPutOperation($quantity, $reason, $cost);
-        }
+        $this->isValidQuantity($quantity);
+
+        return $this->processPutOperation($quantity, $reason, $cost);
     }
 
     /**
