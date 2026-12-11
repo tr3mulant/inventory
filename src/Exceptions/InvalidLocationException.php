@@ -5,6 +5,4 @@ namespace Stevebauman\Inventory\Exceptions;
 /**
  * Class InvalidLocationException.
  */
-class InvalidLocationException extends \Exception
-{
-}
+class InvalidLocationException extends \Exception {}

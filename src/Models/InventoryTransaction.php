@@ -2,8 +2,10 @@
 
 namespace Stevebauman\Inventory\Models;
 
-use Stevebauman\Inventory\Traits\InventoryTransactionTrait;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Stevebauman\Inventory\Interfaces\StateableInterface;
+use Stevebauman\Inventory\Traits\InventoryTransactionTrait;
 
 /**
  * Class InventoryTransaction.
@@ -25,7 +27,7 @@ class InventoryTransaction extends BaseModel implements StateableInterface
     /**
      * The belongsTo stock relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function stock()
     {
@@ -35,7 +37,7 @@ class InventoryTransaction extends BaseModel implements StateableInterface
     /**
      * The hasMany histories relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function histories()
     {

@@ -2,6 +2,9 @@
 
 namespace Stevebauman\Inventory\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 /**
  * Class CustomAttribute.
  */
@@ -25,25 +28,25 @@ class CustomAttribute extends BaseModel
     ];
 
     /**
-	 * The BelongsToMany customAttributes relationship.
-	 *
-	 * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
-	 */
+     * The BelongsToMany customAttributes relationship.
+     *
+     * @return BelongsToMany
+     */
     public function inventories()
     {
         return $this->belongsToMany(Inventory::class, 'custom_attribute_values', 'custom_attribute_id', 'inventory_id')
-            ->withPivot("string_val", "num_val", "date_val")
-            ->as("values")
+            ->withPivot('string_val', 'num_val', 'date_val')
+            ->as('values')
             // ->using(CustomAttributeValue::class)
             ->withTimestamps();
     }
 
     /**
      * The belongsToMany customAttributeValues relationship.
-     * 
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     *
+     * @return HasMany
      */
-    public function customAttributeValues() 
+    public function customAttributeValues()
     {
         return $this->hasMany(CustomAttributeValue::class, 'custom_attribute_id');
     }

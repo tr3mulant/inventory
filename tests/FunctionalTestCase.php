@@ -2,27 +2,28 @@
 
 namespace Stevebauman\Inventory\Tests;
 
+use Faker\Factory;
 use Illuminate\Database\Capsule\Manager as DB;
+use Illuminate\Database\Eloquent\Model as Eloquent;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Config;
 use Orchestra\Testbench\TestCase;
+use Stevebauman\Inventory\InventoryServiceProvider;
+use Stevebauman\Inventory\Models\Category;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\Location;
 use Stevebauman\Inventory\Models\Metric;
-use Stevebauman\Inventory\Models\Category;
 use Stevebauman\Inventory\Models\Supplier;
-use Stevebauman\Inventory\InventoryServiceProvider;
-use Illuminate\Database\Eloquent\Model as Eloquent;
-use Faker\Factory;
 
 class FunctionalTestCase extends TestCase
 {
-
     protected static $db = null;
+
     protected static $connection = null;
 
     protected static $migrated = false;
-    
+
     public static $faker = null;
 
     protected function setUp(): void
@@ -36,7 +37,7 @@ class FunctionalTestCase extends TestCase
         // $this->configureDatabase();
         // $this->migrateTables();
     }
-    
+
     public static function setUpBeforeClass(): void
     {
         FunctionalTestCase::$faker = Factory::create();
@@ -57,8 +58,7 @@ class FunctionalTestCase extends TestCase
     /**
      * Get package providers.
      *
-     * @param  \Illuminate\Foundation\Application  $app
-     *
+     * @param  Application  $app
      * @return array
      */
     protected function getPackageProviders($app)
@@ -73,9 +73,9 @@ class FunctionalTestCase extends TestCase
         // Setup default database to use sqlite :memory:
         $app['config']->set('database.default', 'testbench');
         $app['config']->set('database.connections.testbench', [
-            'driver'   => 'sqlite',
+            'driver' => 'sqlite',
             'database' => ':memory:',
-            'prefix'   => '',
+            'prefix' => '',
         ]);
         $app['config']->set('inventory.load_migrations', true);
     }
@@ -89,12 +89,12 @@ class FunctionalTestCase extends TestCase
     {
         // if(!FunctionalTestCase::$migrated) {
 
-            // echo "Running database migrations...\n";
-            // $this->loadLaravelMigrations();
-        $this->loadMigrationsFrom(__DIR__ . '/test_migrations');
+        // echo "Running database migrations...\n";
+        // $this->loadLaravelMigrations();
+        $this->loadMigrationsFrom(__DIR__.'/test_migrations');
         $this->artisan('migrate', ['--database' => 'testbench'])->run();
 
-            // FunctionalTestCase::$migrated = true;
+        // FunctionalTestCase::$migrated = true;
         // }
 
         // $this->beforeApplicationDestroyed(function() {
@@ -106,9 +106,9 @@ class FunctionalTestCase extends TestCase
     {
         $db = FunctionalTestCase::$db;
         $connection = FunctionalTestCase::$connection;
-        
-        if (!$db && !$connection) {
-            $db = new DB();
+
+        if (! $db && ! $connection) {
+            $db = new DB;
 
             $db->addConnection([
                 // 'driver' => 'mysql',
@@ -126,14 +126,14 @@ class FunctionalTestCase extends TestCase
             $connection = $db->getConnection('default');
 
             $db->bootEloquent();
-    
-            $db->setAsGlobal();   
+
+            $db->setAsGlobal();
         }
     }
 
     private static function migrateTables()
     {
-        if (!DB::schema()->hasTable('users')) {
+        if (! DB::schema()->hasTable('users')) {
             DB::schema()->create('users', function ($table) {
                 $table->id();
                 $table->string('name');
@@ -205,7 +205,7 @@ class FunctionalTestCase extends TestCase
                     ->onUpdate('restrict')
                     ->onDelete('cascade');
             });
-    
+
             DB::schema()->create('inventory_stocks', function ($table) {
                 $table->id();
                 $table->timestamps();
@@ -235,7 +235,7 @@ class FunctionalTestCase extends TestCase
                     ->onUpdate('restrict')
                     ->onDelete('cascade');
             });
-      
+
             DB::schema()->create('inventory_stock_movements', function ($table) {
                 $table->id();
                 $table->timestamps();
@@ -254,7 +254,7 @@ class FunctionalTestCase extends TestCase
                     ->onUpdate('restrict')
                     ->onDelete('set null');
             });
-        
+
             DB::schema()->create('suppliers', function ($table) {
                 $table->id();
                 $table->timestamps();
@@ -276,7 +276,7 @@ class FunctionalTestCase extends TestCase
             DB::schema()->create('inventory_suppliers', function ($table) {
                 $table->id();
                 $table->timestamps();
-        
+
                 $table->string('supplier_sku')->nullable();
 
                 $table->foreignId('inventory_id')->unsigned();
@@ -338,7 +338,7 @@ class FunctionalTestCase extends TestCase
 
             DB::schema()->table('inventories', function ($table) {
                 $table->foreignId('parent_id')->unsigned()->nullable()->after('id');
-    
+
                 $table->foreign('parent_id')->references('id')->on('inventories')
                     ->onUpdate('restrict')
                     ->onDelete('cascade');
@@ -388,12 +388,12 @@ class FunctionalTestCase extends TestCase
                 $table->boolean('reserved');
                 $table->boolean('required');
                 $table->enum('display_type', [
-                    'dropdown', 
-                    'string', 
-                    'currency', 
-                    'decimal', 
-                    'integer', 
-                    'date', 
+                    'dropdown',
+                    'string',
+                    'currency',
+                    'decimal',
+                    'integer',
+                    'date',
                     'time',
                     'longText',
                 ]);
@@ -409,7 +409,7 @@ class FunctionalTestCase extends TestCase
 
             });
 
-            DB::schema()->create('custom_attribute_values', function($table) {
+            DB::schema()->create('custom_attribute_values', function ($table) {
                 $table->id();
                 $table->foreignId('inventory_id');
                 $table->foreignId('custom_attribute_id');
@@ -432,7 +432,7 @@ class FunctionalTestCase extends TestCase
      *
      * @return void
      */
-    protected static function dropTables() 
+    protected static function dropTables()
     {
         DB::schema()->dropAllTables();
     }
@@ -443,8 +443,6 @@ class FunctionalTestCase extends TestCase
     }
 
     /**
-     * @param array $attributes
-     *
      * @return Inventory
      */
     protected function newInventory(array $attributes = [])
@@ -511,7 +509,7 @@ class FunctionalTestCase extends TestCase
     {
         return Supplier::create([
             'name' => 'Supplier',
-            'code' => 'SP' . FunctionalTestCase::$faker->unique()->numberBetween(10, 1000),
+            'code' => 'SP'.FunctionalTestCase::$faker->unique()->numberBetween(10, 1000),
             'address' => '123 Fake St',
             'zip_code' => '12345',
             'region' => 'ON',
@@ -534,7 +532,7 @@ class FunctionalTestCase extends TestCase
 
         $location = $this->newLocation();
 
-        $stock = new InventoryStock();
+        $stock = new InventoryStock;
         $stock->inventory_id = $item->id;
         $stock->location_id = $location->id;
         $stock->quantity = 20;

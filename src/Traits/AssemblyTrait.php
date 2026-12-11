@@ -2,10 +2,13 @@
 
 namespace Stevebauman\Inventory\Traits;
 
-use Stevebauman\Inventory\Exceptions\InvalidPartException;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Cache;
+use Stevebauman\Inventory\Exceptions\InvalidPartException;
+use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
 
 /**
  * Class AssemblyTrait.
@@ -22,14 +25,14 @@ trait AssemblyTrait
     /**
      * The hasMany assemblies relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     abstract public function assemblies();
 
     /**
      * The belongsToMany recursive assemblies relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     public function assembliesRecursive()
     {
@@ -64,7 +67,7 @@ trait AssemblyTrait
      * it exists inside the cache. Returns false
      * otherwise.
      *
-     * @return bool|\Illuminate\Database\Eloquent\Collection
+     * @return bool|Collection
      */
     public function getCachedAssemblyItems()
     {
@@ -91,16 +94,15 @@ trait AssemblyTrait
      * is true, the entire nested assemblies collection
      * is returned.
      *
-     * @param bool $recursive
-     *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @param  bool  $recursive
+     * @return Collection
      */
     public function getAssemblyItems($recursive = true)
     {
         if ($recursive) {
             $results = $this->getCachedAssemblyItems();
 
-            if (!$results) {
+            if (! $results) {
                 $results = $this->assembliesRecursive;
 
                 /*
@@ -120,9 +122,8 @@ trait AssemblyTrait
      * Returns all of the assemblies items in an
      * easy to work with array.
      *
-     * @param bool $recursive
-     * @param int  $depth
-     *
+     * @param  bool  $recursive
+     * @param  int  $depth
      * @return array
      */
     public function getAssemblyItemsList($recursive = true, $depth = 0)
@@ -158,18 +159,15 @@ trait AssemblyTrait
     /**
      * Adds an item to the current assembly.
      *
-     * @param Model            $part
-     * @param int|float|string $quantity
-     * @param array            $extra
-     *
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidQuantityException
-     *
+     * @param  int|float|string  $quantity
      * @return $this
+     *
+     * @throws InvalidQuantityException
      */
     public function addAssemblyItem(Model $part, $quantity = 1, array $extra = [])
     {
         if ($this->isValidQuantity($quantity)) {
-            if (!$this->is_assembly) {
+            if (! $this->is_assembly) {
                 $this->makeAssembly();
             }
 
@@ -197,13 +195,10 @@ trait AssemblyTrait
     /**
      * Adds multiple parts to the current items assembly.
      *
-     * @param array            $parts
-     * @param int|float|string $quantity
-     * @param array            $extra
-     *
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidQuantityException
-     *
+     * @param  int|float|string  $quantity
      * @return int
+     *
+     * @throws InvalidQuantityException
      */
     public function addAssemblyItems(array $parts, $quantity = 1, array $extra = [])
     {
@@ -224,13 +219,11 @@ trait AssemblyTrait
      * Updates the inserted parts quantity for the current
      * item's assembly.
      *
-     * @param int|string|Model $part
-     * @param int|float|string $quantity
-     * @param array            $extra
-     *
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidQuantityException
-     *
+     * @param  int|string|Model  $part
+     * @param  int|float|string  $quantity
      * @return $this|bool
+     *
+     * @throws InvalidQuantityException
      */
     public function updateAssemblyItem($part, $quantity = 1, array $extra = [])
     {
@@ -261,13 +254,10 @@ trait AssemblyTrait
     /**
      * Updates multiple parts with the specified quantity.
      *
-     * @param array            $parts
-     * @param int|float|string $quantity
-     * @param array            $extra
-     *
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidQuantityException
-     *
+     * @param  int|float|string  $quantity
      * @return int
+     *
+     * @throws InvalidQuantityException
      */
     public function updateAssemblyItems(array $parts, $quantity, array $extra = [])
     {
@@ -288,8 +278,7 @@ trait AssemblyTrait
      * Removes the specified part from
      * the current items assembly.
      *
-     * @param int|string|Model $part
-     *
+     * @param  int|string|Model  $part
      * @return bool
      */
     public function removeAssemblyItem($part)
@@ -311,7 +300,6 @@ trait AssemblyTrait
     /**
      * Removes multiple parts from the current items assembly.
      *
-     * @param array $parts
      *
      * @return int
      */
@@ -334,7 +322,6 @@ trait AssemblyTrait
      * Scopes the current query to only retrieve
      * inventory items that are an assembly.
      *
-     * @param $query
      *
      * @return mixed
      */
@@ -348,7 +335,6 @@ trait AssemblyTrait
      * does not contain the current item. This
      * prevents infinite recursion.
      *
-     * @param Model $part
      *
      * @return bool
      *
@@ -374,8 +360,8 @@ trait AssemblyTrait
      * from the assemblies item list to verify that
      * it does not equal the current items ID.
      *
-     * @param mixed      $value
-     * @param int|string $key
+     * @param  mixed  $value
+     * @param  int|string  $key
      *
      * @throws InvalidPartException
      */

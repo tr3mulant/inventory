@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * @codeCoverageIgnore
@@ -23,12 +23,12 @@ class CreateCustomAttributesTables extends Migration
             $table->boolean('required');
             $table->enum('display_type', [
                 'boolean',
-                'dropdown', 
-                'string', 
-                'currency', 
-                'decimal', 
-                'integer', 
-                'date', 
+                'dropdown',
+                'string',
+                'currency',
+                'decimal',
+                'integer',
+                'date',
                 'time',
                 'longText',
             ]);
@@ -44,7 +44,7 @@ class CreateCustomAttributesTables extends Migration
 
         });
 
-        Schema::create('custom_attribute_values', function(Blueprint $table) {
+        Schema::create('custom_attribute_values', function (Blueprint $table) {
             $table->id();
             $table->foreignId('inventory_id');
             $table->foreignId('custom_attribute_id');

@@ -2,13 +2,13 @@
 
 namespace Stevebauman\Inventory\Tests;
 
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
-use Stevebauman\Inventory\Models\Location;
-use Stevebauman\Inventory\Models\InventoryStock;
-use Stevebauman\Inventory\Models\Inventory;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Models\Inventory;
+use Stevebauman\Inventory\Models\InventoryStock;
+use Stevebauman\Inventory\Models\Location;
 use Stevebauman\Inventory\Traits\InventoryStockTrait;
 
 /**
@@ -17,14 +17,14 @@ use Stevebauman\Inventory\Traits\InventoryStockTrait;
 #[CoversTrait(InventoryStockTrait::class)]
 class InventoryStockTest extends FunctionalTestCase
 {
-    public function testInventoryStockCreation()
+    public function test_inventory_stock_creation()
     {
         $stock = $this->newInventoryStock();
 
         $this->assertEquals(20, $stock->quantity);
     }
 
-    public function testStockPut()
+    public function test_stock_put()
     {
         $stock = $this->newInventoryStock();
 
@@ -36,7 +36,7 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals(30, $stock->quantity);
     }
 
-    public function testStockTake()
+    public function test_stock_take()
     {
         $stock = $this->newInventoryStock();
 
@@ -50,7 +50,7 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals(15, $stock->cost);
     }
 
-    public function testStockMove()
+    public function test_stock_move()
     {
         $stock = $this->newInventoryStock();
 
@@ -64,7 +64,7 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals($newLocation->id, $stock->location_id);
     }
 
-    public function testStockIsValidQuantitySuccess()
+    public function test_stock_is_valid_quantity_success()
     {
         $stock = $this->newInventoryStock();
 
@@ -77,7 +77,7 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertTrue($stock->isValidQuantity('15000000'));
     }
 
-    public function testStockIsValidQuantityFailure()
+    public function test_stock_is_valid_quantity_failure()
     {
         $stock = $this->newInventoryStock();
 
@@ -88,14 +88,14 @@ class InventoryStockTest extends FunctionalTestCase
         $stock->isValidQuantity('5.000.00');
     }
 
-    public function testInvalidMovementException()
+    public function test_invalid_movement_exception()
     {
         $stock = $this->newInventoryStock();
 
         Lang::shouldReceive('get')
             ->once()
             ->with('inventory::exceptions.InvalidMovementException', [
-                'movement' => 'testing'
+                'movement' => 'testing',
             ])
             ->andReturn('Movement testing is invalid');
 
@@ -104,7 +104,7 @@ class InventoryStockTest extends FunctionalTestCase
         $stock->getMovement('testing');
     }
 
-    public function testUpdateStockQuantity()
+    public function test_update_stock_quantity()
     {
         $stock = $this->newInventoryStock();
 
@@ -113,7 +113,7 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals(10, $stock->quantity);
     }
 
-    public function testUpdateStockQuantityFailure()
+    public function test_update_stock_quantity_failure()
     {
         $stock = $this->newInventoryStock();
 
@@ -122,7 +122,7 @@ class InventoryStockTest extends FunctionalTestCase
         $stock->updateQuantity(-100);
     }
 
-    public function testNotEnoughStockException()
+    public function test_not_enough_stock_exception()
     {
         $stock = $this->newInventoryStock();
 
@@ -132,14 +132,14 @@ class InventoryStockTest extends FunctionalTestCase
                 'quantity' => 1000,
                 'available' => $stock->quantity,
             ])
-            ->andReturn('Movement testing is invalid');;
+            ->andReturn('Movement testing is invalid');
 
         $this->expectException('Stevebauman\Inventory\Exceptions\NotEnoughStockException');
 
         $stock->take(1000);
     }
 
-    public function testStockAlreadyExistsException()
+    public function test_stock_already_exists_exception()
     {
         $stock = $this->newInventoryStock();
 
@@ -150,7 +150,7 @@ class InventoryStockTest extends FunctionalTestCase
         Lang::shouldReceive('get')
             ->once()
             ->with('inventory::exceptions.StockAlreadyExistsException', [
-                'location' => $location->name
+                'location' => $location->name,
             ])
             ->andReturn("Stock already exists on location $location->name");
 
@@ -159,7 +159,7 @@ class InventoryStockTest extends FunctionalTestCase
         $item->createStockOnLocation($stock->inventory_id, $location);
     }
 
-    public function testStockNotFoundException()
+    public function test_stock_not_found_exception()
     {
         $item = $this->newInventory();
 
@@ -168,7 +168,7 @@ class InventoryStockTest extends FunctionalTestCase
         Lang::shouldReceive('get')
             ->once()
             ->with('inventory::exceptions.StockNotFoundException', [
-                'location' => $location->name
+                'location' => $location->name,
             ])
             ->andReturn("No stock was found from location $location->name");
 
@@ -177,7 +177,7 @@ class InventoryStockTest extends FunctionalTestCase
         $item->getStockFromLocation($location);
     }
 
-    public function testInventoryTakeFromManyLocations()
+    public function test_inventory_take_from_many_locations()
     {
         $newStock = $this->newInventoryStock();
 
@@ -192,7 +192,7 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals(10, $stock->quantity);
     }
 
-    public function testInventoryAddToManyLocations()
+    public function test_inventory_add_to_many_locations()
     {
         $newStock = $this->newInventoryStock();
 
@@ -207,7 +207,7 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals(30, $stock->quantity);
     }
 
-    public function testInventoryMoveItemStock()
+    public function test_inventory_move_item_stock()
     {
         $newStock = $this->newInventoryStock();
 
@@ -224,7 +224,7 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals($locationTo->id, $stock->location_id);
     }
 
-    public function testInventoryGetTotalStock()
+    public function test_inventory_get_total_stock()
     {
         $stock = $this->newInventoryStock();
 
@@ -233,7 +233,7 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals(20, $item->getTotalStock());
     }
 
-    public function testInventoryInvalidLocationException()
+    public function test_inventory_invalid_location_exception()
     {
         $stock = $this->newInventoryStock();
 
@@ -250,7 +250,7 @@ class InventoryStockTest extends FunctionalTestCase
         $item->getStockFromLocation('testing');
     }
 
-    public function testInventoryStockNewTransaction()
+    public function test_inventory_stock_new_transaction()
     {
         $stock = $this->newInventoryStock();
 
@@ -259,7 +259,7 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertInstanceOf('Stevebauman\Inventory\Interfaces\StateableInterface', $transaction);
     }
 
-    public function testRollbackStockMovement()
+    public function test_rollback_stock_movement()
     {
         $stock = $this->newInventoryStock();
         $initialQuantity = $stock->quantity;
@@ -313,13 +313,13 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals($initialQuantity, $stock->quantity);
     }
 
-    public function testNumericLocation()
+    public function test_numeric_location()
     {
         $location = $this->newLocation();
 
         $item = $this->newInventory();
 
-        $item->createStockOnLocation(42, $location->id, "New stuff");
+        $item->createStockOnLocation(42, $location->id, 'New stuff');
 
         $newQuantity = $item->getTotalStock();
 

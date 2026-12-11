@@ -3,9 +3,9 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Cancelled Test
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionCancelledTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionCancelAfterReserved()
+    public function test_inventory_transaction_cancel_after_reserved()
     {
         $transaction = $this->newTransaction();
 
@@ -23,7 +23,7 @@ class InventoryTransactionCancelledTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_CANCELLED, $transaction->state);
     }
 
-    public function testInventoryTransactionCancelAfterOnHold()
+    public function test_inventory_transaction_cancel_after_on_hold()
     {
         $transaction = $this->newTransaction();
 
@@ -37,7 +37,7 @@ class InventoryTransactionCancelledTest extends FunctionalTestCase
         $this->assertEquals(20, $stock->quantity);
     }
 
-    public function testInventoryTransactionCancelAfterCheckout()
+    public function test_inventory_transaction_cancel_after_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -51,7 +51,7 @@ class InventoryTransactionCancelledTest extends FunctionalTestCase
         $this->assertEquals(20, $stock->quantity);
     }
 
-    public function testInventoryTransactionCancelAfterBackOrder()
+    public function test_inventory_transaction_cancel_after_back_order()
     {
         $transaction = $this->newTransaction();
 
@@ -61,7 +61,7 @@ class InventoryTransactionCancelledTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_CANCELLED, $transaction->state);
     }
 
-    public function testInventoryTransactionCancelAfterOrdered()
+    public function test_inventory_transaction_cancel_after_ordered()
     {
         $transaction = $this->newTransaction();
 
@@ -71,7 +71,7 @@ class InventoryTransactionCancelledTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_CANCELLED, $transaction->state);
     }
 
-    public function testInventoryTransactionCancelAfterOpened()
+    public function test_inventory_transaction_cancel_after_opened()
     {
         $transaction = $this->newTransaction();
 
@@ -81,7 +81,7 @@ class InventoryTransactionCancelledTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_CANCELLED, $transaction->state);
     }
 
-    public function testInventoryTransactionCancelAfterCancelFailure()
+    public function test_inventory_transaction_cancel_after_cancel_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -90,7 +90,7 @@ class InventoryTransactionCancelledTest extends FunctionalTestCase
         $transaction->cancel()->cancel();
     }
 
-    public function testInventoryTransactionCancelledDefaultReason()
+    public function test_inventory_transaction_cancelled_default_reason()
     {
         $transaction = $this->newTransaction();
 

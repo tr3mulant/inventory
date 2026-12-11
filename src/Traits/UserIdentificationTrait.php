@@ -2,10 +2,10 @@
 
 namespace Stevebauman\Inventory\Traits;
 
-use Stevebauman\Inventory\InventoryServiceProvider;
-use Stevebauman\Inventory\Exceptions\NoUserLoggedInException;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Lang;
+use Stevebauman\Inventory\Exceptions\NoUserLoggedInException;
+use Stevebauman\Inventory\InventoryServiceProvider;
 
 /**
  * Trait UserIdentificationTrait.
@@ -18,9 +18,10 @@ trait UserIdentificationTrait
      *
      * Thanks to https://github.com/VentureCraft/revisionable/blob/master/src/Venturecraft/Revisionable/RevisionableTrait.php
      *
-     * @throws NoUserLoggedInException
      *
      * @return int|string|null
+     *
+     * @throws NoUserLoggedInException
      */
     protected static function getCurrentUserId()
     {

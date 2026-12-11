@@ -3,9 +3,10 @@
 namespace Stevebauman\Inventory\Traits;
 
 use Illuminate\Database\Eloquent\Model;
-use Stevebauman\Inventory\Models\CustomAttribute;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException;
 use Stevebauman\Inventory\Exceptions\RequiredCustomAttributeException;
+use Stevebauman\Inventory\Models\CustomAttribute;
 
 /**
  * Class CustomAttributeTrait.
@@ -16,18 +17,17 @@ trait CustomAttributeTrait
 
     /**
      * The hasMany customAttributeValues relationship.
-     * 
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     *
+     * @return HasMany
      */
     abstract public function customAttributeValues();
 
     /**
-     * Returns true if item has given custom attribute, or 
+     * Returns true if item has given custom attribute, or
      * false otherwise.
-     * 
-     * @param int|string $attr
-     * 
-     * @return boolean
+     *
+     * @param  int|string  $attr
+     * @return bool
      */
     public function hasCustomAttribute($attr)
     {
@@ -37,10 +37,9 @@ trait CustomAttributeTrait
     /**
      * Returns a given custom attribute by name or numeric id
      * for this inventory item
-     * 
-     * @param int|string|Model $attr
-     * 
-     * @return Model|boolean
+     *
+     * @param  int|string|Model  $attr
+     * @return Model|bool
      */
     public function getCustomAttribute($attr)
     {
@@ -61,10 +60,9 @@ trait CustomAttributeTrait
      * - for retrieving a custom attribute object that may or may not
      * be attached to $this inventory model
      *
-     * @param int|string|Model $attr
-     * 
+     * @param  int|string|Model  $attr
      * @return Model
-     * 
+     *
      * @throws InvalidCustomAttributeException
      */
     public function resolveCustomAttributeObject($attr)
@@ -89,7 +87,7 @@ trait CustomAttributeTrait
     /**
      * Returns the list of all custom attribute models
      * for this inventory item
-     * 
+     *
      * @return Collection
      */
     public function getCustomAttributes()
@@ -98,21 +96,25 @@ trait CustomAttributeTrait
     }
 
     /**
-     * Returns a formatted list of all custom attribute 
+     * Returns a formatted list of all custom attribute
      * values for this inventory item with the format
      * [
      *   attribute_name => value,
      *   ...,
      * ]
-     * 
-     * 
+     *
+     *
      * @return Collection
      */
     public function getCustomAttributeValues()
     {
         $attrVals = $this->customAttributes()->get()->reduce(function ($carry, $item) {
-            if (!$carry) return [$item->name => $item->values[$item->value_type . '_val']];
-            else $carry[$item->name] = $item->values[$item->value_type . '_val'];
+            if (! $carry) {
+                return [$item->name => $item->values[$item->value_type.'_val']];
+            } else {
+                $carry[$item->name] = $item->values[$item->value_type.'_val'];
+            }
+
             return $carry;
         });
 
@@ -122,33 +124,32 @@ trait CustomAttributeTrait
     /**
      * Adds a new custom attribute to this inventory item
      *
-     * @param string $type
-     * @param string $displayName
-     * @param mixed $defaultValue
-     * @param boolean $required
-     * 
-     * @return Model|boolean
-     * 
+     * @param  string  $type
+     * @param  string  $displayName
+     * @param  mixed  $defaultValue
+     * @param  bool  $required
+     * @return Model|bool
+     *
      * @throws InvalidCustomAttributeException
      */
     public function addCustomAttribute($type, $displayName, $defaultValue = null, $required = false, $rule = null, $ruleDesc = null)
     {
         // If we're given an invalid regex rule, that's easy to check and pop
         // out an exception, so we do so here.  We will not do validation on
-        // the set value before inserting into the database, as this field is 
+        // the set value before inserting into the database, as this field is
         // primarily for front-end form field validation.
-        if (!is_null($rule)) {
+        if (! is_null($rule)) {
             $testString = '1234567890abcdefghijklmnopqrstuvwxyz';
             if ($type == 'longText') {
                 throw new InvalidCustomAttributeException('Cannot create longText attribute with regular expression rule');
-            } else if (@preg_match($rule, $testString) === false) {
+            } elseif (@preg_match($rule, $testString) === false) {
                 throw new InvalidCustomAttributeException('Cannot create custom attribute - invalid regular expression provided');
-            } else if (is_null($ruleDesc)) {
+            } elseif (is_null($ruleDesc)) {
                 throw new InvalidCustomAttributeException('Cannot create custom attribute with regex rule but no description');
             }
         }
 
-        /* 
+        /*
          * Infer raw type from the $type parameter.  We will
          * use this information to decide which column to store
          * the data in the customAttributeValues table.
@@ -190,7 +191,7 @@ trait CustomAttributeTrait
                 break;
 
             default:
-                $message = '"' . $type . '" is an invalid custom attribute type';
+                $message = '"'.$type.'" is an invalid custom attribute type';
                 throw new InvalidCustomAttributeException($message);
                 break;
         }
@@ -216,13 +217,13 @@ trait CustomAttributeTrait
 
         // If the customAttribute exists on this item, check if it's of the correct type
         if ($existingAttr) {
-            throw new InvalidCustomAttributeException('Cannot add same attribute "' . $displayName . '" twice');
+            throw new InvalidCustomAttributeException('Cannot add same attribute "'.$displayName.'" twice');
         } else {
             // Check that the attribute exists at all - not just on this item.
             $anyExistingAttr = CustomAttribute::where('name', $name)->where('value_type', $rawType)->first();
 
             if ($anyExistingAttr) {
-                //If the attribute exists, we initialize a linked 
+                // If the attribute exists, we initialize a linked
                 // customAttributeValue by setting a null value
                 $this->setCustomAttribute($anyExistingAttr->id, $defaultValue, $rawType);
 
@@ -250,22 +251,21 @@ trait CustomAttributeTrait
      * Validates the input attribute against the given type and
      * throws an InvalidCustomAttributeException if invalid
      *
-     * @param mixed $value
-     * @param string $type
-     * 
+     * @param  mixed  $value
+     * @param  string  $type
      * @return void
-     * 
+     *
      * @throws InvalidCustomAttributeException
      */
     private function validateAttribute($value, $type)
     {
         // We allow null values
-        if (!is_null($value)) {
-            if ($type == 'num' && !is_numeric($value)) {
-                $message = '"' . $value . '" is an invalid number value';
+        if (! is_null($value)) {
+            if ($type == 'num' && ! is_numeric($value)) {
+                $message = '"'.$value.'" is an invalid number value';
                 throw new InvalidCustomAttributeException($message);
-            } else if ($type == 'date' && (!strtotime($value) && !is_numeric($value))) {
-                $message = '"' . $value . '" is an invalid date value';
+            } elseif ($type == 'date' && (! strtotime($value) && ! is_numeric($value))) {
+                $message = '"'.$value.'" is an invalid date value';
                 throw new InvalidCustomAttributeException($message);
             }
         }
@@ -275,16 +275,15 @@ trait CustomAttributeTrait
      * Create a new customAttribute entry with the given properties,
      * and return boolean based on whether creation was successful
      *
-     * @param string $name
-     * @param string $displayName
-     * @param string $rawType
-     * @param string $type
-     * @param boolean $hasDefault
-     * @param mixed $defaultValue
-     * @param boolean $required
-     * @param string $rule
-     * 
-     * @return boolean
+     * @param  string  $name
+     * @param  string  $displayName
+     * @param  string  $rawType
+     * @param  string  $type
+     * @param  bool  $hasDefault
+     * @param  mixed  $defaultValue
+     * @param  bool  $required
+     * @param  string  $rule
+     * @return bool
      */
     private function createCustomAttribute($name, $displayName, $rawType, $type, $hasDefault, $defaultValue = null, $required = false, $rule = null, $ruleDesc = null)
     {
@@ -316,11 +315,10 @@ trait CustomAttributeTrait
     /**
      * Sets an customAttributeValue with the given customAttribute name
      * and value
-     * 
-     * @param int|string|Model $identifier
-     * @param mixed $value
-     * @param string $type default = null
-     * 
+     *
+     * @param  int|string|Model  $identifier
+     * @param  mixed  $value
+     * @param  string  $type  default = null
      * @return mixed
      */
     public function setCustomAttribute($identifier, $value, $type = null)
@@ -334,21 +332,21 @@ trait CustomAttributeTrait
 
             $existingAttrValObj = $this->getCustomAttributeValueObj($attr);
 
-            if (!$type) {
+            if (! $type) {
                 $type = $attr->value_type;
             }
 
-            if (!$attr || !$existingAttrValObj) {
-                throw new \Exception();
+            if (! $attr || ! $existingAttrValObj) {
+                throw new \Exception;
             }
 
             $this->validateAttribute($value, $type);
 
-            if ($type == 'date' && !is_null($value)) {
+            if ($type == 'date' && ! is_null($value)) {
                 $value = $this->formatDateValue($value);
             }
 
-            $valKey = $type . '_val';
+            $valKey = $type.'_val';
 
             $existingAttrValObj->$valKey = $value;
 
@@ -356,7 +354,9 @@ trait CustomAttributeTrait
         } catch (RequiredCustomAttributeException $e) {
             throw $e;
         } catch (\Exception $e) {
-            if (!$type) throw new InvalidCustomAttributeException('Could not find attribute "' . $attr . '", and can not create without a type');
+            if (! $type) {
+                throw new InvalidCustomAttributeException('Could not find attribute "'.$attr.'", and can not create without a type');
+            }
 
             $this->validateAttribute($value, $type);
 
@@ -377,8 +377,7 @@ trait CustomAttributeTrait
     /**
      * Formats a date value to be consumed by database
      *
-     * @param string|int $value
-     * 
+     * @param  string|int  $value
      * @return string
      */
     private function formatDateValue($value)
@@ -394,10 +393,9 @@ trait CustomAttributeTrait
      * Gets a customAttribute value based on the customAttribute id
      * and inventory item's id
      *
-     * @param int|string $attr
-     * 
+     * @param  int|string  $attr
      * @return mixed
-     * 
+     *
      * @throws InvalidCustomAttributeException
      */
     public function getCustomAttributeValue($attr)
@@ -409,11 +407,11 @@ trait CustomAttributeTrait
 
             $type = $attrObj->value_type;
 
-            $key = $type . '_val';
+            $key = $type.'_val';
 
             return $attrValObj->$key;
         } catch (\Exception $e) {
-            throw new InvalidCustomAttributeException('Could not get custom attribute value with key "' . $attr . '"');
+            throw new InvalidCustomAttributeException('Could not get custom attribute value with key "'.$attr.'"');
         }
 
         return false;
@@ -422,10 +420,9 @@ trait CustomAttributeTrait
     /**
      * Gets a custom attribute default from the custom attribute's model
      *
-     * @param int|string $attr
-     * 
+     * @param  int|string  $attr
      * @return mixed
-     * 
+     *
      * @throws InvalidCustomAttributeException
      */
     public function getCustomAttributeDefault($attr)
@@ -433,10 +430,13 @@ trait CustomAttributeTrait
         try {
             $attrObj = $this->getCustomAttribute($attr);
 
-            if (is_numeric($attrObj->default_value)) return filter_var($attrObj->default_value, FILTER_SANITIZE_NUMBER_FLOAT);
-            else return $attrObj->default_value;
+            if (is_numeric($attrObj->default_value)) {
+                return filter_var($attrObj->default_value, FILTER_SANITIZE_NUMBER_FLOAT);
+            } else {
+                return $attrObj->default_value;
+            }
         } catch (\Exception $e) {
-            throw new InvalidCustomAttributeException('Could not get custom attribute with key "' . $attr . '"');
+            throw new InvalidCustomAttributeException('Could not get custom attribute with key "'.$attr.'"');
         }
 
         return false;
@@ -445,11 +445,10 @@ trait CustomAttributeTrait
     /**
      * Gets a customAttributeValue object by custom_attribute_id and
      * inventory_id
-     * 
-     * @param int|string|Model $attr
-     * 
+     *
+     * @param  int|string|Model  $attr
      * @return mixed
-     * 
+     *
      * @throws InvalidCustomAttributeException
      */
     public function getCustomAttributeValueObj($attr)
@@ -466,7 +465,7 @@ trait CustomAttributeTrait
 
             return $attrValObj;
         } catch (\Exception $e) {
-            throw new InvalidCustomAttributeException('Could not get custom attribute value object with key "' . $attr . '"');
+            throw new InvalidCustomAttributeException('Could not get custom attribute value object with key "'.$attr.'"');
         }
     }
 
@@ -474,10 +473,9 @@ trait CustomAttributeTrait
      * Removes a custom attribute from an inventory item, returns
      * true or throws an exception based on success of removal
      *
-     * @param int|string|Model $attr
-     * 
-     * @return boolean
-     * 
+     * @param  int|string|Model  $attr
+     * @return bool
+     *
      * @throws InvalidCustomAttributeException
      */
     public function removeCustomAttribute($attr)
@@ -492,16 +490,15 @@ trait CustomAttributeTrait
 
             return true;
         } catch (\Exception $e) {
-            throw new InvalidCustomAttributeException('Could not remove custom attribute value object with key "' . $attr . '"');
+            throw new InvalidCustomAttributeException('Could not remove custom attribute value object with key "'.$attr.'"');
         }
     }
 
-    /** 
+    /**
      * Sets the given custom attribute default for this item
      *
-     * @param string|int|Model $attr
-     * @param string|int|date $value
-     * 
+     * @param  string|int|Model  $attr
+     * @param  string|int|date  $value
      * @return Model
      */
     public function setCustomAttributeDefault($attr, $value)
@@ -510,18 +507,19 @@ trait CustomAttributeTrait
 
         $attrObj->default_value = $value;
 
-        if (!$attrObj->has_default) $attrObj->has_default = true;
+        if (! $attrObj->has_default) {
+            $attrObj->has_default = true;
+        }
 
         $attrObj->save();
 
         return $attrObj;
     }
 
-    /** 
+    /**
      * Sets the given custom attribute default for this item
      *
-     * @param string|int|Model $attr
-     * 
+     * @param  string|int|Model  $attr
      * @return Model
      */
     public function removeCustomAttributeDefault($attr)
@@ -530,7 +528,9 @@ trait CustomAttributeTrait
 
         $attrObj->default_value = null;
 
-        if ($attrObj->has_default) $attrObj->has_default = false;
+        if ($attrObj->has_default) {
+            $attrObj->has_default = false;
+        }
 
         $attrObj->save();
 

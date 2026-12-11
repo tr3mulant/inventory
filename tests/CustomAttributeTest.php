@@ -2,8 +2,8 @@
 
 namespace Stevebauman\Inventory\Tests;
 
-use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\CustomAttributeValue;
+use Stevebauman\Inventory\Models\Inventory;
 
 /**
  * Custom Attribute Test
@@ -11,14 +11,14 @@ use Stevebauman\Inventory\Models\CustomAttributeValue;
 class CustomAttributeTest extends FunctionalTestCase
 {
     /*
-     *  "Can" tests 
+     *  "Can" tests
      */
-    public function testCanAddCustomStringAttribute()
+    public function test_can_add_custom_string_attribute()
     {
         $item = $this->newInventory();
 
         $attr = $item->addCustomAttribute('string', 'Property');
-        
+
         $this->assertTrue($item->hasCustomAttribute('property'));
         $this->assertEquals('string', $item->getCustomAttribute('property')->value_type);
         $this->assertEquals('string', $item->getCustomAttribute('property')->display_type);
@@ -26,12 +26,12 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
     }
 
-    public function testCanAddCustomDropdownAttribute()
+    public function test_can_add_custom_dropdown_attribute()
     {
         $item = $this->newInventory();
 
         $attr = $item->addCustomAttribute('dropdown', 'Dropdown Property');
-        
+
         $this->assertTrue($item->hasCustomAttribute('dropdown_property'));
         $this->assertEquals('string', $item->getCustomAttribute('dropdown_property')->value_type);
         $this->assertEquals('dropdown', $item->getCustomAttribute('dropdown_property')->display_type);
@@ -39,7 +39,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
     }
 
-    public function testCanAddCustomIntegerAttribute()
+    public function test_can_add_custom_integer_attribute()
     {
         $item = $this->newInventory();
 
@@ -52,7 +52,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
     }
 
-    public function testCanAddCustomDecimalAttribute()
+    public function test_can_add_custom_decimal_attribute()
     {
         $item = $this->newInventory();
 
@@ -65,7 +65,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
     }
 
-    public function testCanAddCustomCurrencyAttribute()
+    public function test_can_add_custom_currency_attribute()
     {
         $item = $this->newInventory();
 
@@ -78,7 +78,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
     }
 
-    public function testCanAddCustomDateAttribute()
+    public function test_can_add_custom_date_attribute()
     {
         $item = $this->newInventory();
 
@@ -91,7 +91,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
     }
 
-    public function testCanAddCustomTimeAttribute()
+    public function test_can_add_custom_time_attribute()
     {
         $item = $this->newInventory();
 
@@ -103,8 +103,8 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
     }
 
-    public function testCanAddCustomLongTextAttribute()
-    {   
+    public function test_can_add_custom_long_text_attribute()
+    {
         $item = $this->newInventory();
 
         $attr = $item->addCustomAttribute('longText', 'Long Text Property');
@@ -115,11 +115,11 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals('Long Text Property', $item->getCustomAttribute('long_text_property')->display_name);
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
     }
-    
-    public function testCanSetStringCustomAttributeValueById() 
+
+    public function test_can_set_string_custom_attribute_value_by_id()
     {
         $item = $this->newInventory();
-        
+
         $attr = $item->addCustomAttribute('string', 'Property');
 
         $item->setCustomAttribute($attr->id, 'this is a value');
@@ -127,10 +127,10 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals('this is a value', $item->getCustomAttributeValue('property'));
     }
 
-    public function testCanSetStringCustomAttributeValueByName() 
+    public function test_can_set_string_custom_attribute_value_by_name()
     {
         $item = $this->newInventory();
-        
+
         $attr = $item->addCustomAttribute('string', 'Property');
 
         $item->setCustomAttribute($attr->name, 'this is a value');
@@ -138,10 +138,10 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals('this is a value', $item->getCustomAttributeValue('property'));
     }
 
-    public function testCanSetStringCustomAttributeValueByModel() 
+    public function test_can_set_string_custom_attribute_value_by_model()
     {
         $item = $this->newInventory();
-        
+
         $attr = $item->addCustomAttribute('string', 'Property');
 
         $item->setCustomAttribute($attr, 'this is a value');
@@ -149,10 +149,10 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals('this is a value', $item->getCustomAttributeValue('property'));
     }
 
-    public function testCanSetNumberCustomAttributeValue() 
+    public function test_can_set_number_custom_attribute_value()
     {
         $item = $this->newInventory();
-        
+
         $attr = $item->addCustomAttribute('integer', 'Number Property');
 
         $item->setCustomAttribute($attr->id, 42);
@@ -160,10 +160,10 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals(42, $item->getCustomAttributeValue('number_property'));
     }
 
-    public function testCanSetDateCustomAttributeValue() 
+    public function test_can_set_date_custom_attribute_value()
     {
         $item = $this->newInventory();
-        
+
         $attr = $item->addCustomAttribute('date', 'Date Property');
 
         $date = getdate();
@@ -175,26 +175,26 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals(strtotime($dateFormatted), strtotime($item->getCustomAttributeValue('date_property')));
     }
 
-    public function testCanSetDateCustomAttributeValueWithStringYearFirst()
+    public function test_can_set_date_custom_attribute_value_with_string_year_first()
     {
         $item = $this->newInventory();
 
         $attr = $item->addCustomAttribute('date', 'Date Prop Again');
 
         // For some reason, 1970-01-01 does not work.  Oh well.
-        $date = "1970-01-02";
+        $date = '1970-01-02';
 
         $item->setCustomAttribute($attr->id, $date);
 
         $this->assertEquals(strtotime($date), strtotime($item->getCustomAttributeValue('date_prop_again')));
     }
 
-    public function testCanSetDateCustomAttributeValueWithTimestamp()
+    public function test_can_set_date_custom_attribute_value_with_timestamp()
     {
         $item = $this->newInventory();
 
         $attr = $item->addCustomAttribute('time', 'Time Property');
-        
+
         $time = time();
 
         $item->setCustomAttribute($attr->id, $time);
@@ -202,7 +202,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals($time, strtotime($item->getCustomAttributeValue('time_property')));
     }
 
-    public function testCanRemoveCustomAttribute() 
+    public function test_can_remove_custom_attribute()
     {
         $item = $this->newInventory();
 
@@ -213,13 +213,13 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
 
         $item->getCustomAttributeValue('property');
-        
+
         $attributes = $item->getCustomAttributes();
 
         $this->assertFalse($attributes->contains($attr));
     }
 
-    public function testCannotRemoveNonExistentCustomAttribute() 
+    public function test_cannot_remove_non_existent_custom_attribute()
     {
         $item = $this->newInventory();
 
@@ -232,18 +232,18 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
     }
 
-    public function testCannotAddSameAttributeTwice() 
+    public function test_cannot_add_same_attribute_twice()
     {
         $item = $this->newInventory();
 
         $item->addCustomAttribute('string', 'String Property');
-        
+
         $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
-        
+
         $item->addCustomAttribute('string', 'String Property');
     }
 
-    public function testCanAddExistingAttributeToItem() 
+    public function test_can_add_existing_attribute_to_item()
     {
         $item1 = $this->newInventory();
         $item2 = $this->newInventory();
@@ -258,19 +258,19 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals($attr1->id, $attr3->id);
     }
 
-    public function testCanAddCustomAttributeWithDefault() 
+    public function test_can_add_custom_attribute_with_default()
     {
         $item = $this->newInventory();
-    
+
         $item->addCustomAttribute('string', 'Fresh Property', 'default value');
-    
+
         $this->assertEquals('default value', $item->getCustomAttributeValue('fresh_property'));
     }
 
-    public function testCanAddDefaultToExistingCustomAttribute()
+    public function test_can_add_default_to_existing_custom_attribute()
     {
         $item = $this->newInventory();
-    
+
         $attr = $item->addCustomAttribute('string', 'New Property');
 
         $this->assertFalse($attr->has_default);
@@ -282,7 +282,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($attr->has_default);
     }
 
-    public function testCanChangeCustomAttributeValueWithDefault() 
+    public function test_can_change_custom_attribute_value_with_default()
     {
         $item = $this->newInventory();
 
@@ -296,7 +296,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals(strtotime('22-2-2'), strtotime($item->getCustomAttributeDefault($attr->id)));
     }
 
-    public function testCanChangeCustomAttributeDefaultValue() 
+    public function test_can_change_custom_attribute_default_value()
     {
         $item = $this->newInventory();
 
@@ -307,7 +307,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals(42, $item->getCustomAttributeDefault('number_property'));
     }
 
-    public function testCanRemoveCustomAttributeDefaultValue()
+    public function test_can_remove_custom_attribute_default_value()
     {
         $item = $this->newInventory();
 
@@ -318,7 +318,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertNull($item->getCustomAttributeDefault('a_further_number_for_testing'));
     }
 
-    public function testCanAddRequiredCustomAttribute()
+    public function test_can_add_required_custom_attribute()
     {
         $item = $this->newInventory();
 
@@ -328,7 +328,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($attr->required);
     }
 
-    public function testCanAddCustomAttributeWithRegexRule()
+    public function test_can_add_custom_attribute_with_regex_rule()
     {
         $item = $this->newInventory();
 
@@ -340,7 +340,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals('Should have one \'s\'', $item->getCustomAttribute($attr)->rule_desc);
     }
 
-    public function testCanAddExistingCustomAttributeToNewInventoryItemById()
+    public function test_can_add_existing_custom_attribute_to_new_inventory_item_by_id()
     {
         $item1 = $this->newInventory();
 
@@ -353,7 +353,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals('Another value', $item2->getCustomAttributeValue($attr));
     }
 
-    public function testCanAddExistingCustomAttributeToNewInventoryItemByName()
+    public function test_can_add_existing_custom_attribute_to_new_inventory_item_by_name()
     {
         $item1 = $this->newInventory();
 
@@ -366,7 +366,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals('Another value', $item2->getCustomAttributeValue($attr));
     }
 
-    public function testCanAddExistingCustomAttributeToNewInventoryItemByModel()
+    public function test_can_add_existing_custom_attribute_to_new_inventory_item_by_model()
     {
         $item1 = $this->newInventory();
 
@@ -379,7 +379,8 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals('Another value', $item2->getCustomAttributeValue($attr));
     }
 
-    public function testCanGetAllCustomAttributesForAnInventoryItem() {
+    public function test_can_get_all_custom_attributes_for_an_inventory_item()
+    {
         $item = $this->newInventory();
 
         $attr1 = $item->addCustomAttribute('string', 'A fresh as heck property');
@@ -401,11 +402,12 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals(strtotime($allAttrVals['the_time_and_day_of_these_most_freshest_of_properties']), strtotime('3-1-2021'));
     }
 
-    public function testCanQueryInventoryWithCustomAttributeValues() {
+    public function test_can_query_inventory_with_custom_attribute_values()
+    {
         $item = $this->newInventory();
         $attr = $item->addCustomAttribute('string', 'The newest property around');
         $item->setCustomAttribute($attr, 'a value');
-        
+
         $q = Inventory::with('customAttributeValues')->where('inventories.id', $item->id);
 
         $results = $q->get();
@@ -415,7 +417,8 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals($first->toArray()['custom_attribute_values'][0]['string_val'], 'a value');
     }
 
-    public function testCanQueryCustomAttributeValuesWithInventory() {
+    public function test_can_query_custom_attribute_values_with_inventory()
+    {
         $item = $this->newInventory();
         $attr = $item->addCustomAttribute('string', 'Even newer than that');
         $item->setCustomAttribute($attr, 'value again');
@@ -432,14 +435,11 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals($first->toArray()['inventories']['id'], $item->id);
     }
 
-    
     /*
      *  "Cannot" tests
      */
 
-
-
-    public function testCannotAddCustomAttributeWithInvalidRegexRule()
+    public function test_cannot_add_custom_attribute_with_invalid_regex_rule()
     {
         $item = $this->newInventory();
 
@@ -448,7 +448,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $item->addCustomAttribute('string', 'Another Fresh String Prop', 'def', false, '/\/', 'description');
     }
 
-    public function testCannotAddCustomAttributeWithRegexButNoRuleDescription()
+    public function test_cannot_add_custom_attribute_with_regex_but_no_rule_description()
     {
         $item = $this->newInventory();
 
@@ -457,7 +457,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $item->addCustomAttribute('string', 'Freshest String Around', 'default', false, '/s/');
     }
 
-    public function testCannotGiveLongTextCustomAttributeRegexRule()
+    public function test_cannot_give_long_text_custom_attribute_regex_rule()
     {
         $item = $this->newInventory();
 
@@ -465,8 +465,8 @@ class CustomAttributeTest extends FunctionalTestCase
 
         $item->addCustomAttribute('longText', 'Freshest Longest Text I\'ve seen', 'default', false, '/test/', 'rule description');
     }
-    
-    public function testCannotCreateCustomAttributeWithInvalidType()
+
+    public function test_cannot_create_custom_attribute_with_invalid_type()
     {
         $item = $this->newInventory();
 
@@ -475,7 +475,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $item->addCustomAttribute('bad type', 'Bad Property');
     }
 
-    public function testCannotAddCustomAttributeWithSameNameAndTypeAsExisting()
+    public function test_cannot_add_custom_attribute_with_same_name_and_type_as_existing()
     {
         $item = $this->newInventory();
 
@@ -486,7 +486,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $item->addCustomAttribute('string', 'Prop');
     }
 
-    public function testCannotAddCustomAttributeWithSameNameAndDifferentTypeAsExisting()
+    public function test_cannot_add_custom_attribute_with_same_name_and_different_type_as_existing()
     {
         $item = $this->newInventory();
 
@@ -497,7 +497,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $item->addCustomAttribute('integer', 'Prop');
     }
 
-    public function testCannotSetRequiredCustomAttributeToNull()
+    public function test_cannot_set_required_custom_attribute_to_null()
     {
         $item = $this->newInventory();
 
@@ -508,7 +508,7 @@ class CustomAttributeTest extends FunctionalTestCase
         $item->setCustomAttribute($attr->id, null);
     }
 
-    public function testCannotGetValueOfNonexistentCustomAttribute()
+    public function test_cannot_get_value_of_nonexistent_custom_attribute()
     {
         $item = $this->newInventory();
 
@@ -517,72 +517,72 @@ class CustomAttributeTest extends FunctionalTestCase
         $item->getCustomAttributeValue('not an attribute even a little');
     }
 
-    public function testCannotGetDefaultValueOfNonexistentCustomAttribute()
+    public function test_cannot_get_default_value_of_nonexistent_custom_attribute()
     {
         $item = $this->newInventory();
 
         $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
-        
+
         $item->getCustomAttributeDefault('not an attribute at all');
     }
 
-    public function testCannotCreateNumericCustomAttributeWithInvalidDefault() 
+    public function test_cannot_create_numeric_custom_attribute_with_invalid_default()
     {
         $item = $this->newInventory();
-        
+
         $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
-        
+
         $item->addCustomAttribute('integer', 'Number Property', 'not a number');
     }
 
-    public function testCannotCreateDateCustomAttributeWithInvalidDefault() 
+    public function test_cannot_create_date_custom_attribute_with_invalid_default()
     {
         $item = $this->newInventory();
-        
+
         $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
-        
+
         $item->addCustomAttribute('date', 'Date Property', 'not a date');
     }
 
-    public function testCannotCreateTimeCustomAttributeWithInvalidDefault() 
+    public function test_cannot_create_time_custom_attribute_with_invalid_default()
     {
         $item = $this->newInventory();
-        
+
         $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
-        
+
         $item->addCustomAttribute('time', 'Time Property', 'not a time');
     }
 
-    public function testCannotSetNumericCustomAttributeWithInvalidValue() 
+    public function test_cannot_set_numeric_custom_attribute_with_invalid_value()
     {
         $item = $this->newInventory();
-        
+
         $attr = $item->addCustomAttribute('integer', 'Number Property');
 
         $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
-        
+
         $item->setCustomAttribute($attr->id, 'not a number');
     }
 
-    public function testCannotSetDateCustomAttributeWithInvalidValue() 
+    public function test_cannot_set_date_custom_attribute_with_invalid_value()
     {
         $item = $this->newInventory();
-        
+
         $attr = $item->addCustomAttribute('date', 'Date Property');
 
         $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
-        
+
         $item->setCustomAttribute($attr->id, 'not a date');
     }
 
-    public function testCannotSetTimeCustomAttributeWithInvalidValue() 
+    public function test_cannot_set_time_custom_attribute_with_invalid_value()
     {
         $item = $this->newInventory();
-        
+
         $attr = $item->addCustomAttribute('time', 'Time Property');
 
         $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
-        
+
         $item->setCustomAttribute($attr->id, 'not a time');
     }
 }
