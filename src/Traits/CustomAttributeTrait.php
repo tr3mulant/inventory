@@ -355,7 +355,7 @@ trait CustomAttributeTrait
             throw $e;
         } catch (\Exception $e) {
             if (! $type) {
-                throw new InvalidCustomAttributeException('Could not find attribute "'.$attr.'", and can not create without a type');
+                throw new InvalidCustomAttributeException('Can not create a value for custom attribute "'.$attr->name.'" without a type');
             }
 
             $this->validateAttribute($value, $type);
