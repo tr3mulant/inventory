@@ -1,6 +1,6 @@
 {
     "name": "dvicklund/inventory",
-    "description": "Inventory management using Laravel 9|10|11",
+    "description": "Inventory management for Laravel",
     "keywords": ["laravel", "inventory", "inventory-management"],
     "authors": [
         {
@@ -10,6 +10,10 @@
         {
             "name": "David Vicklund",
             "email": "david@vicklund.com"
+        },
+        {
+            "name": "Scott St. John",
+            "homepage": "https://github.com/tr3mulant"
         }
     ],
     "license": "MIT",

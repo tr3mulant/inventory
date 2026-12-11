@@ -591,46 +591,6 @@ On your models:
     
 ## Misc Functions and Uses
 
-#### Helpful Scopes
-
-######How do I scope an item by it's category and include the results from deeper categories?
-
-Place this inside your `Inventory` model. You can also use this implementation for scoping Locations on the `InventoryStock` model.
-
-    /**
-     * Filters inventory results by specified category
-     *
-     * @return object
-     */
-    public function scopeCategory($query, $category_id = NULL)
-    {
-        if ($category_id) {
-        
-            /*
-             * Get descendants and self inventory category nodes
-             */
-            $categories = $this->category()->find($category_id)->getDescendantsAndSelf();
-            
-            /*
-             * Perform a subquery on main query
-             */
-            $query->where(function ($query) use ($categories) {
-            
-                /*
-                 * For each category, apply a orWhere query to the subquery
-                 */
-                foreach ($categories as $category) {
-                    $query->orWhere('category_id', $category->id);
-                }
-                
-                return $query;
-                
-            });
-        }
-    }
-    
-Using this will effectively allow you to see all of the inventory from a parent category.
-
 #### Helpful Accessors
 
 ######How do I show the last movement for a stock record?
