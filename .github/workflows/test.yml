@@ -2,10 +2,10 @@ name: CI
 on:
   pull_request:
     branches:
-      - laravel-11
+      - main
   push:
     branches:
-      - laravel-11
+      - main
 
 jobs:
   tests:
@@ -13,27 +13,10 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        php: ["8.0", "8.1", "8.2", "8.2", "8.3"]
-        laravel: ["9.*", "10.*", "11.*"]
+        php: ["8.3", "8.4", "8.5"]
+        laravel: ["13.*"]
         stability: [prefer-lowest, prefer-stable]
-        exclude:
-          - php: "8.0"
-            laravel: "10.*"
-          - php: "8.0"
-            laravel: "11.*"
-          - php: "8.1"
-            laravel: "11.*"
     name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }} - Stability ${{ matrix.stability }} - Test on ${{ matrix.os }}
-
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ALLOW_EMPTY_PASSWORD: yes
-          MYSQL_DATABASE: test
-        ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
 
     steps:
       - name: Checkout source code
@@ -62,7 +45,15 @@ jobs:
       - name: Install Composer dependencies
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" --no-interaction --no-update
-          composer update --prefer-dist --no-interaction --no-scripts
+          composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-scripts
 
       - name: Run test suite
-        run: vendor/bin/phpunit
+        run: vendor/bin/paratest
+
+  ci-passed:
+    if: always()
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every matrix job succeeded
+        run: test "${{ needs.tests.result }}" = "success"

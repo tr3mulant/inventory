@@ -6,12 +6,12 @@ use Illuminate\Support\Facades\Lang;
 // use Illuminate\Support\Facades\DB;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Checkout Test
- * 
- * @coversDefaultClass \InventoryTransaction
  */
+#[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionCheckoutTest extends FunctionalTestCase
 {
     public function testInventoryTransactionCheckout()

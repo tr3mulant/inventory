@@ -2,12 +2,10 @@
 
 namespace Stevebauman\Inventory\Models;
 
-use Baum\Node;
-
 /**
  * Class Location.
  */
-class Location extends Node
+class Location extends BaseModel
 {
     protected $table = 'locations';
 
@@ -21,10 +19,9 @@ class Location extends Node
         'postal_code',
         'county',
         'district',
-        'country'
+        'country',
+        'belongs_to',
     ];
-
-    protected $scoped = ['belongs_to'];
 
     /**
      * The hasMany stocks relationship.

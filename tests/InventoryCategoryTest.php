@@ -5,12 +5,13 @@ namespace Stevebauman\Inventory\Tests;
 use Stevebauman\Inventory\Models\Metric;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\Category;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Traits\CategoryTrait;
 
 /**
  * Inventory Category Test
- * 
- * @coversDefaultClass \Stevebauman\Inventory\Traits\CategoryTrait
  */
+#[CoversTrait(CategoryTrait::class)]
 class InventoryCategoryTest extends FunctionalTestCase
 {
     public function testScopedInventories()
@@ -54,6 +55,9 @@ class InventoryCategoryTest extends FunctionalTestCase
             'category_id' => $miscCategory->id,
             'metric_id' => $metric->id,
         ]);
+
+        $this->assertEquals('Products', $productsCategory->fresh()->belongs_to);
+        $this->assertEquals('Misc', $miscCategory->fresh()->belongs_to);
 
         $this->assertEquals(0, $noItemCategory->inventories()->count());
         $this->assertEquals(1, $productsCategory->inventories()->count());

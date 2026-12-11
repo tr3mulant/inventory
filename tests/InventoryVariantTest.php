@@ -3,19 +3,31 @@
 namespace Stevebauman\Inventory\Tests;
 
 use Stevebauman\Inventory\Models\Inventory;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Traits\InventoryVariantTrait;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Stevebauman\Inventory\Traits\InventoryTrait;
+use Stevebauman\Inventory\Exceptions\InvalidVariantException;
 
 /**
  * Inventory Variant Test
- * 
- * @coversDefaultClass \Stevebauman\Inventory\Traits\InventoryVariantTrait
  */
+#[CoversTrait(InventoryVariantTrait::class)]
+#[CoversMethod(InventoryVariantTrait::class, 'newVariant')]
+#[CoversMethod(InventoryVariantTrait::class, 'createVariant')]
+#[CoversMethod(InventoryVariantTrait::class, 'isVariant')]
+#[CoversMethod(InventoryVariantTrait::class, 'makeVariantOf')]
+#[CoversMethod(InventoryVariantTrait::class, 'getVariants')]
+#[CoversMethod(InventoryVariantTrait::class, 'getParent')]
+#[CoversMethod(InventoryVariantTrait::class, 'getTotalVariantStock')]
+#[CoversTrait(InventoryTrait::class)]
+#[CoversClass(InvalidVariantException::class)]
 class InventoryVariantTest extends FunctionalTestCase
 {
     /**
      * Test new variant
-     *  
-     * @covers ::newVariant
-     * 
+     *
      * @return void
      */
     public function testNewVariant()
@@ -43,9 +55,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test create variant
-     * 
-     * @covers ::createVariant
-     * @covers ::isVariant
      *
      * @return void
      */
@@ -79,8 +88,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test make variant
-     * 
-     * @covers ::makeVariantOf
      *
      * @return void
      */
@@ -113,8 +120,6 @@ class InventoryVariantTest extends FunctionalTestCase
     /**
      * Test is variant
      *
-     * @covers ::isVariant
-     * 
      * @return void
      */
     public function testIsVariant()
@@ -145,8 +150,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test get variants
-     * 
-     * @covers ::getVariants
      *
      * @return void
      */
@@ -177,8 +180,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test get parent
-     * 
-     * @covers ::getParent
      *
      * @return void
      */
@@ -213,8 +214,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test get total variant stock
-     * 
-     * @covers ::getTotalVariantStock
      *
      * @return void
      */
@@ -253,9 +252,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test parents cannot be variants
-     * 
-     * @covers ::makeVariantOf
-     * @covers \Stevebauman\Inventory\Exceptions\InvalidVariantException
      *
      * @return void
      */
@@ -289,8 +285,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test parents cannot have location
-     * 
-     * @covers \Stevebauman\Inventory\Traits\InventoryTrait::createStockOnLocation
      *
      * @return void
      */
@@ -323,8 +317,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test cannot add supplier to parent
-     * 
-     * @covers \Stevebauman\Inventory\Traits\InventoryTrait::addSupplier
      *
      * @return void
      */
@@ -357,8 +349,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test cannot add suppliers to parent
-     * 
-     * @covers \Stevebauman\Inventory\Traits\InventoryTrait::addSuppliers
      *
      * @return void
      */
@@ -393,8 +383,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test parents cannot create stock on location
-     * 
-     * @covers \Stevebauman\Inventory\Traits\InventoryTrait::createStockOnLocation
      *
      * @return void
      */
@@ -427,8 +415,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test parents cannot have new stock on location
-     * 
-     * @covers \Stevebauman\Inventory\Traits\InventoryTrait::newStockOnLocation
      *
      * @return void
      */
@@ -461,8 +447,6 @@ class InventoryVariantTest extends FunctionalTestCase
 
     /**
      * Test inventory becomes parent when variant added
-     * 
-     * @covers ::makeVariantOf
      *
      * @return void
      */

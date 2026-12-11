@@ -84,6 +84,7 @@ class FunctionalTestCase extends TestCase
             'database' => ':memory:',
             'prefix'   => '',
         ]);
+        $app['config']->set('inventory.load_migrations', true);
     }
 
     /**

@@ -5,12 +5,12 @@ namespace Stevebauman\Inventory\Tests\Transactions;
 use Stevebauman\Inventory\Models\InventoryTransactionHistory;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Test
- * 
- * @coversDefaultClass \InventoryTransaction
  */
+#[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionTest extends FunctionalTestCase
 {
     public function testInventoryTransactionStockNotFoundException()

@@ -8,12 +8,13 @@ use Illuminate\Support\Facades\Lang;
 use Stevebauman\Inventory\Models\Location;
 use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\Inventory;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Traits\InventoryStockTrait;
 
 /**
  * Inventory Stock Test
- * 
- * @coversDefaultClass \Traits\InventoryStockTrait
  */
+#[CoversTrait(InventoryStockTrait::class)]
 class InventoryStockTest extends FunctionalTestCase
 {
     public function testInventoryStockCreation()

@@ -3,12 +3,11 @@
 namespace Stevebauman\Inventory\Models;
 
 use Stevebauman\Inventory\Traits\CategoryTrait;
-use Baum\Node;
 
 /**
  * Class Category.
  */
-class Category extends Node
+class Category extends BaseModel
 {
     use CategoryTrait;
 
@@ -16,9 +15,8 @@ class Category extends Node
 
     protected $fillable = [
         'name',
+        'belongs_to',
     ];
-
-    protected $scoped = ['belongs_to'];
 
     /**
      * The hasMany inventories relationship.

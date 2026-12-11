@@ -121,11 +121,6 @@ class InventoryServiceProvider extends ServiceProvider
             'inventory:run-migrations',
             'inventory:publish-migrations'
         ]);
-
-        /*
-         * Include the helpers file
-         */
-        include __DIR__ . '/helpers.php';
     }
 
     /**

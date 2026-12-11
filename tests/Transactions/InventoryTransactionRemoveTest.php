@@ -5,12 +5,12 @@ namespace Stevebauman\Inventory\Tests\Transactions;
 use Illuminate\Support\Facades\Lang;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Remove Test
- * 
- * @coversDefaultClass \InventoryTransaction
  */
+#[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionRemoveTest extends FunctionalTestCase
 {
     public function testInventoryTransactionRemove()

@@ -6,12 +6,13 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Traits\AssemblyTrait;
 
 /**
  * Inventory Assembly Test
- * 
- * @coversDefaultClass \Stevebauman\Inventory\Traits\AssemblyTrait
  */
+#[CoversTrait(AssemblyTrait::class)]
 class InventoryAssemblyTest extends FunctionalTestCase
 {
     public function testMakeAssembly()
