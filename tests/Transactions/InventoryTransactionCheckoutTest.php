@@ -3,7 +3,6 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
-// use Illuminate\Support\Facades\DB;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;

@@ -3,9 +3,6 @@
 namespace Stevebauman\Inventory\Tests;
 
 use Illuminate\Database\Capsule\Manager as DB;
-// use Illuminate\Support\Facades\Lang;
-// use Illuminate\Support\Facades\Event;
-// use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Config;
 use Orchestra\Testbench\TestCase;
 use Stevebauman\Inventory\Models\Inventory;
@@ -16,14 +13,10 @@ use Stevebauman\Inventory\Models\Category;
 use Stevebauman\Inventory\Models\Supplier;
 use Stevebauman\Inventory\InventoryServiceProvider;
 use Illuminate\Database\Eloquent\Model as Eloquent;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Faker\Factory;
 
 class FunctionalTestCase extends TestCase
 {
-    // use RefreshDatabase;
-    // use DatabaseTransactions;
 
     protected static $db = null;
     protected static $connection = null;
