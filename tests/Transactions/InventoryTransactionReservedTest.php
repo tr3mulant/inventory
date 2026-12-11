@@ -3,9 +3,9 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Reserved Test
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionReservedTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionReserved()
+    public function test_inventory_transaction_reserved()
     {
         $transaction = $this->newTransaction();
 
@@ -29,7 +29,7 @@ class InventoryTransactionReservedTest extends FunctionalTestCase
         $this->assertEquals(25, $stock->cost);
     }
 
-    public function testInventoryTransactionReservedNotEnoughStockException()
+    public function test_inventory_transaction_reserved_not_enough_stock_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -38,7 +38,7 @@ class InventoryTransactionReservedTest extends FunctionalTestCase
         $transaction->reserved(100);
     }
 
-    public function testInventoryTransactionReservedInvalidQuantityException()
+    public function test_inventory_transaction_reserved_invalid_quantity_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -47,7 +47,7 @@ class InventoryTransactionReservedTest extends FunctionalTestCase
         $transaction->reserved('40a');
     }
 
-    public function testInventoryTransactionReservedInvalidTransactionStateException()
+    public function test_inventory_transaction_reserved_invalid_transaction_state_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -56,7 +56,7 @@ class InventoryTransactionReservedTest extends FunctionalTestCase
         $transaction->hold(5)->reserved(20);
     }
 
-    public function testInventoryTransactionReservedCheckout()
+    public function test_inventory_transaction_reserved_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -66,7 +66,7 @@ class InventoryTransactionReservedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_RESERVED, $transaction->state);
     }
 
-    public function testInventoryTransactionReservedDefaultReason()
+    public function test_inventory_transaction_reserved_default_reason()
     {
         $transaction = $this->newTransaction();
 

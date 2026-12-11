@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Stevebauman\Inventory\Traits\InventoryStockMovementTrait;
 
 /**
@@ -25,7 +26,7 @@ class InventoryStockMovement extends BaseModel
     /**
      * The belongsTo stock relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function stock()
     {

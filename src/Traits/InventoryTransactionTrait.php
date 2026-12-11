@@ -2,13 +2,15 @@
 
 namespace Stevebauman\Inventory\Traits;
 
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Lang;
 use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
+use Stevebauman\Inventory\Exceptions\InvalidTransactionStateException;
 use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
 use Stevebauman\Inventory\Exceptions\StockNotFoundException;
-use Stevebauman\Inventory\Exceptions\InvalidTransactionStateException;
 use Stevebauman\Inventory\InventoryServiceProvider;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Lang;
 
 /**
  * Trait InventoryTransactionTrait.
@@ -16,14 +18,14 @@ use Illuminate\Support\Facades\Lang;
 trait InventoryTransactionTrait
 {
     /*
-     * Provides user identification
-     */
-    use UserIdentificationTrait;
-
-    /*
      * Provides database transactions
      */
     use DatabaseTransactionTrait;
+
+    /*
+     * Provides user identification
+     */
+    use UserIdentificationTrait;
 
     /*
      * Provides some verification methods
@@ -53,7 +55,7 @@ trait InventoryTransactionTrait
         static::creating(function (Model $model) {
             $model->created_by = static::getCurrentUserId();
 
-            if (!$model->beforeState) {
+            if (! $model->beforeState) {
                 $model->beforeState = $model::STATE_OPENED;
             }
         });
@@ -79,13 +81,12 @@ trait InventoryTransactionTrait
     /**
      * Returns all transactions by the specified state.
      *
-     * @param string $state
-     *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @param  string  $state
+     * @return Collection
      */
     public static function getByState($state)
     {
-        $instance = new static();
+        $instance = new static;
 
         return $instance->where('state', $state)->get();
     }
@@ -99,7 +100,7 @@ trait InventoryTransactionTrait
          * Make sure the transaction does not already have a history record
          * before creating one
          */
-        if (!$this->getLastHistoryRecord()) {
+        if (! $this->getLastHistoryRecord()) {
             $this->generateTransactionHistory($this->beforeState, $this->state, 0, $this->quantity);
         }
     }
@@ -115,7 +116,7 @@ trait InventoryTransactionTrait
     /**
      * The belongsTo stock relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     abstract public function stock();
 
@@ -134,7 +135,7 @@ trait InventoryTransactionTrait
      */
     public function isCheckout()
     {
-        return ($this->state === $this::STATE_COMMERCE_CHECKOUT ? true : false);
+        return $this->state === $this::STATE_COMMERCE_CHECKOUT ? true : false;
     }
 
     /**
@@ -145,7 +146,7 @@ trait InventoryTransactionTrait
      */
     public function isReservation()
     {
-        return ($this->state === $this::STATE_COMMERCE_RESERVED ? true : false);
+        return $this->state === $this::STATE_COMMERCE_RESERVED ? true : false;
     }
 
     /**
@@ -156,7 +157,7 @@ trait InventoryTransactionTrait
      */
     public function isBackOrder()
     {
-        return ($this->state === $this::STATE_COMMERCE_BACK_ORDERED ? true : false);
+        return $this->state === $this::STATE_COMMERCE_BACK_ORDERED ? true : false;
     }
 
     /**
@@ -167,7 +168,7 @@ trait InventoryTransactionTrait
      */
     public function isReturn()
     {
-        return ($this->state === $this::STATE_COMMERCE_RETURNED ? true : false);
+        return $this->state === $this::STATE_COMMERCE_RETURNED ? true : false;
     }
 
     /**
@@ -178,7 +179,7 @@ trait InventoryTransactionTrait
      */
     public function isSold()
     {
-        return ($this->state === $this::STATE_COMMERCE_SOLD ? true : false);
+        return $this->state === $this::STATE_COMMERCE_SOLD ? true : false;
     }
 
     /**
@@ -189,7 +190,7 @@ trait InventoryTransactionTrait
      */
     public function isCancelled()
     {
-        return ($this->state === $this::STATE_CANCELLED ? true : false);
+        return $this->state === $this::STATE_CANCELLED ? true : false;
     }
 
     /**
@@ -200,7 +201,7 @@ trait InventoryTransactionTrait
      */
     public function isOrder()
     {
-        return ($this->state === $this::STATE_ORDERED_PENDING ? true : false);
+        return $this->state === $this::STATE_ORDERED_PENDING ? true : false;
     }
 
     /**
@@ -211,7 +212,7 @@ trait InventoryTransactionTrait
      */
     public function isOrderReceived()
     {
-        return ($this->state === $this::STATE_ORDERED_RECEIVED ? true : false);
+        return $this->state === $this::STATE_ORDERED_RECEIVED ? true : false;
     }
 
     /**
@@ -222,7 +223,7 @@ trait InventoryTransactionTrait
      */
     public function isOnHold()
     {
-        return ($this->state === $this::STATE_INVENTORY_ON_HOLD ? true : false);
+        return $this->state === $this::STATE_INVENTORY_ON_HOLD ? true : false;
     }
 
     /**
@@ -233,7 +234,7 @@ trait InventoryTransactionTrait
      */
     public function isReleased()
     {
-        return ($this->state === $this::STATE_INVENTORY_RELEASED ? true : false);
+        return $this->state === $this::STATE_INVENTORY_RELEASED ? true : false;
     }
 
     /**
@@ -244,22 +245,21 @@ trait InventoryTransactionTrait
      */
     public function isRemoved()
     {
-        return ($this->state === $this::STATE_INVENTORY_REMOVED ? true : false);
+        return $this->state === $this::STATE_INVENTORY_REMOVED ? true : false;
     }
 
     /**
      * Checks out the specified amount of quantity from the stock,
      * waiting to be sold.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
-     * @throws \Stevebauman\Inventory\Exceptions\NotEnoughStockException
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidQuantityException
-     * @throws InvalidTransactionStateException
-     *
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return $this|bool
+     *
+     * @throws NotEnoughStockException
+     * @throws InvalidQuantityException
+     * @throws InvalidTransactionStateException
      */
     public function checkout($quantity = 0, $reason = '', $cost = 0)
     {
@@ -281,7 +281,7 @@ trait InventoryTransactionTrait
 
         $this->state = $this::STATE_COMMERCE_CHECKOUT;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('checkout');
         }
 
@@ -293,15 +293,14 @@ trait InventoryTransactionTrait
      * If no quantity is specified and the previous state was not in checkout,
      * reserved, back ordered, returned or returned partial, this will throw an exception.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
-     * @throws \Stevebauman\Inventory\Exceptions\NotEnoughStockException
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidQuantityException
-     * @throws InvalidTransactionStateException
-     *
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return $this|bool
+     *
+     * @throws NotEnoughStockException
+     * @throws InvalidQuantityException
+     * @throws InvalidTransactionStateException
      */
     public function sold($quantity = 0, $reason = '', $cost = 0)
     {
@@ -338,13 +337,12 @@ trait InventoryTransactionTrait
      * Marks a new or open transaction as sold and removes the amount
      * of the specified quantity from from the inventory stock.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
-     *
-     * @return $this|bool
      */
     public function soldAmount($quantity, $reason = '', $cost = 0)
     {
@@ -363,7 +361,7 @@ trait InventoryTransactionTrait
 
         $this->quantity = $quantity;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('sold-amount');
         }
 
@@ -379,13 +377,12 @@ trait InventoryTransactionTrait
      * that was sold/checked-out, then the specified amount is inserted back into the stock
      * and the transaction is reverted to its previous state with the leftover amount.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
-     * 
-     * @throws InvalidQuantityException
-     *
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return $this|bool
+     *
+     * @throws InvalidQuantityException
      */
     public function returned($quantity = 0, $reason = '', $cost = 0)
     {
@@ -408,13 +405,12 @@ trait InventoryTransactionTrait
      * back into the stock. If the transaction quantity is greater or equal to the specified
      * quantity then a full return is processed.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
-     *
-     * @return $this|bool
      */
     public function returnedPartial($quantity, $reason = '', $cost = 0)
     {
@@ -455,7 +451,7 @@ trait InventoryTransactionTrait
          */
         $this->quantity = $this->quantity - $quantity;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('returned-partial');
         }
 
@@ -470,12 +466,11 @@ trait InventoryTransactionTrait
      * Marks a transaction as returned and places the stock that
      * was taken back into the inventory.
      *
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool|InventoryTransactionTrait
      *
      * @throws InvalidTransactionStateException
-     *
-     * @return $this|bool|InventoryTransactionTrait
      */
     public function returnedAll($reason = '', $cost = 0)
     {
@@ -503,7 +498,7 @@ trait InventoryTransactionTrait
          */
         $this->quantity = 0;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('returned');
         }
 
@@ -516,16 +511,15 @@ trait InventoryTransactionTrait
      * quantity is unavailable to be reserved. Otherwise it will throw an exception. If reserved is called
      * from being checked out we'll make sure we don't take any inventory.
      *
-     * @param int|float|string $quantity
-     * @param bool             $backOrder
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  bool  $backOrder
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
      * @throws NotEnoughStockException
      * @throws StockNotFoundException
-     *
-     * @return $this|bool
      */
     public function reserved($quantity = 0, $backOrder = false, $reason = '', $cost = 0)
     {
@@ -547,7 +541,7 @@ trait InventoryTransactionTrait
 
         $this->quantity = $quantity;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('reserved');
         }
 
@@ -572,12 +566,11 @@ trait InventoryTransactionTrait
      * for the quantity specified, this will throw an exception. This prevents back-orders
      * being created when unnecessary.
      *
-     * @param int|float|string $quantity
+     * @param  int|float|string  $quantity
+     * @return $this
      *
      * @throws InvalidQuantityException
      * @throws InvalidTransactionStateException
-     *
-     * @return $this
      */
     public function backOrder($quantity)
     {
@@ -598,13 +591,12 @@ trait InventoryTransactionTrait
      * from the stock. This will return false if there was not enough stock
      * to fill the back order, or an exception occurred.
      *
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
      * @throws StockNotFoundException
-     *
-     * @return $this|bool
      */
     public function fillBackOrder($reason = '', $cost = 0)
     {
@@ -617,7 +609,7 @@ trait InventoryTransactionTrait
 
         $this->state = $this::STATE_COMMERCE_BACK_ORDER_FILLED;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('back-order-filled');
         }
 
@@ -633,12 +625,11 @@ trait InventoryTransactionTrait
      * Creates a transaction that specifies the amount of quantity that has been ordered.
      * The received or cancel method must be used after this is performed.
      *
-     * @param int|float|string $quantity
+     * @param  int|float|string  $quantity
+     * @return $this
      *
      * @throws InvalidQuantityException
      * @throws InvalidTransactionStateException
-     *
-     * @return $this
      */
     public function ordered($quantity)
     {
@@ -664,10 +655,9 @@ trait InventoryTransactionTrait
      * transaction is set to received-partial, and then returned to ordered with the amount of
      * quantity left to receive.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return $this|bool
      */
     public function received($quantity = 0, $reason = '', $cost = 0)
@@ -683,13 +673,12 @@ trait InventoryTransactionTrait
      * Marks an order transaction as received, placing all the quantity from
      * the transaction into the stock.
      *
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
      * @throws StockNotFoundException
-     *
-     * @return $this|bool
      */
     public function receivedAll($reason = '', $cost = 0)
     {
@@ -706,7 +695,7 @@ trait InventoryTransactionTrait
 
         $this->state = $this::STATE_ORDERED_RECEIVED;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('received');
         }
 
@@ -723,14 +712,13 @@ trait InventoryTransactionTrait
      * ordered, this will mark the transaction as received all and place the quantity
      * of the transaction into the stock.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
      * @throws InvalidQuantityException
-     *
-     * @return $this|bool
      */
     public function receivedPartial($quantity, $reason = '', $cost = 0)
     {
@@ -757,7 +745,7 @@ trait InventoryTransactionTrait
 
         $this->state = $this::STATE_ORDERED_RECEIVED_PARTIAL;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('received-partial');
         }
 
@@ -772,14 +760,13 @@ trait InventoryTransactionTrait
      * Holds the specified amount of quantity until
      * it is either used or released.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
      * @throws NotEnoughStockException
-     *
-     * @return $this|bool
      */
     public function hold($quantity, $reason = '', $cost = 0)
     {
@@ -792,7 +779,7 @@ trait InventoryTransactionTrait
 
         $this->state = $this::STATE_INVENTORY_ON_HOLD;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('hold');
         }
 
@@ -805,13 +792,12 @@ trait InventoryTransactionTrait
      * released-partial and then returned to the state on-hold with the remainder of the
      * held stock.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
-     *
-     * @return $this|bool
      */
     public function release($quantity = 0, $reason = '', $cost = 0)
     {
@@ -826,13 +812,12 @@ trait InventoryTransactionTrait
      * Releases an on-hold inventory transaction, placing all the quantity
      * in the transaction back into the stock.
      *
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
      * @throws StockNotFoundException
-     *
-     * @return $this|bool
      */
     public function releaseAll($reason = '', $cost = 0)
     {
@@ -849,7 +834,7 @@ trait InventoryTransactionTrait
 
         $this->state = $this::STATE_INVENTORY_RELEASED;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('released');
         }
 
@@ -860,15 +845,14 @@ trait InventoryTransactionTrait
      * Releases a partial amount of the specified quantity from the transaction
      * and returns it to the previous state.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
      * @throws InvalidTransactionStateException
      * @throws StockNotFoundException
-     *
-     * @return $this|bool
      */
     public function releasePartial($quantity, $reason = '', $cost = 0)
     {
@@ -886,7 +870,7 @@ trait InventoryTransactionTrait
 
         $this->state = $this::STATE_INVENTORY_RELEASED_PARTIAL;
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('released-partial');
         }
 
@@ -908,15 +892,14 @@ trait InventoryTransactionTrait
      * If the transaction state was open or null, and a quantity is given, then the specified quantity
      * is permanently removed from the stock.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidQuantityException
      * @throws InvalidTransactionStateException
      * @throws NotEnoughStockException
-     *
-     * @return $this|bool
      */
     public function remove($quantity = 0, $reason = '', $cost = 0)
     {
@@ -956,16 +939,15 @@ trait InventoryTransactionTrait
      * was already taken. If the previous state is null or opened, then it will
      * remove the specified quantity from the stock.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
      * @throws InvalidQuantityException
      * @throws NotEnoughStockException
      * @throws StockNotFoundException
-     *
-     * @return $this|bool
      */
     public function removePartial($quantity, $reason = '', $cost = 0)
     {
@@ -1006,7 +988,7 @@ trait InventoryTransactionTrait
 
             $this->quantity = $quantity;
 
-            if (!$reason) {
+            if (! $reason) {
                 $reason = $this->getTransactionReason('removed');
             }
 
@@ -1025,12 +1007,11 @@ trait InventoryTransactionTrait
      * Transactions with states such as sold, returned, order-received,
      * and inventory released CAN NOT be cancelled.
      *
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
-     *
-     * @return $this|bool
      */
     public function cancel($reason = '', $cost = 0)
     {
@@ -1052,7 +1033,7 @@ trait InventoryTransactionTrait
 
         $event = 'inventory.transaction.cancelled';
 
-        if (!$reason) {
+        if (! $reason) {
             $reason = $this->getTransactionReason('cancelled');
         }
 
@@ -1087,9 +1068,10 @@ trait InventoryTransactionTrait
      * Returns the current stock record
      * attached to the current transaction.
      *
-     * @throws StockNotFoundException
      *
      * @return mixed
+     *
+     * @throws StockNotFoundException
      */
     public function getStockRecord()
     {
@@ -1132,13 +1114,13 @@ trait InventoryTransactionTrait
      * Validates the quantity attribute
      * when it has been set.
      *
-     * @param int|float|string $quantity
+     * @param  int|float|string  $quantity
      *
      * @throws InvalidQuantityException
      */
     public function setQuantityAttribute($quantity)
     {
-        if (!$this->isPositive($quantity)) {
+        if (! $this->isPositive($quantity)) {
             $message = Lang::get('inventory'.InventoryServiceProvider::$packageConfigSeparator.'exceptions.InvalidQuantityException');
 
             throw new InvalidQuantityException($message);
@@ -1150,7 +1132,7 @@ trait InventoryTransactionTrait
     /**
      * Verifies if the state being set is valid.
      *
-     * @param string $state
+     * @param  string  $state
      *
      * @throws InvalidTransactionStateException
      */
@@ -1166,8 +1148,7 @@ trait InventoryTransactionTrait
      * partial is called. This is to allow a transaction to continue functioning normally
      * since only a partial amount of the transaction was returned, therefore it is still open.
      *
-     * @param string $previousState
-     *
+     * @param  string  $previousState
      * @return $this|bool
      */
     private function returnToPreviousState($previousState)
@@ -1208,17 +1189,16 @@ trait InventoryTransactionTrait
      * Returns true if the current state equals at least one
      * of the allowed states in the array. Throws an exception otherwise.
      *
-     * @param string $toState
-     * @param array  $allowedStates
+     * @param  string  $toState
+     * @param  array  $allowedStates
+     * @return bool
      *
      * @throws InvalidTransactionStateException
-     *
-     * @return bool
      */
     private function validatePreviousState($toState, $allowedStates = [])
     {
-        if (!in_array($this->state, $allowedStates)) {
-            $fromState = (!$this->state ? 'NULL' : $this->state);
+        if (! in_array($this->state, $allowedStates)) {
+            $fromState = (! $this->state ? 'NULL' : $this->state);
 
             $message = "Transaction state: $fromState cannot be changed to a: $toState state.";
 
@@ -1232,15 +1212,14 @@ trait InventoryTransactionTrait
      * Returns true if the specified state is valid,
      * throws an exception otherwise.
      *
-     * @param string $state
+     * @param  string  $state
+     * @return bool
      *
      * @throws InvalidTransactionStateException
-     *
-     * @return bool
      */
     private function validateStateIsAvailable($state)
     {
-        if (!in_array($state, $this->getAvailableStates())) {
+        if (! in_array($state, $this->getAvailableStates())) {
             $message = "State: $state is an invalid state, and cannot be used.";
 
             throw new InvalidTransactionStateException($message);
@@ -1254,14 +1233,13 @@ trait InventoryTransactionTrait
      * the current transaction stock and saving the
      * current transaction.
      *
-     * @param int|float|string $quantity
-     * @param string           $event
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $event
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws StockNotFoundException
-     *
-     * @return $this|bool
      */
     private function processStockPutAndSave($quantity, $event = '', $reason = '', $cost = 0)
     {
@@ -1290,14 +1268,13 @@ trait InventoryTransactionTrait
      * Processes removing the specified quantity from transaction
      * stock and saving the current transaction.
      *
-     * @param int|float|string $quantity
-     * @param string           $event
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $event
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws StockNotFoundException
-     *
-     * @return $this|bool
      */
     private function processStockTakeAndSave($quantity, $event = '', $reason = '', $cost = 0)
     {
@@ -1330,8 +1307,7 @@ trait InventoryTransactionTrait
      * Processes saving the transaction by
      * covering it with a database transaction.
      *
-     * @param string $event
-     *
+     * @param  string  $event
      * @return $this|bool
      */
     private function processSave($event = '')
@@ -1358,11 +1334,10 @@ trait InventoryTransactionTrait
     /**
      * Processes generating a transaction history entry.
      *
-     * @param string           $stateBefore
-     * @param string           $stateAfter
-     * @param int|float|string $quantityBefore
-     * @param int|float|string $quantityAfter
-     *
+     * @param  string  $stateBefore
+     * @param  string  $stateAfter
+     * @param  int|float|string  $quantityBefore
+     * @param  int|float|string  $quantityAfter
      * @return mixed
      */
     private function generateTransactionHistory($stateBefore, $stateAfter, $quantityBefore = 0, $quantityAfter = 0)
@@ -1382,8 +1357,7 @@ trait InventoryTransactionTrait
      * Returns a default transaction reason from
      * the specified key in the reasons lang file.
      *
-     * @param string $key
-     *
+     * @param  string  $key
      * @return string
      */
     private function getTransactionReason($key)
@@ -1394,7 +1368,7 @@ trait InventoryTransactionTrait
          * Make sure we set the reason to null if no translation is found
          * so the default stock change reason is used
          */
-        if (!$reason) {
+        if (! $reason) {
             $reason = null;
         }
 

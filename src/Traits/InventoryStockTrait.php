@@ -2,13 +2,16 @@
 
 namespace Stevebauman\Inventory\Traits;
 
-use Stevebauman\Inventory\InventoryServiceProvider;
-use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
-use Stevebauman\Inventory\Exceptions\InvalidMovementException;
-use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Lang;
+use Stevebauman\Inventory\Exceptions\InvalidMovementException;
+use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
+use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
+use Stevebauman\Inventory\InventoryServiceProvider;
 
 /**
  * Trait InventoryStockTrait.
@@ -16,14 +19,14 @@ use Illuminate\Support\Facades\Lang;
 trait InventoryStockTrait
 {
     /*
+     * Helpers for starting database transactions
+     */
+    use DatabaseTransactionTrait;
+
+    /*
      * Used for easily grabbing a specified location
      */
     use LocationTrait;
-
-    /*
-     * Verification helper functions
-     */
-    use VerifyTrait;
 
     /*
      * Set's the models constructor method to automatically assign the
@@ -32,9 +35,9 @@ trait InventoryStockTrait
     use UserIdentificationTrait;
 
     /*
-     * Helpers for starting database transactions
+     * Verification helper functions
      */
-    use DatabaseTransactionTrait;
+    use VerifyTrait;
 
     /**
      * Stores the quantity before an update.
@@ -60,28 +63,28 @@ trait InventoryStockTrait
     /**
      * The hasOne location relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne
      */
     abstract public function location();
 
     /**
      * The belongsTo item relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     abstract public function item();
 
     /**
      * The hasMany movements relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     abstract public function movements();
 
     /**
      * The hasMany transactions relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     abstract public function transactions();
 
@@ -98,7 +101,7 @@ trait InventoryStockTrait
              * Check if a reason has been set, if not
              * let's retrieve the default first entry reason
              */
-            if (!$model->reason) {
+            if (! $model->reason) {
                 $model->reason = Lang::get('inventory::reasons.first_record');
             }
         });
@@ -117,7 +120,7 @@ trait InventoryStockTrait
             /*
              * Check if a reason has been set, if not let's retrieve the default change reason
              */
-            if (!$model->reason) {
+            if (! $model->reason) {
                 $model->reason = Lang::get('inventory::reasons.change');
             }
         });
@@ -135,7 +138,7 @@ trait InventoryStockTrait
         /*
          * Only create a first record movement if one isn't created already
          */
-        if (!$this->getLastMovement()) {
+        if (! $this->getLastMovement()) {
             /*
              * Generate the movement
              */
@@ -158,28 +161,26 @@ trait InventoryStockTrait
      * depending on the quantity entered if stock is being taken
      * or added.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this
      *
      * @throws InvalidQuantityException
-     *
-     * @return $this
      */
     public function updateQuantity($quantity, $reason = '', $cost = 0)
     {
-        if ($this->isValidQuantity($quantity)) {
-            return $this->processUpdateQuantityOperation($quantity, $reason, $cost);
-        }
+        $this->isValidQuantity($quantity);
+
+        return $this->processUpdateQuantityOperation($quantity, $reason, $cost);
     }
 
     /**
      * Removes the specified quantity from the current stock.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return $this|bool
      */
     public function remove($quantity, $reason = '', $cost = 0)
@@ -190,29 +191,28 @@ trait InventoryStockTrait
     /**
      * Processes a 'take' operation on the current stock.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
      *
      * @throws InvalidQuantityException
      * @throws NotEnoughStockException
-     *
-     * @return $this|bool
      */
     public function take($quantity, $reason = '', $cost = 0)
     {
-        if ($this->isValidQuantity($quantity) && $this->hasEnoughStock($quantity)) {
-            return $this->processTakeOperation($quantity, $reason, $cost);
-        }
+        $this->isValidQuantity($quantity);
+        $this->hasEnoughStock($quantity);
+
+        return $this->processTakeOperation($quantity, $reason, $cost);
     }
 
     /**
      * Alias for put function.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return $this
      */
     public function add($quantity, $reason = '', $cost = 0)
@@ -223,25 +223,23 @@ trait InventoryStockTrait
     /**
      * Processes a 'put' operation on the current stock.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this
      *
      * @throws InvalidQuantityException
-     *
-     * @return $this
      */
     public function put($quantity, $reason = '', $cost = 0)
     {
-        if ($this->isValidQuantity($quantity)) {
-            return $this->processPutOperation($quantity, $reason, $cost);
-        }
+        $this->isValidQuantity($quantity);
+
+        return $this->processPutOperation($quantity, $reason, $cost);
     }
 
     /**
      * Moves a stock to the specified location.
      *
-     * @param $location
      *
      * @return bool
      */
@@ -256,9 +254,8 @@ trait InventoryStockTrait
      * Rolls back the last movement, or the movement specified. If recursive is set to true,
      * it will rollback all movements leading up to the movement specified.
      *
-     * @param mixed $movement
-     * @param bool  $recursive
-     *
+     * @param  mixed  $movement
+     * @param  bool  $recursive
      * @return $this|bool
      */
     public function rollback($movement = null, $recursive = false)
@@ -279,12 +276,11 @@ trait InventoryStockTrait
     /**
      * Rolls back a specific movement.
      *
-     * @param mixed $movement
-     * @param bool  $recursive
+     * @param  mixed  $movement
+     * @param  bool  $recursive
+     * @return $this|bool
      *
      * @throws InvalidMovementException
-     *
-     * @return $this|bool
      */
     public function rollbackMovement($movement, $recursive = false)
     {
@@ -297,11 +293,10 @@ trait InventoryStockTrait
      * Returns true if there is enough stock for the specified quantity being taken.
      * Throws NotEnoughStockException otherwise.
      *
-     * @param int|float|string $quantity
+     * @param  int|float|string  $quantity
+     * @return bool
      *
      * @throws NotEnoughStockException
-     *
-     * @return bool
      */
     public function hasEnoughStock($quantity = 0)
     {
@@ -341,11 +336,10 @@ trait InventoryStockTrait
      * Returns a movement depending on the specified argument. If an object is supplied, it is checked if it
      * is an instance of an eloquent model. If a numeric value is entered, it is retrieved by it's ID.
      *
-     * @param mixed $movement
+     * @param  mixed  $movement
+     * @return mixed
      *
      * @throws InvalidMovementException
-     *
-     * @return mixed
      */
     public function getMovement($movement)
     {
@@ -366,9 +360,8 @@ trait InventoryStockTrait
      * Creates and returns a new un-saved stock transaction
      * instance with the current stock ID attached.
      *
-     * @param string $name
-     *
-     * @return \Illuminate\Database\Eloquent\Model
+     * @param  string  $name
+     * @return Model
      */
     public function newTransaction($name = '')
     {
@@ -387,8 +380,7 @@ trait InventoryStockTrait
     /**
      * Retrieves a movement by the specified ID.
      *
-     * @param int|string $id
-     *
+     * @param  int|string  $id
      * @return mixed
      */
     private function getMovementById($id)
@@ -399,10 +391,9 @@ trait InventoryStockTrait
     /**
      * Processes a quantity update operation.
      *
-     * @param int|float|string $quantity
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return $this
      */
     private function processUpdateQuantityOperation($quantity, $reason = '', $cost = 0)
@@ -421,10 +412,9 @@ trait InventoryStockTrait
     /**
      * Processes removing quantity from the current stock.
      *
-     * @param int|float|string $taking
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
+     * @param  int|float|string  $taking
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return $this|bool
      */
     private function processTakeOperation($taking, $reason = '', $cost = 0)
@@ -436,7 +426,7 @@ trait InventoryStockTrait
          * duplicate movements are allowed. We'll return the current record if
          * they aren't.
          */
-        if ($left == $this->quantity && !$this->allowDuplicateMovementsEnabled()) {
+        if ($left == $this->quantity && ! $this->allowDuplicateMovementsEnabled()) {
             return $this;
         }
 
@@ -472,10 +462,9 @@ trait InventoryStockTrait
     /**
      * Processes adding quantity to current stock.
      *
-     * @param int|float|string $putting
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
+     * @param  int|float|string  $putting
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return $this|bool
      */
     private function processPutOperation($putting, $reason = '', $cost = 0)
@@ -488,7 +477,7 @@ trait InventoryStockTrait
          * If the updated total and the beginning total are the same,
          * we'll check if duplicate movements are allowed
          */
-        if ($total == $this->quantity && !$this->allowDuplicateMovementsEnabled()) {
+        if ($total == $this->quantity && ! $this->allowDuplicateMovementsEnabled()) {
             return $this;
         }
 
@@ -521,8 +510,7 @@ trait InventoryStockTrait
      * Processes the stock moving from it's current
      * location, to the specified location.
      *
-     * @param mixed $location
-     *
+     * @param  mixed  $location
      * @return bool
      */
     private function processMoveOperation(Model $location)
@@ -551,9 +539,8 @@ trait InventoryStockTrait
     /**
      * Processes a single rollback operation.
      *
-     * @param mixed $movement
-     * @param bool  $recursive
-     *
+     * @param  mixed  $movement
+     * @param  bool  $recursive
      * @return $this|bool
      */
     private function processRollbackOperation(Model $movement, $recursive = false)
@@ -599,8 +586,7 @@ trait InventoryStockTrait
     /**
      * Processes a recursive rollback operation.
      *
-     * @param mixed $movement
-     *
+     * @param  mixed  $movement
      * @return array
      */
     private function processRecursiveRollbackOperation(Model $movement)
@@ -629,12 +615,11 @@ trait InventoryStockTrait
     /**
      * Creates a new stock movement record.
      *
-     * @param int|float|string $before
-     * @param int|float|string $after
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
-     * @return \Illuminate\Database\Eloquent\Model
+     * @param  int|float|string  $before
+     * @param  int|float|string  $after
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return Model
      */
     private function generateStockMovement($before, $after, $reason = '', $cost = 0)
     {
@@ -652,7 +637,7 @@ trait InventoryStockTrait
     /**
      * Sets the cost attribute.
      *
-     * @param int|float|string $cost
+     * @param  int|float|string  $cost
      */
     private function setCost($cost = 0)
     {
@@ -674,7 +659,7 @@ trait InventoryStockTrait
     /**
      * Sets the reason attribute.
      *
-     * @param string $reason
+     * @param  string  $reason
      */
     private function setReason($reason = '')
     {
@@ -690,7 +675,7 @@ trait InventoryStockTrait
      */
     private function allowDuplicateMovementsEnabled()
     {
-        return Config::get('inventory' . InventoryServiceProvider::$packageConfigSeparator . 'allow_duplicate_movements');
+        return Config::get('inventory'.InventoryServiceProvider::$packageConfigSeparator.'allow_duplicate_movements');
     }
 
     /**
@@ -702,6 +687,6 @@ trait InventoryStockTrait
      */
     private function rollbackCostEnabled()
     {
-        return Config::get('inventory' . InventoryServiceProvider::$packageConfigSeparator . 'rollback_cost');
+        return Config::get('inventory'.InventoryServiceProvider::$packageConfigSeparator.'rollback_cost');
     }
 }

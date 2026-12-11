@@ -2,11 +2,10 @@
 
 namespace Stevebauman\Inventory\Tests;
 
-use Stevebauman\Inventory\Models\Metric;
-use Stevebauman\Inventory\Models\InventoryStock;
-use Stevebauman\Inventory\Models\Inventory;
-use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Models\Inventory;
+use Stevebauman\Inventory\Models\InventoryStock;
+use Stevebauman\Inventory\Models\Metric;
 use Stevebauman\Inventory\Traits\InventoryTrait;
 
 /**
@@ -15,14 +14,14 @@ use Stevebauman\Inventory\Traits\InventoryTrait;
 #[CoversTrait(InventoryTrait::class)]
 class InventoryTest extends FunctionalTestCase
 {
-    public function testInventoryHasMetric()
+    public function test_inventory_has_metric()
     {
         $item = $this->newInventory();
 
         $this->assertTrue($item->hasMetric());
     }
 
-    public function testInventoryDoesNotHaveMetric()
+    public function test_inventory_does_not_have_metric()
     {
         $item = $this->newInventory();
 
@@ -32,7 +31,7 @@ class InventoryTest extends FunctionalTestCase
         $this->assertFalse($item->hasMetric());
     }
 
-    public function testCanGetMetricSymbol()
+    public function test_can_get_metric_symbol()
     {
         $item = $this->newInventory();
 
@@ -41,7 +40,7 @@ class InventoryTest extends FunctionalTestCase
         $this->assertEquals('L', $metricSymbol);
     }
 
-    public function testCanGetNullWhenNoMetricSymbol()
+    public function test_can_get_null_when_no_metric_symbol()
     {
         $item = $this->newInventory();
 
@@ -51,7 +50,7 @@ class InventoryTest extends FunctionalTestCase
         $this->assertNull($item->getMetricSymbol());
     }
 
-    public function testInventoryCreateStockOnLocation()
+    public function test_inventory_create_stock_on_location()
     {
         $item = $this->newInventory();
 
@@ -64,7 +63,7 @@ class InventoryTest extends FunctionalTestCase
         $this->assertEquals(10, $stock->quantity);
     }
 
-    public function testInventoryNewStockOnLocation()
+    public function test_inventory_new_stock_on_location()
     {
         $item = $this->newInventory();
 
@@ -76,7 +75,7 @@ class InventoryTest extends FunctionalTestCase
         $this->assertEquals($location->id, $stock->location_id);
     }
 
-    public function testInventoryNewStockOnLocationFailure()
+    public function test_inventory_new_stock_on_location_failure()
     {
         $item = $this->newInventory();
 
@@ -90,7 +89,7 @@ class InventoryTest extends FunctionalTestCase
         $item->newStockOnLocation($location);
     }
 
-    public function testInventoryTakeStockFromLocation()
+    public function test_inventory_take_stock_from_location()
     {
         $item = $this->newInventory();
 
@@ -103,7 +102,7 @@ class InventoryTest extends FunctionalTestCase
         $this->assertEquals(10, $updatedItem->stocks()->first()->quantity);
     }
 
-    public function testInventoryTakeStockFromMultipleLocations()
+    public function test_inventory_take_stock_from_multiple_locations()
     {
         $item = $this->newInventory();
 
@@ -119,7 +118,7 @@ class InventoryTest extends FunctionalTestCase
         $this->assertEquals(5, $updatedStocks[1]->quantity);
     }
 
-    public function testInventoryInvalidQuantityException()
+    public function test_inventory_invalid_quantity_exception()
     {
         $item = $this->newInventory();
 
@@ -130,14 +129,14 @@ class InventoryTest extends FunctionalTestCase
         $item->createStockOnLocation('invalid quantity', $location);
     }
 
-    public function testInventoryHasCategory()
+    public function test_inventory_has_category()
     {
         $item = $this->newInventory();
 
         $this->assertTrue($item->hasCategory());
     }
 
-    public function testInventoryDoesNotHaveCategory()
+    public function test_inventory_does_not_have_category()
     {
         $newItem = $this->newInventory();
 
@@ -148,12 +147,12 @@ class InventoryTest extends FunctionalTestCase
         $this->assertFalse($item->hasCategory());
     }
 
-    public function testCanCreateInventoryAsParent() 
+    public function test_can_create_inventory_as_parent()
     {
         $metric = $this->newMetric();
 
         $category = $this->newCategory();
-        
+
         $newItem = Inventory::create([
             'name' => 'Widget',
             'sku' => $this->generateSku().'-PARENT',
@@ -170,12 +169,12 @@ class InventoryTest extends FunctionalTestCase
         $this->assertTrue((bool) $item->is_parent);
     }
 
-    public function testCannotPutStockAndLocationOnParent() 
+    public function test_cannot_put_stock_and_location_on_parent()
     {
         $metric = $this->newMetric();
 
         $category = $this->newCategory();
-        
+
         $newItem = Inventory::create([
             'name' => 'Widget',
             'sku' => $this->generateSku().'-PARENT',
@@ -192,7 +191,7 @@ class InventoryTest extends FunctionalTestCase
         $location = $this->newLocation();
 
         $this->expectException('Stevebauman\Inventory\Exceptions\IsParentException');
-        
+
         $item->newStockOnLocation(10, $location);
     }
 }

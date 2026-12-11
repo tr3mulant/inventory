@@ -2,10 +2,10 @@
 
 namespace Stevebauman\Inventory\Tests;
 
-use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use Stevebauman\Inventory\Traits\AssemblyTrait;
 
@@ -15,7 +15,7 @@ use Stevebauman\Inventory\Traits\AssemblyTrait;
 #[CoversTrait(AssemblyTrait::class)]
 class InventoryAssemblyTest extends FunctionalTestCase
 {
-    public function testMakeAssembly()
+    public function test_make_assembly()
     {
         $item = $this->newInventory();
 
@@ -29,7 +29,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertTrue($item->is_assembly);
     }
 
-    public function testAddAssemblyItem()
+    public function test_add_assembly_item()
     {
         $item = $this->newInventory();
 
@@ -52,7 +52,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertEquals(10, $items->first()->pivot->quantity);
     }
 
-    public function testAddAssemblyItems()
+    public function test_add_assembly_items()
     {
         $item = $this->newInventory();
 
@@ -83,7 +83,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertEquals(10, $items->get(1)->pivot->quantity);
     }
 
-    public function testAddSameAssemblyItems()
+    public function test_add_same_assembly_items()
     {
         $item = $this->newInventory();
 
@@ -127,7 +127,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
     //     $this->assertEquals(10, $item->assemblies()->first()->pivot->quantity);
     // }
 
-    public function testAddInvalidQuantityWithAssemblyItem()
+    public function test_add_invalid_quantity_with_assembly_item()
     {
         $item = $this->newInventory();
 
@@ -145,7 +145,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $item->addAssemblyItem($childItem, 'invalid quantity');
     }
 
-    public function testUpdateAssemblyItem()
+    public function test_update_assembly_item()
     {
         $item = $this->newInventory();
 
@@ -169,7 +169,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertEquals(10, $item->assemblies()->first()->pivot->quantity);
     }
 
-    public function testUpdateAssemblyItems()
+    public function test_update_assembly_items()
     {
         $item = $this->newInventory();
 
@@ -200,7 +200,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertEquals(10, $items->get(1)->pivot->quantity);
     }
 
-    public function testUpdateInvalidQuantityWithAssemblyItem()
+    public function test_update_invalid_quantity_with_assembly_item()
     {
         $item = $this->newInventory();
 
@@ -218,21 +218,21 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $item->addAssemblyItem($childItem, 'invalid quantity');
     }
 
-    public function testUpdateAssemblyItemWhenItemIsNotAnAssembly()
+    public function test_update_assembly_item_when_item_is_not_an_assembly()
     {
         $item = $this->newInventory();
 
         $this->assertFalse($item->updateAssemblyItem(1, 5));
     }
 
-    public function testUpdateAssemblyItemsWhenItemIsNotAnAssembly()
+    public function test_update_assembly_items_when_item_is_not_an_assembly()
     {
         $item = $this->newInventory();
 
         $this->assertEquals(0, $item->updateAssemblyItems([1, 2], 5));
     }
 
-    public function testGetAssemblies()
+    public function test_get_assemblies()
     {
         $metric = $this->newMetric();
 
@@ -277,7 +277,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertNull($items->get(2));
     }
 
-    public function testGetAssembliesRecursive()
+    public function test_get_assemblies_recursive()
     {
         $metric = $this->newMetric();
 
@@ -361,7 +361,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
     //     $this->assertEquals('cached items', $item->getAssemblyItems());
     // }
 
-    public function testRemoveAssemblyItem()
+    public function test_remove_assembly_item()
     {
         $metric = $this->newMetric();
 
@@ -390,21 +390,21 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertNull($table->assemblies->first());
     }
 
-    public function testRemoveAssemblyItemWhenItemIsNotAnAssembly()
+    public function test_remove_assembly_item_when_item_is_not_an_assembly()
     {
         $item = $this->newInventory();
 
         $this->assertFalse($item->removeAssemblyItem(1));
     }
 
-    public function testRemoveAssemblyItemsWhenItemIsNotAnAssembly()
+    public function test_remove_assembly_items_when_item_is_not_an_assembly()
     {
         $item = $this->newInventory();
 
         $this->assertEquals(0, $item->removeAssemblyItems([1, 2]));
     }
 
-    public function testGetAssemblyItemsList()
+    public function test_get_assembly_items_list()
     {
         $metric = $this->newMetric();
 
@@ -507,7 +507,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertEquals(4, $list[1]['parts'][0]['parts'][0]['parts'][0]['depth']);
     }
 
-    public function testInvalidPartException()
+    public function test_invalid_part_exception()
     {
         $metric = $this->newMetric();
 
@@ -525,7 +525,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $table->addAssemblyItem($table);
     }
 
-    public function testNestedInvalidPartException()
+    public function test_nested_invalid_part_exception()
     {
         $metric = $this->newMetric();
 
@@ -588,7 +588,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $metal->addAssemblyItem($table);
     }
 
-    public function testHasCachedAssemblyItems()
+    public function test_has_cached_assembly_items()
     {
         $item = $this->newInventory();
 
@@ -597,7 +597,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertFalse($item->hasCachedAssemblyItems());
     }
 
-    public function testGetCachedAssemblyItems()
+    public function test_get_cached_assembly_items()
     {
         $item = $this->newInventory();
 
@@ -607,7 +607,7 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertEquals(false, $item->getCachedAssemblyItems());
     }
 
-    public function testForgetCachedAssemblyItems()
+    public function test_forget_cached_assembly_items()
     {
         $item = $this->newInventory();
 

@@ -6,13 +6,12 @@ use Illuminate\Console\Command;
 
 /**
  * Class PublishMigrations.
- * 
+ *
  * @codeCoverageIgnore
  */
 class PublishMigrationsCommand extends Command
 {
-
-	/**
+    /**
      * The console command name.
      *
      * @var string
@@ -36,7 +35,7 @@ class PublishMigrationsCommand extends Command
         parent::__construct();
     }
 
-	/**
+    /**
      * Execute the console command.
      *
      * @return mixed
@@ -45,13 +44,12 @@ class PublishMigrationsCommand extends Command
     {
         $this->info('Publishing Inventory Migrations to the database/migrations directory');
 
-		$this->call('vendor:publish', [
-			'--provider' => 'Stevebauman\Inventory\InventoryServiceProvider',
-			'--tag' => 'migrations',
-            '--force' => true
-		]);
+        $this->call('vendor:publish', [
+            '--provider' => 'Stevebauman\Inventory\InventoryServiceProvider',
+            '--tag' => 'migrations',
+            '--force' => true,
+        ]);
 
         $this->info('Inventory Migrations has been successfully published');
     }
-
 }

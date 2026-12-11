@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Stevebauman\Inventory\Traits\SupplierTrait;
 
 class Supplier extends BaseModel
@@ -28,7 +29,7 @@ class Supplier extends BaseModel
     /**
      * The belongsToMany items relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     public function items()
     {

@@ -2,8 +2,9 @@
 
 namespace Stevebauman\Inventory\Traits;
 
-use Stevebauman\Inventory\Exceptions\InvalidItemException;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Lang;
+use Stevebauman\Inventory\Exceptions\InvalidItemException;
 
 /**
  * Trait SupplierTrait.
@@ -11,21 +12,19 @@ use Illuminate\Support\Facades\Lang;
 trait SupplierTrait
 {
     use DatabaseTransactionTrait;
-
     use VerifyTrait;
 
     /**
      * The belongsToMany items relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     abstract public function items();
 
     /**
      * Adds all the specified items to the current supplier.
      *
-     * @param array $items
-     *
+     * @param  array  $items
      * @return bool
      */
     public function addItems($items = [])
@@ -40,11 +39,10 @@ trait SupplierTrait
     /**
      * Adds the specified item to the current supplier.
      *
-     * @param mixed $item
+     * @param  mixed  $item
+     * @return bool
      *
      * @throws InvalidItemException
-     *
-     * @return bool
      */
     public function addItem($item)
     {
@@ -72,8 +70,7 @@ trait SupplierTrait
     /**
      * Removes all the specified items from the current supplier.
      *
-     * @param array $items
-     *
+     * @param  array  $items
      * @return bool
      */
     public function removeItems($items = [])
@@ -88,11 +85,10 @@ trait SupplierTrait
     /**
      * Removes the specified item from the current supplier.
      *
-     * @param mixed $item
+     * @param  mixed  $item
+     * @return bool
      *
      * @throws InvalidItemException
-     *
-     * @return bool
      */
     public function removeItem($item)
     {
@@ -104,8 +100,7 @@ trait SupplierTrait
     /**
      * Processes attaching the specified item to the current supplier.
      *
-     * @param mixed $item
-     *
+     * @param  mixed  $item
      * @return bool
      */
     private function processItemAttach($item)
@@ -133,8 +128,7 @@ trait SupplierTrait
     /**
      * Processes detaching the specified item from the current supplier.
      *
-     * @param mixed $item
-     *
+     * @param  mixed  $item
      * @return bool
      */
     private function processItemDetach($item)
@@ -162,11 +156,10 @@ trait SupplierTrait
     /**
      * Retrieves the specified item.
      *
-     * @param mixed $item
+     * @param  mixed  $item
+     * @return mixed
      *
      * @throws InvalidItemException
-     *
-     * @return mixed
      */
     public function getItem($item)
     {
@@ -182,12 +175,11 @@ trait SupplierTrait
             throw new InvalidItemException($message);
         }
     }
-    
+
     /**
      * Retrieves an item by the specified ID.
      *
-     * @param int|string $id
-     *
+     * @param  int|string  $id
      * @return mixed
      */
     private function getItemById($id)

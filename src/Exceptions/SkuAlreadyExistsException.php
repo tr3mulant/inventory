@@ -5,6 +5,4 @@ namespace Stevebauman\Inventory\Exceptions;
 /**
  * Class SkuAlreadyExistsException.
  */
-class SkuAlreadyExistsException extends \Exception
-{
-}
+class SkuAlreadyExistsException extends \Exception {}

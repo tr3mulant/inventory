@@ -3,20 +3,20 @@
 namespace Stevebauman\Inventory\Traits;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Trait InventoryStockMovementTrait.
  */
 trait InventoryStockMovementTrait
 {
-    use UserIdentificationTrait;
-
     use DatabaseTransactionTrait;
+    use UserIdentificationTrait;
 
     /**
      * The belongsTo stock relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     abstract public function stock();
 
@@ -34,8 +34,7 @@ trait InventoryStockMovementTrait
     /**
      * Rolls back the current movement.
      *
-     * @param bool $recursive
-     *
+     * @param  bool  $recursive
      * @return mixed
      */
     public function rollback($recursive = false)

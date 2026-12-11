@@ -3,15 +3,20 @@
 namespace Stevebauman\Inventory\Traits;
 
 use Illuminate\Database\Eloquent\Model;
-use Stevebauman\Inventory\Exceptions\InvalidSupplierException;
-use Stevebauman\Inventory\Exceptions\SkuAlreadyExistsException;
-use Stevebauman\Inventory\Exceptions\StockNotFoundException;
-use Stevebauman\Inventory\Exceptions\StockAlreadyExistsException;
-use Stevebauman\Inventory\Exceptions\IsParentException;
-use Stevebauman\Inventory\InventoryServiceProvider;
-use Stevebauman\Inventory\Models\SupplierSKU;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Lang;
+use Stevebauman\Inventory\Exceptions\InvalidLocationException;
+use Stevebauman\Inventory\Exceptions\InvalidSupplierException;
+use Stevebauman\Inventory\Exceptions\IsParentException;
+use Stevebauman\Inventory\Exceptions\NoUserLoggedInException;
+use Stevebauman\Inventory\Exceptions\StockAlreadyExistsException;
+use Stevebauman\Inventory\Exceptions\StockNotFoundException;
+use Stevebauman\Inventory\InventoryServiceProvider;
+use Stevebauman\Inventory\Models\Supplier;
 
 /**
  * Trait InventoryTrait.
@@ -19,14 +24,14 @@ use Illuminate\Support\Facades\Lang;
 trait InventoryTrait
 {
     /*
+     * Helpers for starting database transactions
+     */
+    use DatabaseTransactionTrait;
+
+    /*
      * Location helper functions
      */
     use LocationTrait;
-
-    /*
-     * Verification helper functions
-     */
-    use VerifyTrait;
 
     /*
      * Sets the model's constructor method to automatically assign the
@@ -35,49 +40,49 @@ trait InventoryTrait
     use UserIdentificationTrait;
 
     /*
-     * Helpers for starting database transactions
+     * Verification helper functions
      */
-    use DatabaseTransactionTrait;
+    use VerifyTrait;
 
     /**
      * The hasOne category relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne
      */
     abstract public function category();
 
     /**
      * The hasOne metric relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne
      */
     abstract public function metric();
 
     /**
      * The hasMany stocks relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     abstract public function stocks();
 
     /**
      * The belongsToMany suppliers relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     abstract public function suppliers();
 
     /**
      * The belongsToMany supplier SKU relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     abstract public function supplierSKUs();
 
     /**
      * The hasManyThrough attributes relationship.
-     * 
-     * @return \Illuminate\Database\Eloquent\Relations\HasManyThrough
+     *
+     * @return HasManyThrough
      */
     abstract public function customAttributes();
 
@@ -99,8 +104,7 @@ trait InventoryTrait
     /**
      * Returns an item record by the specified SKU code.
      *
-     * @param string $sku
-     *
+     * @param  string  $sku
      * @return bool
      */
     public static function findBySku($sku)
@@ -108,7 +112,7 @@ trait InventoryTrait
         /*
          * Create a new static instance
          */
-        $instance = new static();
+        $instance = new static;
 
         /*
          * Try and find the SKU record
@@ -197,7 +201,6 @@ trait InventoryTrait
             return $this->metric->symbol;
         }
 
-        return;
     }
 
     /**
@@ -207,34 +210,32 @@ trait InventoryTrait
      */
     public function isInStock()
     {
-        return ($this->getTotalStock() > 0 ? true : false);
+        return $this->getTotalStock() > 0 ? true : false;
     }
 
     /**
      * Creates a stock record to the current inventory item.
      *
-     * @param int|float|string $quantity
-     * @param $location
-     * @param string           $reason
-     * @param int|float|string $cost
-     * @param null             $aisle
-     * @param null             $row
-     * @param null             $bin
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @param  null  $aisle
+     * @param  null  $row
+     * @param  null  $bin
+     * @return Model
      *
      * @throws StockAlreadyExistsException
      * @throws StockNotFoundException
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidLocationException
-     * @throws \Stevebauman\Inventory\Exceptions\NoUserLoggedInException
-     * @throws \Stevebauman\Inventory\Exceptions\IsParentException
-     *
-     * @return Model
+     * @throws InvalidLocationException
+     * @throws NoUserLoggedInException
+     * @throws IsParentException
      */
     public function createStockOnLocation($quantity, $location, $reason = '', $cost = 0, $aisle = null, $row = null, $bin = null)
     {
-        if (!$this->is_parent) {
+        if (! $this->is_parent) {
 
             $location = $this->getLocation($location);
-    
+
             try {
                 /*
                  * We want to make sure stock doesn't exist on the specified location already
@@ -243,7 +244,7 @@ trait InventoryTrait
                     $message = Lang::get('inventory::exceptions.StockAlreadyExistsException', [
                         'location' => $location->name,
                     ]);
-    
+
                     throw new StockAlreadyExistsException($message);
                 }
             } catch (StockNotFoundException $e) {
@@ -258,19 +259,19 @@ trait InventoryTrait
                     'row' => $row,
                     'bin' => $bin,
                 ];
-    
+
                 /*
                  * We'll perform a create so a 'first' movement is generated
                  */
                 $stock = $this->stocks()->create($insert);
-    
+
                 /*
                  * Now we'll 'put' the inserted quantity onto the generated stock
                  * and return the results
                  */
                 return $stock->put($quantity, $reason, $cost);
             }
-    
+
             return false;
         } else {
             $message = Lang::get('inventory::exceptions.IsParentException', [
@@ -285,44 +286,44 @@ trait InventoryTrait
      * Instantiates a new stock on the specified
      * location on the current item.
      *
-     * @param $location
+     *
+     *
+     * @return Model
      *
      * @throws StockAlreadyExistsException
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidLocationException
-     *
-     * @return \Illuminate\Database\Eloquent\Model
+     * @throws InvalidLocationException
      */
     public function newStockOnLocation($location)
     {
-        if (!$this->is_parent) {
+        if (! $this->is_parent) {
             $location = $this->getLocation($location);
-    
+
             try {
                 /*
                  * We want to make sure stock doesn't exist on the specified location already
                  */
-                if ($this->getStockFromLocation($location)) {
-                    $message = Lang::get('inventory::exceptions.StockAlreadyExistsException', [
-                        'location' => $location->name,
-                    ]);
-    
-                    throw new StockAlreadyExistsException($message);
-                }
+                $this->getStockFromLocation($location);
             } catch (StockNotFoundException $e) {
                 /*
                  * Create a new stock model instance
                  */
                 $stock = $this->stocks()->getRelated();
-    
+
                 /*
                  * Assign the known attributes
                  * so devs don't have to
                  */
                 $stock->inventory_id = $this->getKey();
                 $stock->location_id = $location->getKey();
-    
+
                 return $stock;
             }
+
+            $message = Lang::get('inventory::exceptions.StockAlreadyExistsException', [
+                'location' => $location->name,
+            ]);
+
+            throw new StockAlreadyExistsException($message);
         } else {
             $message = Lang::get('inventory::exceptions.IsParentException', [
                 'parentName' => $this->name,
@@ -335,13 +336,11 @@ trait InventoryTrait
     /**
      * Takes the specified amount ($quantity) of stock from specified stock location.
      *
-     * @param int|float|string $quantity
-     * @param $location
-     * @param string           $reason
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @return Model $this
      *
      * @throws StockNotFoundException
-     *
-     * @return Model $this
      */
     public function takeFromLocation($quantity, $location, $reason = '')
     {
@@ -365,13 +364,12 @@ trait InventoryTrait
     /**
      * Takes the specified amount ($quantity) of stock from the specified stock locations.
      *
-     * @param int|float|string $quantity
-     * @param array            $locations
-     * @param string           $reason
+     * @param  int|float|string  $quantity
+     * @param  array  $locations
+     * @param  string  $reason
+     * @return array
      *
      * @throws StockNotFoundException
-     *
-     * @return array
      */
     public function takeFromManyLocations($quantity, $locations = [], $reason = '')
     {
@@ -389,10 +387,8 @@ trait InventoryTrait
     /**
      * Alias for the `take` function.
      *
-     * @param int|float|string $quantity
-     * @param $location
-     * @param string           $reason
-     *
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
      * @return array
      */
     public function removeFromLocation($quantity, $location, $reason = '')
@@ -403,10 +399,9 @@ trait InventoryTrait
     /**
      * Alias for the `takeFromMany` function.
      *
-     * @param int|float|string $quantity
-     * @param array            $locations
-     * @param string           $reason
-     *
+     * @param  int|float|string  $quantity
+     * @param  array  $locations
+     * @param  string  $reason
      * @return array
      */
     public function removeFromManyLocations($quantity, $locations = [], $reason = '')
@@ -417,14 +412,12 @@ trait InventoryTrait
     /**
      * Puts the specified amount ($quantity) of stock into the specified stock location(s).
      *
-     * @param int|float|string $quantity
-     * @param $location
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return array
      *
      * @throws StockNotFoundException
-     *
-     * @return array
      */
     public function putToLocation($quantity, $location, $reason = '', $cost = 0)
     {
@@ -444,14 +437,13 @@ trait InventoryTrait
     /**
      * Puts the specified amount ($quantity) of stock into the specified stock locations.
      *
-     * @param int|float|string $quantity
-     * @param array            $locations
-     * @param string           $reason
-     * @param int|float|string $cost
+     * @param  int|float|string  $quantity
+     * @param  array  $locations
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return array
      *
      * @throws StockNotFoundException
-     *
-     * @return array
      */
     public function putToManyLocations($quantity, $locations = [], $reason = '', $cost = 0)
     {
@@ -469,11 +461,9 @@ trait InventoryTrait
     /**
      * Alias for the `put` function.
      *
-     * @param int|float|string $quantity
-     * @param $location
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return array
      */
     public function addToLocation($quantity, $location, $reason = '', $cost = 0)
@@ -484,11 +474,10 @@ trait InventoryTrait
     /**
      * Alias for the `putToMany` function.
      *
-     * @param int|float|string $quantity
-     * @param array            $locations
-     * @param string           $reason
-     * @param int|float|string $cost
-     *
+     * @param  int|float|string  $quantity
+     * @param  array  $locations
+     * @param  string  $reason
+     * @param  int|float|string  $cost
      * @return array
      */
     public function addToManyLocations($quantity, $locations = [], $reason = '', $cost = 0)
@@ -499,12 +488,11 @@ trait InventoryTrait
     /**
      * Moves a stock from one location to another.
      *
-     * @param $fromLocation
-     * @param $toLocation
      *
-     * @throws StockNotFoundException
      *
      * @return mixed
+     *
+     * @throws StockNotFoundException
      */
     public function moveStock($fromLocation, $toLocation)
     {
@@ -518,12 +506,12 @@ trait InventoryTrait
     /**
      * Retrieves an inventory stock from a given location.
      *
-     * @param $location
      *
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidLocationException
-     * @throws StockNotFoundException
      *
      * @return mixed
+     *
+     * @throws InvalidLocationException
+     * @throws StockNotFoundException
      */
     public function getStockFromLocation($location)
     {
@@ -556,24 +544,22 @@ trait InventoryTrait
             return $this->sku;
         }
 
-        return;
     }
 
     /**
      * Adds all of the specified suppliers inside
      * the array to the current inventory item.
      *
-     * @param array $suppliers
-     *
+     * @param  array  $suppliers
      * @return bool
      */
     public function addSuppliers($suppliers = [])
     {
-        if (!$this->is_parent) {
+        if (! $this->is_parent) {
             foreach ($suppliers as $supplier) {
                 $this->addSupplier($supplier);
             }
-    
+
             return true;
         } else {
             $message = Lang::get('inventory::exceptions.IsParentException', [
@@ -604,8 +590,7 @@ trait InventoryTrait
      * Removes all of the specified suppliers inside
      * the array from the current inventory item.
      *
-     * @param array $suppliers
-     *
+     * @param  array  $suppliers
      * @return bool
      */
     public function removeSuppliers($suppliers = [])
@@ -620,17 +605,17 @@ trait InventoryTrait
     /**
      * Adds the specified supplier to the current inventory item.
      *
-     * @param $supplier
      *
-     * @throws InvalidSupplierException
      *
      * @return bool
+     *
+     * @throws InvalidSupplierException
      */
     public function addSupplier($supplier)
     {
-        if (!$this->is_parent) {
+        if (! $this->is_parent) {
             $supplier = $this->getSupplier($supplier);
-    
+
             return $this->processSupplierAttach($supplier);
         } else {
             $message = Lang::get('inventory::exceptions.IsParentException', [
@@ -644,11 +629,11 @@ trait InventoryTrait
     /**
      * Removes the specified supplier from the current inventory item.
      *
-     * @param $supplier
      *
-     * @throws InvalidSupplierException
      *
      * @return bool
+     *
+     * @throws InvalidSupplierException
      */
     public function removeSupplier($supplier)
     {
@@ -660,11 +645,11 @@ trait InventoryTrait
     /**
      * Retrieves a supplier from the specified variable.
      *
-     * @param $supplier
      *
-     * @throws InvalidSupplierException
      *
      * @return mixed
+     *
+     * @throws InvalidSupplierException
      */
     public function getSupplier($supplier)
     {
@@ -685,34 +670,34 @@ trait InventoryTrait
     {
         $supplierModel = $this->resolveSupplier($supplier);
 
-        $this->supplierSKUs()->updateOrCreate(['supplier_id'=>$supplierModel->id], ['supplier_id' => $supplierModel->id, 'supplier_sku' => $sku]);
+        $this->supplierSKUs()->updateOrCreate(['supplier_id' => $supplierModel->id], ['supplier_id' => $supplierModel->id, 'supplier_sku' => $sku]);
     }
 
     /**
      * TODO:
-     * Retrieves the sku code corresponding to this inventory item 
+     * Retrieves the sku code corresponding to this inventory item
      * for the given supplier
      *
-     * @param mixed $supplier
-     * 
+     * @param  mixed  $supplier
      * @return string
      */
-    public function getSupplierSKU($supplier) 
+    public function getSupplierSKU($supplier)
     {
         $supplierModel = $this->resolveSupplier($supplier);
         $sku = $this->supplierSKUs->where('supplier_id', $supplierModel->id)->first();
-        
+
         return $sku->supplier_sku;
     }
 
-    public function updateSupplierSKU($supplier, $sku) {
+    public function updateSupplierSKU($supplier, $sku)
+    {
         $supplierModel = $this->resolveSupplier($supplier);
 
         $skuModel = $this->supplierSKUs()->updateOrCreate(
-            ['supplier_id'=>$supplierModel->id], 
+            ['supplier_id' => $supplierModel->id],
             [
-                'supplier_id' => $supplierModel->id, 
-                'supplier_sku' => $sku
+                'supplier_id' => $supplierModel->id,
+                'supplier_sku' => $sku,
             ]
         );
 
@@ -723,13 +708,13 @@ trait InventoryTrait
      * Resolves the supplier model based on a supplier id
      * or just returns the model
      *
-     * @param mixed $supplier
-     * 
-     * @return \Stevebauman\Inventory\Models\Supplier
-     * 
+     * @param  mixed  $supplier
+     * @return Supplier
+     *
      * @throws InvalidSupplierException
      */
-    private function resolveSupplier($supplier) {
+    private function resolveSupplier($supplier)
+    {
         $s = null;
         if ($this->isNumeric($supplier)) {
             $s = $this->getSupplierById($supplier);
@@ -737,10 +722,10 @@ trait InventoryTrait
             $s = $supplier;
         } elseif (is_string($supplier)) {
             $s = $this->suppliers->where('code', $supplier)->first();
-        } 
-        
-        if(is_null($s)) {
-            $message = "Supplier not found when attempting to resolve " . $supplier;
+        }
+
+        if (is_null($s)) {
+            $message = 'Supplier not found when attempting to resolve '.$supplier;
 
             throw new InvalidSupplierException($message);
         }
@@ -752,9 +737,7 @@ trait InventoryTrait
      * Processes updating the specified SKU
      * record with the specified code.
      *
-     * @param Model  $sku
-     * @param string $code
-     *
+     * @param  string  $code
      * @return mixed|bool
      */
     private function processSkuUpdate(Model $sku, $code)
@@ -777,7 +760,6 @@ trait InventoryTrait
     /**
      * Processes attaching a supplier to an inventory item.
      *
-     * @param Model $supplier
      *
      * @return bool
      */
@@ -806,7 +788,6 @@ trait InventoryTrait
     /**
      * Processes detaching a supplier.
      *
-     * @param Model $supplier
      *
      * @return bool
      */
@@ -835,8 +816,7 @@ trait InventoryTrait
     /**
      * Returns a supplier by the specified ID.
      *
-     * @param int|string $id
-     *
+     * @param  int|string  $id
      * @return mixed
      */
     private function getSupplierById($id)

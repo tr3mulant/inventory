@@ -2,8 +2,8 @@
 
 namespace Stevebauman\Inventory\Tests;
 
-use Stevebauman\Inventory\Models\Location;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Stevebauman\Inventory\Models\Location;
 
 /**
  * Location Test
@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Location::class)]
 class LocationTest extends FunctionalTestCase
 {
-    public function testBelongsToIsSaved()
+    public function test_belongs_to_is_saved()
     {
         $location = Location::create([
             'name' => 'Warehouse',

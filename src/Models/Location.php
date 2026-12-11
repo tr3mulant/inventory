@@ -2,6 +2,8 @@
 
 namespace Stevebauman\Inventory\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 /**
  * Class Location.
  */
@@ -26,7 +28,7 @@ class Location extends BaseModel
     /**
      * The hasMany stocks relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function stocks()
     {
@@ -36,7 +38,7 @@ class Location extends BaseModel
     /**
      * The hasMany locationContacts relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function contacts()
     {

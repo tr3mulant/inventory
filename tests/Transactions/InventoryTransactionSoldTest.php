@@ -3,9 +3,9 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Sold Test
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionSoldTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionSold()
+    public function test_inventory_transaction_sold()
     {
         $transaction = $this->newTransaction();
 
@@ -29,7 +29,7 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $this->assertEquals(25, $stock->cost);
     }
 
-    public function testInventoryTransactionSoldNotEnoughStockFailure()
+    public function test_inventory_transaction_sold_not_enough_stock_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -38,7 +38,7 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $transaction->sold(5000);
     }
 
-    public function testInventoryTransactionSoldInvalidQuantityFailure()
+    public function test_inventory_transaction_sold_invalid_quantity_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -47,7 +47,7 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $transaction->sold('50a');
     }
 
-    public function testInventoryTransactionSoldAndThenReturned()
+    public function test_inventory_transaction_sold_and_then_returned()
     {
         $transaction = $this->newTransaction();
 
@@ -57,7 +57,7 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_RETURNED, $transaction->state);
     }
 
-    public function testInventoryTransactionSoldAndThenReturnedAll()
+    public function test_inventory_transaction_sold_and_then_returned_all()
     {
         $transaction = $this->newTransaction();
 
@@ -67,7 +67,7 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_RETURNED, $transaction->state);
     }
 
-    public function testInventoryTransactionSoldAndThenReturnedPartial()
+    public function test_inventory_transaction_sold_and_then_returned_partial()
     {
         $transaction = $this->newTransaction();
 
@@ -77,7 +77,7 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_SOLD, $transaction->state);
     }
 
-    public function testInventoryTransactionSoldAndThenReturnedPartialAll()
+    public function test_inventory_transaction_sold_and_then_returned_partial_all()
     {
         $transaction = $this->newTransaction();
 
@@ -87,7 +87,7 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_RETURNED, $transaction->state);
     }
 
-    public function testInventoryTransactionSoldAmount()
+    public function test_inventory_transaction_sold_amount()
     {
         $transaction = $this->newTransaction();
 
@@ -97,7 +97,7 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_SOLD, $transaction->state);
     }
 
-    public function testInventoryTransactionSoldAmountInvalidQuantityFailure()
+    public function test_inventory_transaction_sold_amount_invalid_quantity_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -106,7 +106,7 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $transaction->soldAmount('40a');
     }
 
-    public function testInventoryTransactionSoldAmountNotEnoughStockFailure()
+    public function test_inventory_transaction_sold_amount_not_enough_stock_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -115,7 +115,7 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $transaction->soldAmount(5000);
     }
 
-    public function testInventoryTransactionSoldDefaultReason()
+    public function test_inventory_transaction_sold_default_reason()
     {
         $transaction = $this->newTransaction();
 

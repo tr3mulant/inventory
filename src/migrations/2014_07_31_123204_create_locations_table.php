@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * @codeCoverageIgnore
@@ -46,7 +46,7 @@ class CreateLocationsTable extends Migration
             $table->string('belongs_to')->nullable();
         });
 
-        Schema::create('location_contacts', function(Blueprint $table) {
+        Schema::create('location_contacts', function (Blueprint $table) {
             $table->id();
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

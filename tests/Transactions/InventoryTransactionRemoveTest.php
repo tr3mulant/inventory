@@ -3,9 +3,9 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Remove Test
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionRemoveTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionRemove()
+    public function test_inventory_transaction_remove()
     {
         $transaction = $this->newTransaction();
 
@@ -28,7 +28,7 @@ class InventoryTransactionRemoveTest extends FunctionalTestCase
         $this->assertEquals(25, $stock->cost);
     }
 
-    public function testInventoryTransactionRemovePartial()
+    public function test_inventory_transaction_remove_partial()
     {
         $transaction = $this->newTransaction();
 
@@ -38,7 +38,7 @@ class InventoryTransactionRemoveTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_INVENTORY_ON_HOLD, $transaction->state);
     }
 
-    public function testInventoryTransactionRemovePartialFailureRollback()
+    public function test_inventory_transaction_remove_partial_failure_rollback()
     {
         $transaction = $this->newTransaction();
 
@@ -50,7 +50,7 @@ class InventoryTransactionRemoveTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_INVENTORY_ON_HOLD, $transaction->state);
     }
 
-    public function testInventoryTransactionRemovePartialAll()
+    public function test_inventory_transaction_remove_partial_all()
     {
         $transaction = $this->newTransaction();
 
@@ -60,7 +60,7 @@ class InventoryTransactionRemoveTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_INVENTORY_REMOVED, $transaction->state);
     }
 
-    public function testInventoryTransactionRemoveInvalidQuantityException()
+    public function test_inventory_transaction_remove_invalid_quantity_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -69,7 +69,7 @@ class InventoryTransactionRemoveTest extends FunctionalTestCase
         $transaction->remove('10a');
     }
 
-    public function testInventoryTransactionRemoveBlankInvalidTransactionStateException()
+    public function test_inventory_transaction_remove_blank_invalid_transaction_state_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -78,7 +78,7 @@ class InventoryTransactionRemoveTest extends FunctionalTestCase
         $transaction->remove();
     }
 
-    public function testInventoryTransactionRemoveInvalidTransactionStateException()
+    public function test_inventory_transaction_remove_invalid_transaction_state_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -87,7 +87,7 @@ class InventoryTransactionRemoveTest extends FunctionalTestCase
         $transaction->ordered(5)->remove();
     }
 
-    public function testInventoryTransactionRemoveDefaultReason()
+    public function test_inventory_transaction_remove_default_reason()
     {
         $transaction = $this->newTransaction();
 

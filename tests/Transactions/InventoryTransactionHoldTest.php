@@ -3,9 +3,9 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Hold Test
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionHoldTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionHold()
+    public function test_inventory_transaction_hold()
     {
         $transaction = $this->newTransaction();
 
@@ -28,7 +28,7 @@ class InventoryTransactionHoldTest extends FunctionalTestCase
         $this->assertEquals(25, $stock->cost);
     }
 
-    public function testInventoryTransactionHoldInvalidQuantityException()
+    public function test_inventory_transaction_hold_invalid_quantity_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -37,7 +37,7 @@ class InventoryTransactionHoldTest extends FunctionalTestCase
         $transaction->hold('40a');
     }
 
-    public function testInventoryTransactionHoldInvalidTransactionStateException()
+    public function test_inventory_transaction_hold_invalid_transaction_state_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -46,7 +46,7 @@ class InventoryTransactionHoldTest extends FunctionalTestCase
         $transaction->ordered(5)->hold(5);
     }
 
-    public function testInventoryTransactionHoldNotEnoughStockException()
+    public function test_inventory_transaction_hold_not_enough_stock_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -55,7 +55,7 @@ class InventoryTransactionHoldTest extends FunctionalTestCase
         $transaction->hold(500);
     }
 
-    public function testInventoryTransactionHoldDefaultReason()
+    public function test_inventory_transaction_hold_default_reason()
     {
         $transaction = $this->newTransaction();
 

@@ -50,10 +50,34 @@ jobs:
       - name: Run test suite
         run: vendor/bin/paratest
 
+  lint:
+    runs-on: ubuntu-latest
+    name: Lint and static analysis
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+
+      - name: Install Composer dependencies
+        run: composer update --prefer-stable --prefer-dist --no-interaction --no-scripts
+
+      - name: Run Pint
+        run: composer lint
+
+      - name: Run Larastan
+        run: composer analyse
+
   ci-passed:
     if: always()
-    needs: tests
+    needs: [tests, lint]
     runs-on: ubuntu-latest
     steps:
-      - name: Fail unless every matrix job succeeded
-        run: test "${{ needs.tests.result }}" = "success"
+      - name: Fail unless every required job succeeded
+        run: test "${{ needs.tests.result }}" = "success" && test "${{ needs.lint.result }}" = "success"

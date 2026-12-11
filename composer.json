@@ -26,7 +26,9 @@
         "mockery/mockery": "^1.6",
         "fakerphp/faker": "^1.24",
         "orchestra/testbench": "^11.0",
-        "brianium/paratest": "^7.19"
+        "brianium/paratest": "^7.19",
+        "laravel/pint": "^1.27",
+        "larastan/larastan": "^3"
     },
     "archive": {
         "exclude": ["/tests"]
@@ -40,6 +42,11 @@
         "psr-4": {
             "Stevebauman\\Inventory\\Tests\\": "tests/"
         }
+    },
+    "scripts": {
+        "lint": "pint --test",
+        "lint:fix": "pint",
+        "analyse": "phpstan analyse"
     },
     "minimum-stability": "stable",
     "config": {

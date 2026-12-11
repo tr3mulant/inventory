@@ -2,13 +2,13 @@
 
 namespace Stevebauman\Inventory\Tests;
 
-use Stevebauman\Inventory\Models\Inventory;
-use PHPUnit\Framework\Attributes\CoversTrait;
-use Stevebauman\Inventory\Traits\InventoryVariantTrait;
-use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Stevebauman\Inventory\Traits\InventoryTrait;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use Stevebauman\Inventory\Exceptions\InvalidVariantException;
+use Stevebauman\Inventory\Models\Inventory;
+use Stevebauman\Inventory\Traits\InventoryTrait;
+use Stevebauman\Inventory\Traits\InventoryVariantTrait;
 
 /**
  * Inventory Variant Test
@@ -30,7 +30,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testNewVariant()
+    public function test_new_variant()
     {
         $item = $this->newInventory();
 
@@ -58,7 +58,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testCreateVariant()
+    public function test_create_variant()
     {
         $category = $this->newCategory();
         $metric = $this->newMetric();
@@ -91,7 +91,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testMakeVariant()
+    public function test_make_variant()
     {
         $category = $this->newCategory();
         $metric = $this->newMetric();
@@ -122,7 +122,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testIsVariant()
+    public function test_is_variant()
     {
         $category = $this->newCategory();
         $metric = $this->newMetric();
@@ -153,7 +153,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testGetVariants()
+    public function test_get_variants()
     {
         $category = $this->newCategory();
         $metric = $this->newMetric();
@@ -183,7 +183,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testGetParent()
+    public function test_get_parent()
     {
         $category = $this->newCategory();
         $metric = $this->newMetric();
@@ -217,7 +217,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testGetTotalVariantStock()
+    public function test_get_total_variant_stock()
     {
         $category = $this->newCategory();
         $metric = $this->newMetric();
@@ -255,7 +255,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testParentsCannotBeVariants()
+    public function test_parents_cannot_be_variants()
     {
         $category = $this->newCategory();
         $metric = $this->newMetric();
@@ -288,7 +288,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testParentsCannotHaveLocation() 
+    public function test_parents_cannot_have_location()
     {
         $location = $this->newLocation();
 
@@ -320,7 +320,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testCannotAddSupplierToParent() 
+    public function test_cannot_add_supplier_to_parent()
     {
         $metric = $this->newMetric();
 
@@ -352,7 +352,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testCannotAddSuppliersToParent() 
+    public function test_cannot_add_suppliers_to_parent()
     {
         $metric = $this->newMetric();
 
@@ -386,7 +386,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testParentsCannotCreateStockOnLocation()
+    public function test_parents_cannot_create_stock_on_location()
     {
         $metric = $this->newMetric();
 
@@ -418,7 +418,7 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testParentsCannotHaveNewStockOnLocation()
+    public function test_parents_cannot_have_new_stock_on_location()
     {
         $metric = $this->newMetric();
 
@@ -450,9 +450,10 @@ class InventoryVariantTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testInventoryBecomesParentWhenVariantAdded() {
+    public function test_inventory_becomes_parent_when_variant_added()
+    {
         $metric = $this->newMetric();
-        
+
         $category = $this->newCategory();
 
         $coke = Inventory::create([

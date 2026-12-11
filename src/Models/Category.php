@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Stevebauman\Inventory\Traits\CategoryTrait;
 
 /**
@@ -21,7 +22,7 @@ class Category extends BaseModel
     /**
      * The hasMany inventories relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function inventories()
     {

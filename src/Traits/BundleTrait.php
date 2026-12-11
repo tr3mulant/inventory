@@ -2,11 +2,14 @@
 
 namespace Stevebauman\Inventory\Traits;
 
-use Stevebauman\Inventory\Exceptions\InvalidComponentException;
-use Stevebauman\Inventory\Exceptions\NonEmptyBundleException;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Cache;
+use Stevebauman\Inventory\Exceptions\InvalidComponentException;
+use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
+use Stevebauman\Inventory\Exceptions\NonEmptyBundleException;
 
 /**
  * Class BundleTrait.
@@ -23,14 +26,14 @@ trait BundleTrait
     /**
      * The hasMany bundles relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     abstract public function bundles();
 
     /**
      * The belongsToMany recursive bundles relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * @return BelongsToMany
      */
     public function bundlesRecursive()
     {
@@ -59,7 +62,7 @@ trait BundleTrait
     {
         if (count($this->bundles()->getResults()) == 0) {
             $this->is_bundle = false;
-            
+
             return $this->save();
         } else {
             $message = 'Cannot unmake non empty bundle.';
@@ -84,7 +87,7 @@ trait BundleTrait
      * it exists inside the cache. Returns false
      * otherwise.
      *
-     * @return bool|\Illuminate\Database\Eloquent\Collection
+     * @return bool|Collection
      */
     public function getCachedBundleItems()
     {
@@ -111,16 +114,15 @@ trait BundleTrait
      * is true, the entire nested bundles collection
      * is returned.
      *
-     * @param bool $recursive
-     *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @param  bool  $recursive
+     * @return Collection
      */
     public function getBundleItems($recursive = true)
     {
         if ($recursive) {
             $results = $this->getCachedBundleItems();
 
-            if (!$results) {
+            if (! $results) {
                 $results = $this->bundlesRecursive;
 
                 /*
@@ -140,9 +142,8 @@ trait BundleTrait
      * Returns all of the bundles items in an
      * easy to work with array.
      *
-     * @param bool $recursive
-     * @param int  $depth
-     *
+     * @param  bool  $recursive
+     * @param  int  $depth
      * @return array
      */
     public function getBundleItemsList($recursive = true, $depth = 0)
@@ -178,18 +179,15 @@ trait BundleTrait
     /**
      * Adds an item to the current bundle.
      *
-     * @param Model            $component
-     * @param int|float|string $quantity
-     * @param array            $extra
-     *
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidQuantityException
-     *
+     * @param  int|float|string  $quantity
      * @return $this
+     *
+     * @throws InvalidQuantityException
      */
     public function addBundleItem(Model $component, $quantity = 1, array $extra = [])
     {
         if ($this->isValidQuantity($quantity)) {
-            if (!$this->is_bundle) {
+            if (! $this->is_bundle) {
                 $this->makeBundle();
             }
 
@@ -198,7 +196,7 @@ trait BundleTrait
             }
 
             $attributes = array_merge(['quantity' => $quantity], $extra);
-            
+
             $oldQuant = $this->hasComponent($component);
 
             if ($oldQuant > 0) {
@@ -209,9 +207,9 @@ trait BundleTrait
                         'item' => $this,
                         'component' => $component,
                     ]);
-        
+
                     $this->forgetCachedBundleItems();
-        
+
                     return $this;
                 }
             }
@@ -222,16 +220,12 @@ trait BundleTrait
     }
 
     /**
-     * 
      * Adds multiple components to the current items bundle.
      *
-     * @param array            $components
-     * @param int|float|string $quantity
-     * @param array            $extra
-     *
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidQuantityException
-     *
+     * @param  int|float|string  $quantity
      * @return int
+     *
+     * @throws InvalidQuantityException
      */
     public function addBundleItems(array $components, $quantity = 1, array $extra = [])
     {
@@ -252,13 +246,11 @@ trait BundleTrait
      * Updates the inserted components quantity for the current
      * item's bundle.
      *
-     * @param int|string|Model $component
-     * @param int|float|string $quantity
-     * @param array            $extra
-     *
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidQuantityException
-     *
+     * @param  int|string|Model  $component
+     * @param  int|float|string  $quantity
      * @return $this|bool
+     *
+     * @throws InvalidQuantityException
      */
     public function updateBundleItem($component, $quantity = 1, array $extra = [])
     {
@@ -289,13 +281,10 @@ trait BundleTrait
     /**
      * Updates multiple components with the specified quantity.
      *
-     * @param array            $components
-     * @param int|float|string $quantity
-     * @param array            $extra
-     *
-     * @throws \Stevebauman\Inventory\Exceptions\InvalidQuantityException
-     *
+     * @param  int|float|string  $quantity
      * @return int
+     *
+     * @throws InvalidQuantityException
      */
     public function updateBundleItems(array $components, $quantity, array $extra = [])
     {
@@ -316,8 +305,7 @@ trait BundleTrait
      * Removes the specified component from
      * the current items bundle.
      *
-     * @param int|string|Model $component
-     *
+     * @param  int|string|Model  $component
      * @return bool
      */
     public function removeBundleItem($component)
@@ -339,7 +327,6 @@ trait BundleTrait
     /**
      * Removes multiple components from the current items bundle.
      *
-     * @param array $components
      *
      * @return int
      */
@@ -362,7 +349,6 @@ trait BundleTrait
      * Scopes the current query to only retrieve
      * inventory items that are a bundle.
      *
-     * @param $query
      *
      * @return mixed
      */
@@ -376,7 +362,6 @@ trait BundleTrait
      * does not contain the current item. This
      * prevents infinite recursion.
      *
-     * @param Model $component
      *
      * @return bool
      *
@@ -402,8 +387,8 @@ trait BundleTrait
      * from the bundles item list to verify that
      * it does not equal the current items ID.
      *
-     * @param mixed      $value
-     * @param int|string $key
+     * @param  mixed  $value
+     * @param  int|string  $key
      *
      * @throws InvalidComponentException
      */
@@ -430,28 +415,29 @@ trait BundleTrait
 
     /**
      * Checks if the given item is already contained in the bundle
-     * 
-     * @param Model     $component
-     * 
-     * @return boolean
+     *
+     *
+     * @return bool
      */
-    private function hasComponent(Model $component) 
+    private function hasComponent(Model $component)
     {
         $compID = null;
 
-        if($component instanceof Model) {
+        if ($component instanceof Model) {
             $compID = $component->id;
         }
 
         $bundleItems = $this->bundles()->getResults();
 
-        if(count($bundleItems) > 0) {
+        if (count($bundleItems) > 0) {
             foreach ($bundleItems as $i) {
                 // We want to return the quantity here so that we can increment it properly later on
-                if ($i->id == $compID) return $i->pivot->quantity;
+                if ($i->id == $compID) {
+                    return $i->pivot->quantity;
+                }
             }
         }
-        
+
         return false;
     }
 }

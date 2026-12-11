@@ -2,10 +2,9 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
 
 class CreateUsersTable extends Migration
 {
@@ -30,7 +29,7 @@ class CreateUsersTable extends Migration
                 ->useCurrentOnUpdate();
         });
 
-        DB::table('users')->insert(["name"=>"test", "email"=>"test@test.com", "password" => Hash::make('testtest')]);
+        DB::table('users')->insert(['name' => 'test', 'email' => 'test@test.com', 'password' => Hash::make('testtest')]);
     }
 
     /**

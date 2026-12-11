@@ -3,9 +3,9 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Release Test
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionReleaseTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionRelease()
+    public function test_inventory_transaction_release()
     {
         $transaction = $this->newTransaction();
 
@@ -28,7 +28,7 @@ class InventoryTransactionReleaseTest extends FunctionalTestCase
         $this->assertEquals(25, $stock->cost);
     }
 
-    public function testInventoryTransactionReleasePartial()
+    public function test_inventory_transaction_release_partial()
     {
         $transaction = $this->newTransaction();
 
@@ -38,7 +38,7 @@ class InventoryTransactionReleaseTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_INVENTORY_ON_HOLD, $transaction->state);
     }
 
-    public function testInventoryTransactionReleaseAll()
+    public function test_inventory_transaction_release_all()
     {
         $transaction = $this->newTransaction();
 
@@ -48,7 +48,7 @@ class InventoryTransactionReleaseTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_INVENTORY_RELEASED, $transaction->state);
     }
 
-    public function testInventoryTransactionReleasePartialAll()
+    public function test_inventory_transaction_release_partial_all()
     {
         $transaction = $this->newTransaction();
 
@@ -58,7 +58,7 @@ class InventoryTransactionReleaseTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_INVENTORY_RELEASED, $transaction->state);
     }
 
-    public function testInventoryTransactionReleaseInvalidQuantity()
+    public function test_inventory_transaction_release_invalid_quantity()
     {
         $transaction = $this->newTransaction();
 
@@ -68,7 +68,7 @@ class InventoryTransactionReleaseTest extends FunctionalTestCase
         $this->assertEquals(5, $transaction->quantity);
     }
 
-    public function testInventoryTransactionReleaseInvalidTransactionStateException()
+    public function test_inventory_transaction_release_invalid_transaction_state_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -77,7 +77,7 @@ class InventoryTransactionReleaseTest extends FunctionalTestCase
         $transaction->ordered(5)->release();
     }
 
-    public function testInventoryTransactionReleaseDefaultReason()
+    public function test_inventory_transaction_release_default_reason()
     {
         $transaction = $this->newTransaction();
 

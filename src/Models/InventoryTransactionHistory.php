@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Stevebauman\Inventory\Traits\InventoryTransactionHistoryTrait;
 
 /**
@@ -25,7 +26,7 @@ class InventoryTransactionHistory extends BaseModel
     /**
      * The belongsTo transaction relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function transaction()
     {

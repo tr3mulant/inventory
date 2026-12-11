@@ -5,6 +5,4 @@ namespace Stevebauman\Inventory\Exceptions;
 /**
  * Class InvalidPartException.
  */
-class InvalidPartException extends \Exception
-{
-}
+class InvalidPartException extends \Exception {}

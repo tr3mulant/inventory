@@ -2,10 +2,10 @@
 
 namespace Stevebauman\Inventory\Tests;
 
-use Stevebauman\Inventory\Models\Supplier;
-use Stevebauman\Inventory\Models\Inventory;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Models\Inventory;
+use Stevebauman\Inventory\Models\Supplier;
 use Stevebauman\Inventory\Traits\InventoryTrait;
 
 /**
@@ -19,7 +19,7 @@ class InventorySupplierTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testInventorySupplierAttach()
+    public function test_inventory_supplier_attach()
     {
         $item = $this->newInventory();
 
@@ -39,10 +39,10 @@ class InventorySupplierTest extends FunctionalTestCase
 
     /**
      * Test inventory supplier detach
-     * 
+     *
      * @return void
      */
-    public function testInventorySupplierDetach()
+    public function test_inventory_supplier_detach()
     {
         $item1 = $this->newInventory();
 
@@ -60,7 +60,7 @@ class InventorySupplierTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testInventorySupplierDetachAll()
+    public function test_inventory_supplier_detach_all()
     {
         $item1 = $this->newInventory();
 
@@ -81,14 +81,14 @@ class InventorySupplierTest extends FunctionalTestCase
         $this->assertEquals(0, $item->suppliers()->count());
     }
 
-    public function testInventorySupplierAddMany()
+    public function test_inventory_supplier_add_many()
     {
         $item = $this->newInventory();
 
         $supp1 = $this->newSupplier();
 
         $supp2 = $this->newSupplier();
-    
+
         $supp3 = $this->newSupplier();
 
         $item->addSuppliers([$supp1, $supp2, $supp3]);
@@ -96,14 +96,14 @@ class InventorySupplierTest extends FunctionalTestCase
         $this->assertEquals(3, $item->suppliers()->count());
     }
 
-    public function testInventorySupplierRemoveMany()
+    public function test_inventory_supplier_remove_many()
     {
         $item = $this->newInventory();
 
         $supp1 = $this->newSupplier();
 
         $supp2 = $this->newSupplier();
-    
+
         $supp3 = $this->newSupplier();
 
         $item->addSuppliers([$supp1, $supp2, $supp3]);
@@ -113,14 +113,14 @@ class InventorySupplierTest extends FunctionalTestCase
         $this->assertEquals(0, $item->suppliers()->count());
     }
 
-    public function testInventorySupplierRemoveSubset()
+    public function test_inventory_supplier_remove_subset()
     {
         $item = $this->newInventory();
 
         $newSupplier1 = $this->newSupplier();
 
         $newSupplier2 = $this->newSupplier();
-        
+
         $item->addSupplier($newSupplier1);
 
         $item->addSupplier($newSupplier2);
@@ -135,7 +135,7 @@ class InventorySupplierTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testSupplierAttachItem()
+    public function test_supplier_attach_item()
     {
         $item = $this->newInventory();
 
@@ -151,7 +151,7 @@ class InventorySupplierTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testSupplierDetachItem()
+    public function test_supplier_detach_item()
     {
         $item1 = $this->newInventory();
 
@@ -171,7 +171,7 @@ class InventorySupplierTest extends FunctionalTestCase
      *
      * @return void
      */
-    public function testSupplierInvalidSupplierException()
+    public function test_supplier_invalid_supplier_exception()
     {
         $item1 = $this->newInventory();
 
@@ -187,7 +187,7 @@ class InventorySupplierTest extends FunctionalTestCase
         $item->removeSupplier('testing');
     }
 
-    public function testInventoryAddSupplierSKU() 
+    public function test_inventory_add_supplier_sku()
     {
         $item = $this->newInventory();
 
@@ -200,7 +200,7 @@ class InventorySupplierTest extends FunctionalTestCase
         $this->assertEquals('test123', $item->getSupplierSKU($supplier->id));
     }
 
-    public function testInventoryUpdateSupplierSKU()
+    public function test_inventory_update_supplier_sku()
     {
         $item = $this->newInventory();
 
@@ -215,7 +215,8 @@ class InventorySupplierTest extends FunctionalTestCase
         $this->assertEquals('test345', $item->getSupplierSKU($supplier->code));
     }
 
-    public function testSupplierShouldBeAttachedToSKUs() {
+    public function test_supplier_should_be_attached_to_sk_us()
+    {
         $item = $this->newInventory();
 
         $supplier = $this->newSupplier();
