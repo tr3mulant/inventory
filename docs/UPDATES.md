@@ -1,5 +1,18 @@
 ## Updates
 
+### Updating from 4.x to 5.0
+
+5.0 renames the package to `tr3mulant/inventory` and supports Laravel 13 only. The `Stevebauman\Inventory` namespace
+and the database schema are unchanged, so no migration is needed.
+
+- Change the require line in your `composer.json` to `"tr3mulant/inventory": "^5.0"`. The VCS repository URL
+  (`https://github.com/tr3mulant/inventory`) stays the same.
+- `Category` and `Location` no longer extend `Baum\Node`. The baum nested set API (`getDescendantsAndSelf()`,
+  `makeChildOf()` and the rest) is gone. The `parent_id`, `lft`, `rgt` and `depth` columns stay in the schema, unused.
+- The `renderNode()` helper has been deleted.
+- Replace `Baum\Extensions\Eloquent\Collection` with `Illuminate\Database\Eloquent\Collection`.
+- Laravel 9–12 and PHP 8.0–8.2 are no longer supported. 5.0 requires Laravel 13 and PHP 8.3–8.5.
+
 ### Updating from 1.0.* to 1.1.*
 
 1.1.* brings automatic SKU generation for better item management. This adds some new functions, traits, and a new database table.
@@ -8,7 +21,7 @@
 You will need to republish the configuration files for any upgrade path to enable SKU generation.
 
 Once you have run the migrations with one of the paths shown below, you will have to create the 
-new `InventorySku` model shown in the <a href="#i-want-to-customize-my-models">I need to customize my models</a>
+new `InventorySku` model shown in the <a href="INSTALLATION.md#i-want-to-customize-my-models">I need to customize my models</a>
 installation if you have created your own models.
 
 Once you have done that, you will need to add the `sku()` relationship method on your `Inventory` model:
@@ -106,7 +119,7 @@ If you're using the prebuilt models, you won't have to do anything besides run t
     php artisan inventory:run-migrations
    
 However if you've created/customized your own models, you'll have to follow the installation process and create the new `InventoryTransaction`
-and `InventoryTransactionHistory` models shown <a href="docs/INSTALLATION.md#i-want-to-customize-my-models">here</a>.
+and `InventoryTransactionHistory` models shown <a href="INSTALLATION.md#i-want-to-customize-my-models">here</a>.
 
 Then, if you haven't customized the database tables you'll have to run the migrations using:
 
@@ -220,10 +233,3 @@ And add the new `assemblies()` belongsToMany relationship:
     }
 
 You're all set!
-
-### Upcoming Updates
-
-`1.8.*` will bring Inventory Kits. Inventory Kit's are very similar to assemblies. Kits will allow you to bundle
-inventory items together and perform stock transactions on them. Stock from item's inside the kit will be automatically
-be updated when a transaction is performed on the kit, for example selling a kit would automatically remove stock from
-each kit item.
