@@ -6,12 +6,13 @@ use Stevebauman\Inventory\Models\Metric;
 use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\Inventory;
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Traits\InventoryTrait;
 
 /**
  * Inventory Test
- * 
- * @coversDefaultClass \Traits\InventoryTrait
  */
+#[CoversTrait(InventoryTrait::class)]
 class InventoryTest extends FunctionalTestCase
 {
     public function testInventoryHasMetric()
@@ -166,7 +167,7 @@ class InventoryTest extends FunctionalTestCase
 
         $item = Inventory::find($newItem->id);
 
-        $this->assertTrue((boolean) $item->is_parent);
+        $this->assertTrue((bool) $item->is_parent);
     }
 
     public function testCannotPutStockAndLocationOnParent() 

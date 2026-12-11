@@ -6,12 +6,13 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Traits\BundleTrait;
 
 /**
  * Inventory Bundle Test
- * 
- * @coversDefaultClass \Traits\BundleTrait
  */
+#[CoversTrait(BundleTrait::class)]
 class InventoryBundleTest extends FunctionalTestCase
 {
     public function testMakeBundle()

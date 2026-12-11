@@ -5,12 +5,13 @@ namespace Stevebauman\Inventory\Tests;
 use Stevebauman\Inventory\Models\Supplier;
 use Stevebauman\Inventory\Models\Inventory;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Traits\InventoryTrait;
 
 /**
  * Inventory Supplier Test
- * 
- * @coversDefaultClass \Stevebauman\Inventory\Traits\InventoryTrait
  */
+#[CoversTrait(InventoryTrait::class)]
 class InventorySupplierTest extends FunctionalTestCase
 {
     /**
