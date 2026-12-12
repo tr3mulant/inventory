@@ -243,6 +243,18 @@ class CustomAttributeTest extends FunctionalTestCase
         $item->addCustomAttribute('string', 'String Property');
     }
 
+    public function test_cannot_set_new_custom_attribute_value_without_a_type()
+    {
+        $attr = $this->newInventory()->addCustomAttribute('string', 'Untyped Property');
+        $attr->value_type = '';
+        $attr->save();
+
+        $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
+        $this->expectExceptionMessage('Can not create a value for custom attribute "untyped_property" without a type');
+
+        $this->newInventory()->setCustomAttribute($attr, 'value');
+    }
+
     public function test_can_add_existing_attribute_to_item()
     {
         $item1 = $this->newInventory();

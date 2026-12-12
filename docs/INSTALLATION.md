@@ -73,6 +73,20 @@ Location:
     class Location extends Model
     {
         protected $table = 'locations';
+
+        protected $fillable = array(
+            'name',
+            'code',
+            'address_1',
+            'address_2',
+            'city',
+            'state_province',
+            'postal_code',
+            'county',
+            'district',
+            'country',
+            'belongs_to',
+        );
     }
 
 Category:
