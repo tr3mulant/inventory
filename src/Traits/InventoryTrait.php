@@ -105,37 +105,11 @@ trait InventoryTrait
      * Returns an item record by the specified SKU code.
      *
      * @param  string  $sku
-     * @return bool
+     * @return static|false
      */
     public static function findBySku($sku)
     {
-        /*
-         * Create a new static instance
-         */
-        $instance = new static;
-
-        /*
-         * Try and find the SKU record
-         */
-        $sku = $instance
-            ->sku()
-            ->getRelated()
-            ->with('item')
-            ->where('code', $sku)
-            ->first();
-
-        /*
-         * Check if the SKU was found, and if an item is
-         * attached to the SKU we'll return it
-         */
-        if ($sku && $sku->item) {
-            return $sku->item;
-        }
-
-        /*
-         * Return false on failure
-         */
-        return false;
+        return static::where('sku', $sku)->first() ?? false;
     }
 
     /**
@@ -201,6 +175,7 @@ trait InventoryTrait
             return $this->metric->symbol;
         }
 
+        return null;
     }
 
     /**
@@ -539,6 +514,7 @@ trait InventoryTrait
             return $this->sku;
         }
 
+        return null;
     }
 
     /**
