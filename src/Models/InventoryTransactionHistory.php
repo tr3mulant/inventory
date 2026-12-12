@@ -7,6 +7,8 @@ use Stevebauman\Inventory\Traits\InventoryTransactionHistoryTrait;
 
 /**
  * Class InventoryTransactionPeriod.
+ *
+ * @property int|string|null $created_by Set from the auth identifier, which can be a string.
  */
 class InventoryTransactionHistory extends BaseModel
 {

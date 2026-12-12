@@ -160,7 +160,7 @@ trait AssemblyTrait
      * Adds an item to the current assembly.
      *
      * @param  static  $part
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<string, mixed>  $extra
      * @return $this|false
      *
@@ -198,7 +198,7 @@ trait AssemblyTrait
      * Adds multiple parts to the current items assembly.
      *
      * @param  array<int|string, static>  $parts
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<string, mixed>  $extra
      * @return int
      *
@@ -224,7 +224,7 @@ trait AssemblyTrait
      * item's assembly.
      *
      * @param  int|string|Model  $part
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<string, mixed>  $extra
      * @return $this|bool
      *
@@ -260,7 +260,7 @@ trait AssemblyTrait
      * Updates multiple parts with the specified quantity.
      *
      * @param  array<int|string, int|string|Model>  $parts
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<string, mixed>  $extra
      * @return int
      *

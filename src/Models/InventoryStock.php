@@ -10,7 +10,9 @@ use Stevebauman\Inventory\Traits\InventoryStockTrait;
 /**
  * Class InventoryStock.
  *
- * @property int|float|string|null $quantity Null in memory when a stock is created without a quantity.
+ * @property int|string|null $created_by Set from the auth identifier, which can be a string.
+ * @property int|float|numeric-string|null $quantity Null in memory when a stock is created without a quantity.
+ * @property int|float|numeric-string $cost Not a column; carried onto the next movement.
  */
 class InventoryStock extends BaseModel
 {

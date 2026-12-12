@@ -180,7 +180,7 @@ trait BundleTrait
      * Adds an item to the current bundle.
      *
      * @param  static  $component
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<string, mixed>  $extra
      * @return $this|false
      *
@@ -201,7 +201,7 @@ trait BundleTrait
 
             $oldQuant = $this->hasComponent($component);
 
-            if ($oldQuant > 0) {
+            if (is_numeric($oldQuant) && $oldQuant > 0) {
                 $this->updateBundleItem($component, $quantity + $oldQuant, $extra);
             } else {
                 $this->bundles()->save($component, $attributes);
@@ -225,7 +225,7 @@ trait BundleTrait
      * Adds multiple components to the current items bundle.
      *
      * @param  array<int|string, static>  $components
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<string, mixed>  $extra
      * @return int
      *
@@ -251,7 +251,7 @@ trait BundleTrait
      * item's bundle.
      *
      * @param  int|string|Model  $component
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<string, mixed>  $extra
      * @return $this|bool
      *
@@ -287,7 +287,7 @@ trait BundleTrait
      * Updates multiple components with the specified quantity.
      *
      * @param  array<int|string, int|string|Model>  $components
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<string, mixed>  $extra
      * @return int
      *
@@ -424,6 +424,7 @@ trait BundleTrait
      * Checks if the given item is already contained in the bundle
      *
      * @param  self  $component
+     * @return int|false|null
      */
     private function hasComponent(Model $component): int|float|string|false|null
     {

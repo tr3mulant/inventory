@@ -15,6 +15,9 @@ use Stevebauman\Inventory\Traits\InventoryVariantTrait;
 /**
  * Class Inventory.
  *
+ * @property int|string|null $created_by Set from the auth identifier, which can be a string.
+ * @property int|string|null $category_id
+ * @property int|string $metric_id
  * @property-read object{quantity: int|null}&Pivot $pivot Set when the item is loaded through assemblies() or bundles().
  */
 class Inventory extends BaseModel

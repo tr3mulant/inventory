@@ -133,15 +133,20 @@ trait CustomAttributeTrait
      */
     public function getCustomAttributeValues()
     {
-        $attrVals = $this->customAttributes()->get()->reduce(function ($carry, $item) {
-            if (! $carry) {
-                return [$item->name => $item->values[$item->value_type.'_val']];
-            } else {
-                $carry[$item->name] = $item->values[$item->value_type.'_val'];
-            }
+        $attrVals = $this->customAttributes()->get()->reduce(
+            /**
+             * @param  CustomAttribute  $item
+             * @return array<string, mixed>
+             */
+            function (?array $carry, $item): array {
+                if (! $carry) {
+                    return [$item->name => $item->values[$item->value_type.'_val']];
+                } else {
+                    $carry[$item->name] = $item->values[$item->value_type.'_val'];
+                }
 
-            return $carry;
-        });
+                return $carry;
+            });
 
         return $attrVals;
     }
@@ -404,14 +409,19 @@ trait CustomAttributeTrait
      *
      * @param  string|int  $value
      * @return string
+     *
+     * @throws InvalidCustomAttributeException
      */
     private function formatDateValue($value)
     {
-        if (is_numeric($value)) {
-            return date('Y-m-d H:i:s', $value);
-        } else {
-            return date('Y-m-d H:i:s', strtotime($value));
+        $timestamp = is_numeric($value) ? (int) $value : strtotime($value);
+
+        // validateAttribute() rejects unparseable dates before we get here
+        if ($timestamp === false) {
+            throw new InvalidCustomAttributeException('"'.$value.'" is an invalid date value');
         }
+
+        return date('Y-m-d H:i:s', $timestamp);
     }
 
     /**
@@ -427,6 +437,10 @@ trait CustomAttributeTrait
     {
         try {
             $attrObj = $this->getCustomAttribute($attr);
+
+            if ($attrObj === false) {
+                throw new InvalidCustomAttributeException("Could not find custom attribute with key \"$attr\"");
+            }
 
             $attrValObj = $this->getCustomAttributeValueObj($attrObj);
 
@@ -452,6 +466,10 @@ trait CustomAttributeTrait
     {
         try {
             $attrObj = $this->getCustomAttribute($attr);
+
+            if ($attrObj === false) {
+                throw new InvalidCustomAttributeException("Could not find custom attribute with key \"$attr\"");
+            }
 
             if (is_numeric($attrObj->default_value)) {
                 return filter_var($attrObj->default_value, FILTER_SANITIZE_NUMBER_FLOAT);
