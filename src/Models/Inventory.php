@@ -80,7 +80,7 @@ class Inventory extends BaseModel
     }
 
     /**
-     * The belongsToMany supplier SKU relationship.
+     * The hasMany supplier SKUs relationship.
      *
      * @return HasMany<SupplierSKU, $this>
      */
@@ -128,7 +128,7 @@ class Inventory extends BaseModel
     }
 
     /**
-     * The belongsToMany attributeValues relationship.
+     * The hasMany customAttributeValues relationship.
      *
      * @return HasMany<CustomAttributeValue, $this>
      */

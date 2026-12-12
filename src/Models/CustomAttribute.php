@@ -31,7 +31,7 @@ class CustomAttribute extends BaseModel
     ];
 
     /**
-     * The BelongsToMany customAttributes relationship.
+     * The belongsToMany inventories relationship.
      *
      * @return BelongsToMany<Inventory, $this, Pivot, 'values'>
      */
@@ -45,7 +45,7 @@ class CustomAttribute extends BaseModel
     }
 
     /**
-     * The belongsToMany customAttributeValues relationship.
+     * The hasMany customAttributeValues relationship.
      *
      * @return HasMany<CustomAttributeValue, $this>
      */

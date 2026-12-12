@@ -18,7 +18,7 @@ trait InventoryVariantTrait
     /**
      * The belongsTo parent relationship.
      *
-     * @return BelongsTo<self, $this>
+     * @return BelongsTo<static, $this>
      */
     public function parent()
     {
@@ -28,7 +28,7 @@ trait InventoryVariantTrait
     /**
      * The hasMany variants relationship.
      *
-     * @return HasMany<self, $this>
+     * @return HasMany<static, $this>
      */
     public function variants()
     {
@@ -71,7 +71,7 @@ trait InventoryVariantTrait
      * This method does not retrieve variants recursively as this
      * is no longer a feature.  Variants must only be one level deep.
      *
-     * @return Collection<int, self>
+     * @return Collection<int, static>
      */
     public function getVariants()
     {
@@ -82,7 +82,7 @@ trait InventoryVariantTrait
      * Returns the parent item record
      * for the current variant.
      *
-     * @return self|null
+     * @return static|null
      */
     public function getParent()
     {

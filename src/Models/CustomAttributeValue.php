@@ -22,7 +22,7 @@ class CustomAttributeValue extends BaseModel
     ];
 
     /**
-     * The hasOne inventories relationship.
+     * The belongsTo inventory relationship.
      *
      * @return BelongsTo<Inventory, $this>
      */
@@ -32,7 +32,7 @@ class CustomAttributeValue extends BaseModel
     }
 
     /**
-     * The hasOne attribute relationship.
+     * The belongsTo custom attribute relationship.
      *
      * @return BelongsTo<CustomAttribute, $this>
      */
