@@ -2,10 +2,8 @@
 
 namespace Stevebauman\Inventory\Tests;
 
-use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use Stevebauman\Inventory\Traits\BundleTrait;
 
@@ -15,7 +13,7 @@ use Stevebauman\Inventory\Traits\BundleTrait;
 #[CoversTrait(BundleTrait::class)]
 class InventoryBundleTest extends FunctionalTestCase
 {
-    public function testMakeBundle()
+    public function test_make_bundle()
     {
         $item = $this->newInventory();
 
@@ -24,7 +22,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertTrue($item->is_bundle);
     }
 
-    public function testAddBundleItem()
+    public function test_add_bundle_item()
     {
         $item = $this->newInventory();
 
@@ -43,7 +41,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals(10, $items->first()->pivot->quantity);
     }
 
-    public function testAddBundleItems()
+    public function test_add_bundle_items()
     {
         $item = $this->newInventory();
 
@@ -72,7 +70,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals(10, $items->get(1)->pivot->quantity);
     }
 
-    public function testAddSameBundleItemsSimultaneously()
+    public function test_add_same_bundle_items_simultaneously()
     {
         $item = $this->newInventory();
 
@@ -89,7 +87,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals(4, $item->getBundleItems()->first()->pivot->quantity);
     }
 
-    public function testAddSameBundleItemsIncrementally()
+    public function test_add_same_bundle_items_incrementally()
     {
         $item = $this->newInventory();
 
@@ -109,7 +107,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals(4, $item->getBundleItems()->first()->pivot->quantity);
     }
 
-    public function testAddSameBundleItemsWithMixedMethods()
+    public function test_add_same_bundle_items_with_mixed_methods()
     {
         $item = $this->newInventory();
 
@@ -149,7 +147,7 @@ class InventoryBundleTest extends FunctionalTestCase
     //     $this->assertEquals(10, $item->bundles()->first()->pivot->quantity);
     // }
 
-    public function testAddInvalidQuantityWithBundleItem()
+    public function test_add_invalid_quantity_with_bundle_item()
     {
         $item = $this->newInventory();
 
@@ -167,7 +165,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $item->addBundleItem($childItem, 'invalid quantity');
     }
 
-    public function testUpdateBundleItem()
+    public function test_update_bundle_item()
     {
         $item = $this->newInventory();
 
@@ -189,7 +187,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals(10, $item->bundles()->first()->pivot->quantity);
     }
 
-    public function testUpdateBundleItems()
+    public function test_update_bundle_items()
     {
         $item = $this->newInventory();
 
@@ -218,7 +216,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals(10, $items->get(1)->pivot->quantity);
     }
 
-    public function testUpdateInvalidQuantityWithBundleItem()
+    public function test_update_invalid_quantity_with_bundle_item()
     {
         $item = $this->newInventory();
 
@@ -234,21 +232,21 @@ class InventoryBundleTest extends FunctionalTestCase
         $item->addBundleItem($childItem, 'invalid quantity');
     }
 
-    public function testUpdateBundleItemWhenItemIsNotAnBundle()
+    public function test_update_bundle_item_when_item_is_not_an_bundle()
     {
         $item = $this->newInventory();
 
         $this->assertFalse($item->updateBundleItem(1, 5));
     }
 
-    public function testUpdateBundleItemsWhenItemIsNotAnBundle()
+    public function test_update_bundle_items_when_item_is_not_an_bundle()
     {
         $item = $this->newInventory();
 
         $this->assertEquals(0, $item->updateBundleItems([1, 2], 5));
     }
 
-    public function testGetBundles()
+    public function test_get_bundles()
     {
         $metric = $this->newMetric();
 
@@ -291,7 +289,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertNull($items->get(2));
     }
 
-    public function testGetBundlesRecursive()
+    public function test_get_bundles_recursive()
     {
         $metric = $this->newMetric();
 
@@ -354,14 +352,14 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals(2, $items->get(1)->bundles->get(0)->pivot->quantity);
     }
 
-    public function testGetBundleItemsCached()
+    public function test_get_bundle_items_cached()
     {
         $item = $this->newInventory();
 
         $this->assertEmpty($item->getBundleItems());
     }
 
-    public function testRemoveBundleItem()
+    public function test_remove_bundle_item()
     {
         $metric = $this->newMetric();
 
@@ -388,14 +386,14 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertNull($table->bundles->first());
     }
 
-    public function testRemoveBundleItemWhenItemIsNotAnBundle()
+    public function test_remove_bundle_item_when_item_is_not_an_bundle()
     {
         $item = $this->newInventory();
 
         $this->assertFalse($item->removeBundleItem(1));
     }
 
-    public function testRemoveBundleItemsWhenItemIsNotAnBundle()
+    public function test_remove_bundle_items_when_item_is_not_an_bundle()
     {
         $item = $this->newInventory();
 
@@ -406,7 +404,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals(0, count($bundleItems));
     }
 
-    public function testGetBundleItemsList()
+    public function test_get_bundle_items_list()
     {
         $metric = $this->newMetric();
 
@@ -503,7 +501,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals(4, $list[1]['components'][0]['components'][0]['components'][0]['depth']);
     }
 
-    public function testInvalidComponentException()
+    public function test_invalid_component_exception()
     {
         $metric = $this->newMetric();
 
@@ -521,7 +519,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $table->addBundleItem($table);
     }
 
-    public function testNestedInvalidComponentException()
+    public function test_nested_invalid_component_exception()
     {
         $metric = $this->newMetric();
 
@@ -580,7 +578,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $metal->addBundleItem($table);
     }
 
-    public function testHasCachedBundleItems()
+    public function test_has_cached_bundle_items()
     {
         $item = $this->newInventory();
         $item2 = $this->newInventory();
@@ -594,7 +592,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertTrue($item->hasCachedBundleItems());
     }
 
-    public function testGetCachedBundleItems()
+    public function test_get_cached_bundle_items()
     {
         $item = $this->newInventory();
         $item2 = $this->newInventory();
@@ -606,7 +604,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals($item2->id, $item->getCachedBundleItems()->first()->id);
     }
 
-    public function testForgetCachedBundleItems()
+    public function test_forget_cached_bundle_items()
     {
         $item = $this->newInventory();
         $item2 = $this->newInventory();
@@ -618,7 +616,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertTrue($item->forgetCachedBundleItems());
     }
 
-    public function testShouldNotUnmakeBundleWithExistingBundleItems()
+    public function test_should_not_unmake_bundle_with_existing_bundle_items()
     {
         $item = $this->newInventory();
 
@@ -631,7 +629,7 @@ class InventoryBundleTest extends FunctionalTestCase
         $item->unmakeBundle();
     }
 
-    public function testShouldUnmakeBundleIfNoBundleItemsLeft()
+    public function test_should_unmake_bundle_if_no_bundle_items_left()
     {
         $item = $this->newInventory();
 

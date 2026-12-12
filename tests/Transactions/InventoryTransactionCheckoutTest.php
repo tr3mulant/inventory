@@ -3,9 +3,9 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Checkout Test
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionCheckoutTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionCheckout()
+    public function test_inventory_transaction_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -32,7 +32,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertEquals(25, $stock->cost);
     }
 
-    public function testInventoryTransactionIsCheckout()
+    public function test_inventory_transaction_is_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -41,7 +41,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertTrue($transaction->isCheckout());
     }
 
-    public function testInventoryTransactionIsNotCheckout()
+    public function test_inventory_transaction_is_not_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -50,7 +50,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertFalse($transaction->isCheckout());
     }
 
-    public function testInventoryTransactionCheckoutFailure()
+    public function test_inventory_transaction_checkout_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -59,7 +59,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $transaction->checkout(5000);
     }
 
-    public function testInventoryTransactionCheckoutQuantityFailure()
+    public function test_inventory_transaction_checkout_quantity_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -68,7 +68,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $transaction->checkout('30as');
     }
 
-    public function testInventoryTransactionReservationAfterCheckout()
+    public function test_inventory_transaction_reservation_after_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -81,7 +81,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
     /**
      * The transaction quantity stays at 5 because a partial reserve cannot be made on a checkout.
      */
-    public function testInventoryTransactionReservationAfterCheckoutQuantity()
+    public function test_inventory_transaction_reservation_after_checkout_quantity()
     {
         $transaction = $this->newTransaction();
 
@@ -95,7 +95,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
      * This fails because the transaction is already set to checkout, a quantity update could simply be made
      * instead of calling checkout again.
      */
-    public function testInventoryTransactionCheckoutAfterCheckoutFailure()
+    public function test_inventory_transaction_checkout_after_checkout_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -108,7 +108,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
      * This works because you can always update the quantity on any transaction
      * if needed
      */
-    public function testInventoryTransactionQuantityUpdateAfterCheckout()
+    public function test_inventory_transaction_quantity_update_after_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -121,7 +121,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_CHECKOUT, $transaction->state);
     }
 
-    public function testInventoryTransactionReturnedAfterCheckout()
+    public function test_inventory_transaction_returned_after_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -131,7 +131,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_RETURNED, $transaction->state);
     }
 
-    public function testInventoryTransactionReturnedPartialAfterCheckout()
+    public function test_inventory_transaction_returned_partial_after_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -141,7 +141,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_CHECKOUT, $transaction->state);
     }
 
-    public function testInventoryTransactionSoldAfterCheckout()
+    public function test_inventory_transaction_sold_after_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -151,7 +151,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_SOLD, $transaction->state);
     }
 
-    public function testInventoryTransactionSoldAmountAfterCheckoutFailure()
+    public function test_inventory_transaction_sold_amount_after_checkout_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -160,7 +160,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $transaction->checkout(5)->sold(500);
     }
 
-    public function testInventoryTransactionSoldAfterReservationAndCheckout()
+    public function test_inventory_transaction_sold_after_reservation_and_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -170,7 +170,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_SOLD, $transaction->state);
     }
 
-    public function testInventoryTransactionCheckoutSoldAndReturned()
+    public function test_inventory_transaction_checkout_sold_and_returned()
     {
         $transaction = $this->newTransaction();
 
@@ -180,7 +180,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_RETURNED, $transaction->state);
     }
 
-    public function testInventoryTransactionCheckoutSoldAndReturnedPartial()
+    public function test_inventory_transaction_checkout_sold_and_returned_partial()
     {
         $transaction = $this->newTransaction();
 
@@ -194,7 +194,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
      * This fails because when a stock is returned a new transaction must be created
      * for any functions. It's an 'end of the line' state.
      */
-    public function testInventoryTransactionCheckoutSoldReturnedAndReservedFailure()
+    public function test_inventory_transaction_checkout_sold_returned_and_reserved_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -205,7 +205,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $transaction->checkout(5)->reserved()->sold()->returned()->reserved();
     }
 
-    public function testInventoryTransactionCheckoutReserved()
+    public function test_inventory_transaction_checkout_reserved()
     {
         $transaction = $this->newTransaction();
 
@@ -215,7 +215,7 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_CHECKOUT, $transaction->state);
     }
 
-    public function testInventoryTransactionCheckoutDefaultReason()
+    public function test_inventory_transaction_checkout_default_reason()
     {
         $transaction = $this->newTransaction();
 

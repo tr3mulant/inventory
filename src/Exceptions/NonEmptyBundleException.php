@@ -5,6 +5,4 @@ namespace Stevebauman\Inventory\Exceptions;
 /**
  * Class NonEmptyBundleException.
  */
-class NonEmptyBundleException extends \Exception
-{
-}
+class NonEmptyBundleException extends \Exception {}

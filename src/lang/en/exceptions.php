@@ -5,7 +5,7 @@
  *
  * @author Steve Bauman
  * @author David Vicklund
- * 
+ *
  * @codeCoverageIgnore
  */
 return [
@@ -15,23 +15,23 @@ return [
     'InvalidItemException' => 'Item :item is invalid',
 
     'InvalidSkuException' => 'Item :sku is invalid',
-    
+
     'InvalidLocationException' => 'Location :location is invalid',
 
     'InvalidMovementException' => 'Movement :movement is invalid',
-    
+
     'InvalidSupplierException' => 'Supplier :supplier is invalid',
 
     'InvalidVariantException' => 'Cannot create a variant of a variant',
-    
+
     'InvalidCustomAttributeException' => 'Custom attribute :attribute is invalid',
-    
+
     'InvalidQuantityException' => 'Quantity :quantity is invalid',
-    
+
     'IsParentException' => 'Item :parentName is a parent to one or more variants',
-    
+
     'NonEmptyBundleException' => 'Cannot unmake a non-empty bundle',
-    
+
     'NotEnoughStockException' => 'Not enough stock. Tried to take :quantity but only :available is available',
 
     'NoUserLoggedInException' => 'Cannot retrieve user ID',

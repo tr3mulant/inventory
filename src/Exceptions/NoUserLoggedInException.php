@@ -5,6 +5,4 @@ namespace Stevebauman\Inventory\Exceptions;
 /**
  * Class NoUserLoggedInException.
  */
-class NoUserLoggedInException extends \Exception
-{
-}
+class NoUserLoggedInException extends \Exception {}

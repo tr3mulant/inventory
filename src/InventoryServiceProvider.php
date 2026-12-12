@@ -2,12 +2,12 @@
 
 namespace Stevebauman\Inventory;
 
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\ServiceProvider;
 
 /**
  * Class InventoryServiceProvider.
- * 
+ *
  * @codeCoverageIgnore
  */
 class InventoryServiceProvider extends ServiceProvider
@@ -55,27 +55,27 @@ class InventoryServiceProvider extends ServiceProvider
         /*
             * Load the inventory translations from the inventory lang folder
             */
-        $this->loadTranslationsFrom(__DIR__ . '/lang', 'inventory');
+        $this->loadTranslationsFrom(__DIR__.'/lang', 'inventory');
 
         /*
             * Assign the configuration as publishable, and tag it as 'config'
             */
         $this->publishes([
-            __DIR__ . '/config/config.php' => config_path('inventory.php'),
+            __DIR__.'/config/config.php' => config_path('inventory.php'),
         ], 'config');
 
         /**
          * Assign the migrations as publishable, and tag it as 'migrations'
          */
         $this->publishes([
-            __DIR__ . '/migrations/' => base_path('database/migrations'),
+            __DIR__.'/migrations/' => base_path('database/migrations'),
         ], 'migrations');
 
         /**
          * Load migrations if configured
          */
         if (config('inventory.load_migrations', false)) {
-            $this->loadMigrationsFrom(__DIR__ . '/migrations');
+            $this->loadMigrationsFrom(__DIR__.'/migrations');
         }
     }
 
@@ -88,28 +88,28 @@ class InventoryServiceProvider extends ServiceProvider
          * Bind the install command
          */
         $this->app->bind('inventory:install', function () {
-            return new Commands\InstallCommand();
+            return new Commands\InstallCommand;
         });
 
         /*
          * Bind the check-schema command
          */
         $this->app->bind('inventory:check-schema', function () {
-            return new Commands\SchemaCheckCommand();
+            return new Commands\SchemaCheckCommand;
         });
 
         /*
          * Bind the run migrations command
          */
         $this->app->bind('inventory:run-migrations', function () {
-            return new Commands\RunMigrationsCommand();
+            return new Commands\RunMigrationsCommand;
         });
 
         /*
          * Bind the publish migrations command
          */
         $this->app->bind('inventory:publish-migrations', function () {
-            return new Commands\PublishMigrationsCommand();
+            return new Commands\PublishMigrationsCommand;
         });
 
         /*
@@ -119,7 +119,7 @@ class InventoryServiceProvider extends ServiceProvider
             'inventory:install',
             'inventory:check-schema',
             'inventory:run-migrations',
-            'inventory:publish-migrations'
+            'inventory:publish-migrations',
         ]);
     }
 

@@ -1,104 +1,23 @@
 ## Installation
 
-### Installation (Laravel 4)
+The package isn't on Packagist, so install it from its Git repository.
 
-Add inventory to your `composer.json` file:
+1. Add the repository to your app's `composer.json`:
 
-    "stevebauman/inventory" : "1.6.*"
+        "repositories": [
+            {
+                "type": "vcs",
+                "url": "https://github.com/tr3mulant/inventory"
+            }
+        ]
 
-Now perform a `composer update` on your project's source.
+2. Require the package:
 
-Then insert the service provider in your `app/config/app.php` config file:
+        composer require tr3mulant/inventory:^5.0
 
-    'Stevebauman\Inventory\InventoryServiceProvider'
+3. Run the install command:
 
-If you want to customize the database tables, you can publish the migration and run it yourself:
-
-    php artisan migrate:publish stevebauman/inventory
-
-And then run the migration:
-
-    php artisan migrate
-
-Otherwise you can run the install command:
-
-    php artisan inventory:install
-
-Be sure to publish the configuration if you'd like to customize inventory:
-
-    php artisan config:publish stevebauman/inventory
-
-### Installation (Laravel 5)
-
-Add inventory to your `composer.json` file:
-
-    "stevebauman/inventory" : "1.6.*"
-
-Now perform a `composer update` on your project's source.
-
-Then insert the service provider in your `config/app.php` config file:
-
-    'Stevebauman\Inventory\InventoryServiceProvider'
-
-Either publish the assets to customize the database tables using:
-
-    php artisan vendor:publish
-
-And then run the migrations:
-
-    php artisan migrate
-
-Or use the inventory install command:
-
-    php artisan inventory:install
-
-### Installation (Laravel 9)
-
-Add inventory to your `composer.json` file:
-
-    "stevebauman/inventory" : "v2.1.*"
-
-Now perform a `composer update` on your project's source.
-
-Then insert the service provider in your `config/app.php` config file:
-
-    'Stevebauman\Inventory\InventoryServiceProvider'
-
-Either publish the assets to customize the database tables using:
-
-    php artisan vendor:publish
-
-And then run the migrations:
-
-    php artisan migrate
-
-Or use the inventory install command:
-
-    php artisan inventory:install
-
-### Installation (Laravel 10)
-
-Add inventory to your `composer.json` file:
-
-    "stevebauman/inventory" : "^v2.3.4"
-
-Now perform a `composer update` on your project's source.
-
-Then insert the service provider in your `config/app.php` config file:
-
-    'Stevebauman\Inventory\InventoryServiceProvider'
-
-Either publish the assets to customize the database tables using:
-
-    php artisan vendor:publish
-
-And then run the migrations:
-
-    php artisan migrate
-
-Or use the inventory install command:
-
-    php artisan inventory:install
+        php artisan inventory:install
 
 ## Customize Installation
 
@@ -151,23 +70,37 @@ Metric:
 
 Location:
 
-    use Baum\Node;
-
-    class Location extends Node
+    class Location extends Model
     {
         protected $table = 'locations';
+
+        protected $fillable = array(
+            'name',
+            'code',
+            'address_1',
+            'address_2',
+            'city',
+            'state_province',
+            'postal_code',
+            'county',
+            'district',
+            'country',
+            'belongs_to',
+        );
     }
 
 Category:
 
     use Stevebauman\Inventory\Traits\CategoryTrait;
-    use Baum\Node;
 
-    class Category extends Node
+    class Category extends Model
     {
         protected $table = 'categories';
 
-        protected $scoped = ['belongs_to'];
+        protected $fillable = array(
+            'name',
+            'belongs_to',
+        );
 
         public function inventories()
         {

@@ -2,10 +2,10 @@
 
 namespace Stevebauman\Inventory\Tests;
 
-use Stevebauman\Inventory\Models\Metric;
-use Stevebauman\Inventory\Models\Inventory;
-use Stevebauman\Inventory\Models\Category;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Models\Category;
+use Stevebauman\Inventory\Models\Inventory;
+use Stevebauman\Inventory\Models\Metric;
 use Stevebauman\Inventory\Traits\CategoryTrait;
 
 /**
@@ -14,7 +14,7 @@ use Stevebauman\Inventory\Traits\CategoryTrait;
 #[CoversTrait(CategoryTrait::class)]
 class InventoryCategoryTest extends FunctionalTestCase
 {
-    public function testScopedInventories()
+    public function test_scoped_inventories()
     {
         $metric = new Metric;
         $metric->name = 'Test Metric';
@@ -23,7 +23,7 @@ class InventoryCategoryTest extends FunctionalTestCase
 
         $productsCategory = Category::create([
             'name' => 'Products',
-            'belongs_to' => 'Products'
+            'belongs_to' => 'Products',
         ]);
 
         $miscCategory = Category::create([

@@ -2,6 +2,8 @@
 
 namespace Stevebauman\Inventory\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
 /**
  * Class LocationContact.
  */
@@ -14,13 +16,13 @@ class LocationContact extends BaseModel
         'email',
         'phone',
         'fax',
-        'type'
+        'type',
     ];
 
     /**
      * The belongsTo location relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function location()
     {

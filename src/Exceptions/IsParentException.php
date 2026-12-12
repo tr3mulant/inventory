@@ -5,6 +5,4 @@ namespace Stevebauman\Inventory\Exceptions;
 /**
  * Class IsParentException.
  */
-class IsParentException extends \Exception
-{
-}
+class IsParentException extends \Exception {}

@@ -3,9 +3,9 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Ordered Test
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionOrderedTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionOrdered()
+    public function test_inventory_transaction_ordered()
     {
         $transaction = $this->newTransaction();
 
@@ -23,7 +23,7 @@ class InventoryTransactionOrderedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_ORDERED_PENDING, $transaction->state);
     }
 
-    public function testInventoryTransactionOrderedReceived()
+    public function test_inventory_transaction_ordered_received()
     {
         $transaction = $this->newTransaction();
 
@@ -38,7 +38,7 @@ class InventoryTransactionOrderedTest extends FunctionalTestCase
         $this->assertEquals(25, $stock->cost);
     }
 
-    public function testInventoryTransactionOrderedReceivedPartial()
+    public function test_inventory_transaction_ordered_received_partial()
     {
         $transaction = $this->newTransaction();
 
@@ -48,7 +48,7 @@ class InventoryTransactionOrderedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_ORDERED_PENDING, $transaction->state);
     }
 
-    public function testInventoryTransactionOrderedReceivedPartialAll()
+    public function test_inventory_transaction_ordered_received_partial_all()
     {
         $transaction = $this->newTransaction();
 
@@ -58,7 +58,7 @@ class InventoryTransactionOrderedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_ORDERED_RECEIVED, $transaction->state);
     }
 
-    public function testInventoryTransactionOrderedInvalidQuantityException()
+    public function test_inventory_transaction_ordered_invalid_quantity_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -67,7 +67,7 @@ class InventoryTransactionOrderedTest extends FunctionalTestCase
         $transaction->ordered('40a');
     }
 
-    public function testInventoryTransactionOrderedInvalidTransactionStateException()
+    public function test_inventory_transaction_ordered_invalid_transaction_state_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -76,7 +76,7 @@ class InventoryTransactionOrderedTest extends FunctionalTestCase
         $transaction->reserved(5)->ordered(10);
     }
 
-    public function testInventoryTransactionReceivedDefaultReason()
+    public function test_inventory_transaction_received_default_reason()
     {
         $transaction = $this->newTransaction();
 

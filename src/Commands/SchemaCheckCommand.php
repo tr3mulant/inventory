@@ -2,14 +2,14 @@
 
 namespace Stevebauman\Inventory\Commands;
 
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Schema;
 use Stevebauman\Inventory\Exceptions\Commands\DatabaseTableReservedException;
 use Stevebauman\Inventory\Exceptions\Commands\DependencyNotFoundException;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Console\Command;
 
 /**
  * Class SchemaCheckCommand.
- * 
+ *
  * @codeCoverageIgnore
  */
 class SchemaCheckCommand extends Command
@@ -60,7 +60,7 @@ class SchemaCheckCommand extends Command
         'inventory_bundles',
         'custom_attributes',
         'custom_attribute_values',
-        'custom_attribute_defaults'
+        'custom_attribute_defaults',
     ];
 
     /**
@@ -93,14 +93,15 @@ class SchemaCheckCommand extends Command
     /**
      * Checks the current database for dependencies.
      *
-     * @throws DependencyNotFoundException
      *
      * @return bool
+     *
+     * @throws DependencyNotFoundException
      */
     private function checkDependencies()
     {
         foreach ($this->dependencies as $table => $suppliedBy) {
-            if (!$this->tableExists($table)) {
+            if (! $this->tableExists($table)) {
                 $message = sprintf('Table: %s does not exist, it is supplied by %s', $table, $suppliedBy);
 
                 throw new DependencyNotFoundException($message);
@@ -113,9 +114,10 @@ class SchemaCheckCommand extends Command
     /**
      * Checks the current database for reserved tables.
      *
-     * @throws DatabaseTableReservedException
      *
      * @return bool
+     *
+     * @throws DatabaseTableReservedException
      */
     private function checkReserved()
     {
@@ -134,8 +136,7 @@ class SchemaCheckCommand extends Command
      * Returns true / false if the current
      * database table exists.
      *
-     * @param string $table
-     *
+     * @param  string  $table
      * @return bool
      */
     private function tableExists($table)

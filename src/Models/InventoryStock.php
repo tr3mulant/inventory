@@ -2,6 +2,9 @@
 
 namespace Stevebauman\Inventory\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Stevebauman\Inventory\Traits\InventoryStockTrait;
 
 /**
@@ -25,7 +28,7 @@ class InventoryStock extends BaseModel
     /**
      * The belongsTo inventory item relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function item()
     {
@@ -35,7 +38,7 @@ class InventoryStock extends BaseModel
     /**
      * The hasMany movements relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function movements()
     {
@@ -45,7 +48,7 @@ class InventoryStock extends BaseModel
     /**
      * The hasMany transactions relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function transactions()
     {
@@ -55,7 +58,7 @@ class InventoryStock extends BaseModel
     /**
      * The hasOne location relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne
      */
     public function location()
     {

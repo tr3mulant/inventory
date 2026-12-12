@@ -3,6 +3,7 @@
 namespace Stevebauman\Inventory\Traits;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Trait InventoryTransactionHistoryTrait.
@@ -27,7 +28,7 @@ trait InventoryTransactionHistoryTrait
     /**
      * The belongsTo stock relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     abstract public function transaction();
 }

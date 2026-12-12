@@ -3,9 +3,9 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Returned Test
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionReturnedTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionReturnedAfterSold()
+    public function test_inventory_transaction_returned_after_sold()
     {
         $transaction = $this->newTransaction();
 
@@ -28,7 +28,7 @@ class InventoryTransactionReturnedTest extends FunctionalTestCase
         $this->assertEquals(25, $stock->cost);
     }
 
-    public function testInventoryTransactionReturnedAllAfterSold()
+    public function test_inventory_transaction_returned_all_after_sold()
     {
         $transaction = $this->newTransaction();
 
@@ -38,7 +38,7 @@ class InventoryTransactionReturnedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_RETURNED, $transaction->state);
     }
 
-    public function testInventoryTransactionReturnedPartialAfterSold()
+    public function test_inventory_transaction_returned_partial_after_sold()
     {
         $transaction = $this->newTransaction();
 
@@ -48,7 +48,7 @@ class InventoryTransactionReturnedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_SOLD, $transaction->state);
     }
 
-    public function testInventoryTransactionReturnedAfterCheckout()
+    public function test_inventory_transaction_returned_after_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -58,7 +58,7 @@ class InventoryTransactionReturnedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_RETURNED, $transaction->state);
     }
 
-    public function testInventoryTransactionReturnedAllAfterCheckout()
+    public function test_inventory_transaction_returned_all_after_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -68,7 +68,7 @@ class InventoryTransactionReturnedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_RETURNED, $transaction->state);
     }
 
-    public function testInventoryTransactionReturnedPartialAfterCheckoutRollback()
+    public function test_inventory_transaction_returned_partial_after_checkout_rollback()
     {
         $transaction = $this->newTransaction();
 
@@ -79,7 +79,7 @@ class InventoryTransactionReturnedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_CHECKOUT, $transaction->state);
     }
 
-    public function testInventoryTransactionReturnedPartialAfterCheckout()
+    public function test_inventory_transaction_returned_partial_after_checkout()
     {
         $transaction = $this->newTransaction();
 
@@ -89,7 +89,7 @@ class InventoryTransactionReturnedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_CHECKOUT, $transaction->state);
     }
 
-    public function testInventoryTransactionReturnedPartialAfterSoldRollBack()
+    public function test_inventory_transaction_returned_partial_after_sold_roll_back()
     {
         $transaction = $this->newTransaction();
 
@@ -101,7 +101,7 @@ class InventoryTransactionReturnedTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_SOLD, $transaction->state);
     }
 
-    public function testInventoryTransactionReturnedInvalidTransactionStateException()
+    public function test_inventory_transaction_returned_invalid_transaction_state_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -110,7 +110,7 @@ class InventoryTransactionReturnedTest extends FunctionalTestCase
         $transaction->returned(5);
     }
 
-    public function testInventoryTransactionReturnedDefaultReason()
+    public function test_inventory_transaction_returned_default_reason()
     {
         $transaction = $this->newTransaction();
 

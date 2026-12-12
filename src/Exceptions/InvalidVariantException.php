@@ -5,6 +5,4 @@ namespace Stevebauman\Inventory\Exceptions;
 /**
  * Class InvalidVariantException.
  */
-class InvalidVariantException extends \Exception
-{
-}
+class InvalidVariantException extends \Exception {}

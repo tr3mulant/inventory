@@ -13,9 +13,8 @@ trait DatabaseTransactionTrait
     /**
      * Alias for firing events easily that implement this trait.
      *
-     * @param string $name
-     * @param array  $args
-     *
+     * @param  string  $name
+     * @param  array  $args
      * @return mixed
      */
     protected function fireEvent($name, $args = [])
@@ -26,30 +25,30 @@ trait DatabaseTransactionTrait
     /**
      * Alias for beginning a database transaction.
      *
-     * @return mixed
+     * @return void
      */
     protected function dbStartTransaction()
     {
-        return DB::beginTransaction();
+        DB::beginTransaction();
     }
 
     /**
      * Alias for committing a database transaction.
      *
-     * @return mixed
+     * @return void
      */
     protected function dbCommitTransaction()
     {
-        return DB::commit();
+        DB::commit();
     }
 
     /**
      * Alias for rolling back a transaction.
      *
-     * @return mixed
+     * @return void
      */
     protected function dbRollbackTransaction()
     {
-        return DB::rollback();
+        DB::rollback();
     }
 }

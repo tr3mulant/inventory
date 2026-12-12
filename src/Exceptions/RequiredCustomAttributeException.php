@@ -5,6 +5,4 @@ namespace Stevebauman\Inventory\Exceptions;
 /**
  * Class RequiredCustomAttributeException.
  */
-class RequiredCustomAttributeException extends \Exception
-{
-}
+class RequiredCustomAttributeException extends \Exception {}

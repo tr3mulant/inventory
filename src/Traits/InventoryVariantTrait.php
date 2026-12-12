@@ -2,7 +2,10 @@
 
 namespace Stevebauman\Inventory\Traits;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Lang;
 use Stevebauman\Inventory\Exceptions\InvalidSkuException;
 use Stevebauman\Inventory\Exceptions\InvalidVariantException;
@@ -15,7 +18,7 @@ trait InventoryVariantTrait
     /**
      * The belongsTo parent relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
     public function parent()
     {
@@ -25,11 +28,11 @@ trait InventoryVariantTrait
     /**
      * The hasMany variants relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function variants()
     {
-        return $this->hasMany(get_class($this) , 'parent_id');
+        return $this->hasMany(get_class($this), 'parent_id');
     }
 
     /**
@@ -55,7 +58,7 @@ trait InventoryVariantTrait
      */
     public function hasVariants()
     {
-        if(count($this->getVariants()) > 0) {
+        if (count($this->getVariants()) > 0) {
             return true;
         }
 
@@ -68,7 +71,7 @@ trait InventoryVariantTrait
      * This method does not retrieve variants recursively as this
      * is no longer a feature.  Variants must only be one level deep.
      *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return Collection
      */
     public function getVariants()
     {
@@ -98,8 +101,8 @@ trait InventoryVariantTrait
 
         $variants = $this->getVariants();
 
-        if(count($variants) > 0) {
-            foreach($variants as $variant) {
+        if (count($variants) > 0) {
+            foreach ($variants as $variant) {
                 $quantity = $quantity + $variant->getTotalStock();
             }
         }
@@ -112,11 +115,10 @@ trait InventoryVariantTrait
      * ID, category ID, and metric ID set to the current item's
      * for the creation of a variant.
      *
-     * @param string $sku
-     * @param string $name
-     *
+     * @param  string  $sku
+     * @param  string  $name
      * @return Model
-     * 
+     *
      * @throws InvalidSkuException
      */
     public function newVariant($sku, $name = '')
@@ -125,12 +127,12 @@ trait InventoryVariantTrait
             $msg = Lang::get('inventory::exceptions.InvalidSkuException');
             throw new InvalidSkuException($msg);
         }
-        $variant = new $this();
+        $variant = new $this;
         $variant->parent_id = $this->getKey();
         $variant->category_id = $this->category_id;
         $variant->metric_id = $this->metric_id;
         $variant->sku = $sku;
-        if (!empty($name)) {
+        if (! empty($name)) {
             $variant->name = $name;
         }
 
@@ -141,47 +143,46 @@ trait InventoryVariantTrait
      * Creates a new variant instance, saves it,
      * and returns the resulting variant.
      *
-     * @param string     $sku
-     * @param string     $name
-     * @param string     $description
-     * @param int|string $categoryId
-     * @param int|string $metricId
-     *
+     * @param  string  $sku
+     * @param  string  $name
+     * @param  string  $description
+     * @param  int|string  $categoryId
+     * @param  int|string  $metricId
      * @return bool|Model
-     * 
+     *
      * @throws InvalidVariantException
      */
     public function createVariant($sku, $name = '', $description = '', $categoryId = null, $metricId = null)
     {
-        if (!$this->isVariant()) {    
+        if (! $this->isVariant()) {
             try {
                 $variant = $this->newVariant($sku, $name);
 
-                if (!empty($description)) {
+                if (! empty($description)) {
                     $variant->description = $description;
                 }
-    
+
                 if ($categoryId !== null) {
                     $variant->category_id = $categoryId;
                 }
-    
+
                 if ($metricId !== null) {
                     $variant->metric_id = $metricId;
                 }
-    
+
                 if ($variant->save()) {
                     $this->dbCommitTransaction();
-    
+
                     $this->fireEvent('inventory.variant.created', [
                         'item' => $this,
                     ]);
-    
+
                     return $variant;
                 }
             } catch (\Exception $e) {
                 $this->dbRollbackTransaction();
             }
-    
+
             return false;
         } else {
             $message = Lang::get('inventory::exceptions.InvalidVariantException');
@@ -194,7 +195,6 @@ trait InventoryVariantTrait
      * Makes the current item a variant of
      * the specified item.
      *
-     * @param Model $item
      *
      * @return $this|bool
      */
@@ -207,8 +207,7 @@ trait InventoryVariantTrait
      * Processes making the current item a variant
      * of the specified item ID.
      *
-     * @param Model $item
-     *
+     * @param  Model  $item
      * @return $this|bool
      */
     private function processMakeVariant($item)

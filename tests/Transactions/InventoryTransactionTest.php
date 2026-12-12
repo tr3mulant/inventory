@@ -2,10 +2,9 @@
 
 namespace Stevebauman\Inventory\Tests\Transactions;
 
-use Stevebauman\Inventory\Models\InventoryTransactionHistory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Test
@@ -13,7 +12,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionStockNotFoundException()
+    public function test_inventory_transaction_stock_not_found_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -24,7 +23,7 @@ class InventoryTransactionTest extends FunctionalTestCase
         $transaction->getStockRecord();
     }
 
-    public function testInventoryTransactionSetStateFailure()
+    public function test_inventory_transaction_set_state_failure()
     {
         $transaction = $this->newTransaction();
 
@@ -33,7 +32,7 @@ class InventoryTransactionTest extends FunctionalTestCase
         $transaction->state = 'test';
     }
 
-    public function testInventoryTransactionSetStateSuccess()
+    public function test_inventory_transaction_set_state_success()
     {
         $transaction = $this->newTransaction();
 
@@ -42,7 +41,7 @@ class InventoryTransactionTest extends FunctionalTestCase
         $this->assertEquals($transaction->state, InventoryTransaction::STATE_COMMERCE_RESERVED);
     }
 
-    public function testInventoryTransactionGetByState()
+    public function test_inventory_transaction_get_by_state()
     {
         $transaction = $this->newTransaction();
 

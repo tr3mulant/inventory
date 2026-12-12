@@ -2,15 +2,17 @@
 
 namespace Stevebauman\Inventory\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 /**
  * Class Metric.
  */
 class Metric extends BaseModel
 {
     protected $fillable = [
-        "name",
-        "symbol",
-        "created_by",
+        'name',
+        'symbol',
+        'created_by',
     ];
 
     protected $table = 'metrics';
@@ -18,7 +20,7 @@ class Metric extends BaseModel
     /**
      * The hasMany inventory items relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
     public function items()
     {

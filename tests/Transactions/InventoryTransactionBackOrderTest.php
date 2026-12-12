@@ -3,9 +3,9 @@
 namespace Stevebauman\Inventory\Tests\Transactions;
 
 use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Inventory Transaction Back Order Test
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(InventoryTransaction::class)]
 class InventoryTransactionBackOrderTest extends FunctionalTestCase
 {
-    public function testInventoryTransactionBackOrder()
+    public function test_inventory_transaction_back_order()
     {
         $transaction = $this->newTransaction();
 
@@ -23,7 +23,7 @@ class InventoryTransactionBackOrderTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_BACK_ORDERED, $transaction->state);
     }
 
-    public function testInventoryTransactionBackOrderFilled()
+    public function test_inventory_transaction_back_order_filled()
     {
         $transaction = $this->newTransaction();
 
@@ -39,7 +39,7 @@ class InventoryTransactionBackOrderTest extends FunctionalTestCase
         $this->assertEquals(InventoryTransaction::STATE_COMMERCE_BACK_ORDER_FILLED, $transaction->state);
     }
 
-    public function testInventoryTransactionBackOrderInvalidQuantityException()
+    public function test_inventory_transaction_back_order_invalid_quantity_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -48,7 +48,7 @@ class InventoryTransactionBackOrderTest extends FunctionalTestCase
         $transaction->backOrder('40s');
     }
 
-    public function testInventoryTransactionBackOrderInvalidTransactionStateException()
+    public function test_inventory_transaction_back_order_invalid_transaction_state_exception()
     {
         $transaction = $this->newTransaction();
 
@@ -57,7 +57,7 @@ class InventoryTransactionBackOrderTest extends FunctionalTestCase
         $transaction->checkout(5)->backOrder(3);
     }
 
-    public function testInventoryTransactionBackOrderFilledDefaultReason()
+    public function test_inventory_transaction_back_order_filled_default_reason()
     {
         $transaction = $this->newTransaction();
 
