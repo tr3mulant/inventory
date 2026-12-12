@@ -324,7 +324,7 @@ trait InventoryStockTrait
      */
     public function getLastMovement()
     {
-        $movement = $this->movements()->orderBy('id', 'DESC')->first();
+        $movement = $this->movements()->orderBy('id', 'desc')->first();
 
         if ($movement) {
             return $movement;
@@ -594,7 +594,7 @@ trait InventoryStockTrait
         $movements = $this
             ->movements()
             ->where('id', '>=', $movement->getOriginal('id'))
-            ->orderBy('id', 'DESC')
+            ->orderBy('id', 'desc')
             ->get();
 
         $rollbacks = [];

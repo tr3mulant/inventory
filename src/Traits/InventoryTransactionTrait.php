@@ -1100,7 +1100,7 @@ trait InventoryTransactionTrait
      */
     public function getLastHistoryRecord()
     {
-        $record = $this->histories()->orderBy('created_at', 'DESC')->first();
+        $record = $this->histories()->orderBy('created_at', 'desc')->first();
 
         if ($record) {
             return $record;

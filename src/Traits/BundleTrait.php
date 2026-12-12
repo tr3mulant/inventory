@@ -179,7 +179,7 @@ trait BundleTrait
     /**
      * Adds an item to the current bundle.
      *
-     * @param  self  $component
+     * @param  static  $component
      * @param  int|float|string  $quantity
      * @return $this|false
      *

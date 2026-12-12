@@ -159,7 +159,7 @@ trait AssemblyTrait
     /**
      * Adds an item to the current assembly.
      *
-     * @param  self  $part
+     * @param  static  $part
      * @param  int|float|string  $quantity
      * @return $this|false
      *
