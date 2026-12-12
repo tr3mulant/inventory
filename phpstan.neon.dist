@@ -4,6 +4,6 @@ includes:
 parameters:
     paths:
         - src/
-    level: 3
+    level: 4
     databaseMigrationsPath:
         - src/migrations
