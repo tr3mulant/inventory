@@ -41,7 +41,7 @@ trait InventoryTransactionTrait
     /**
      * Stores the quantity before an update.
      *
-     * @var string
+     * @var int|float|string|null
      */
     protected $beforeQuantity = 0;
 

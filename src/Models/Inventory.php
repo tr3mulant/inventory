@@ -92,11 +92,11 @@ class Inventory extends BaseModel
     /**
      * The belongsToMany assemblies relationship.
      *
-     * @return BelongsToMany<Inventory, $this>
+     * @return BelongsToMany<static, $this>
      */
     public function assemblies()
     {
-        return $this->belongsToMany($this, 'inventory_assemblies', 'inventory_id', 'part_id')
+        return $this->belongsToMany(static::class, 'inventory_assemblies', 'inventory_id', 'part_id')
             ->withPivot(['quantity'])
             ->withTimestamps();
     }
@@ -104,11 +104,11 @@ class Inventory extends BaseModel
     /**
      * The belongsToMany bundles relationship.
      *
-     * @return BelongsToMany<Inventory, $this>
+     * @return BelongsToMany<static, $this>
      */
     public function bundles()
     {
-        return $this->belongsToMany($this, 'inventory_bundles', 'inventory_id', 'component_id')
+        return $this->belongsToMany(static::class, 'inventory_bundles', 'inventory_id', 'component_id')
             ->withPivot(['quantity'])
             ->withTimestamps();
     }

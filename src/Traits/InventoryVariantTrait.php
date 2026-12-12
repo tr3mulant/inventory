@@ -22,7 +22,7 @@ trait InventoryVariantTrait
      */
     public function parent()
     {
-        return $this->belongsTo(get_class($this), 'parent_id');
+        return $this->belongsTo(static::class, 'parent_id');
     }
 
     /**
@@ -32,7 +32,7 @@ trait InventoryVariantTrait
      */
     public function variants()
     {
-        return $this->hasMany(get_class($this), 'parent_id');
+        return $this->hasMany(static::class, 'parent_id');
     }
 
     /**

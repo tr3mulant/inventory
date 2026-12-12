@@ -42,7 +42,7 @@ trait AssemblyTrait
     /**
      * Makes the current item an assembly.
      *
-     * @return $this
+     * @return bool
      */
     public function makeAssembly()
     {
@@ -95,7 +95,7 @@ trait AssemblyTrait
      * is returned.
      *
      * @param  bool  $recursive
-     * @return Collection<int, self>
+     * @return Collection<int, static>
      */
     public function getAssemblyItems($recursive = true)
     {
@@ -161,7 +161,7 @@ trait AssemblyTrait
      *
      * @param  self  $part
      * @param  int|float|string  $quantity
-     * @return $this
+     * @return $this|false
      *
      * @throws InvalidQuantityException
      */

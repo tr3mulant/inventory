@@ -510,10 +510,8 @@ trait InventoryStockTrait
     /**
      * Processes the stock moving from it's current
      * location, to the specified location.
-     *
-     * @return bool
      */
-    private function processMoveOperation(Model $location)
+    private function processMoveOperation(Model $location): static|false
     {
         $this->location_id = $location->getKey();
 
@@ -541,9 +539,8 @@ trait InventoryStockTrait
      *
      * @param  InventoryStockMovement  $movement
      * @param  bool  $recursive
-     * @return $this|bool
      */
-    private function processRollbackOperation(Model $movement, $recursive = false)
+    private function processRollbackOperation(Model $movement, $recursive = false): static|array|false
     {
         if ($recursive) {
             return $this->processRecursiveRollbackOperation($movement);
@@ -587,9 +584,8 @@ trait InventoryStockTrait
      * Processes a recursive rollback operation.
      *
      * @param  InventoryStockMovement  $movement
-     * @return array
      */
-    private function processRecursiveRollbackOperation(Model $movement)
+    private function processRecursiveRollbackOperation(Model $movement): static|array|false
     {
         /*
          * Retrieve movements that were created after

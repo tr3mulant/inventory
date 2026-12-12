@@ -43,7 +43,7 @@ trait BundleTrait
     /**
      * Makes the current item a bundle.
      *
-     * @return $this
+     * @return bool
      */
     public function makeBundle()
     {
@@ -56,7 +56,7 @@ trait BundleTrait
      * Makes the current item no longer a bundle, as long as
      * it has no bundle components.
      *
-     * @return $this
+     * @return bool
      */
     public function unmakeBundle()
     {
@@ -115,7 +115,7 @@ trait BundleTrait
      * is returned.
      *
      * @param  bool  $recursive
-     * @return Collection<int, self>
+     * @return Collection<int, static>
      */
     public function getBundleItems($recursive = true)
     {
@@ -181,7 +181,7 @@ trait BundleTrait
      *
      * @param  self  $component
      * @param  int|float|string  $quantity
-     * @return $this
+     * @return $this|false
      *
      * @throws InvalidQuantityException
      */
@@ -418,9 +418,8 @@ trait BundleTrait
      * Checks if the given item is already contained in the bundle
      *
      * @param  self  $component
-     * @return bool
      */
-    private function hasComponent(Model $component)
+    private function hasComponent(Model $component): int|false|null
     {
         $compID = null;
 
