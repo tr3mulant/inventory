@@ -1274,6 +1274,8 @@ trait InventoryTransactionTrait
      * @return $this|bool
      *
      * @throws StockNotFoundException
+     * @throws InvalidQuantityException
+     * @throws NotEnoughStockException
      */
     private function processStockTakeAndSave($quantity, $event = '', $reason = '', $cost = 0)
     {

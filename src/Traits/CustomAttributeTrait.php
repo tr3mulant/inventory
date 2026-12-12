@@ -129,7 +129,7 @@ trait CustomAttributeTrait
      * @param  string  $displayName
      * @param  mixed  $defaultValue
      * @param  bool  $required
-     * @return Model|bool
+     * @return CustomAttribute
      *
      * @throws InvalidCustomAttributeException
      */
@@ -194,7 +194,6 @@ trait CustomAttributeTrait
             default:
                 $message = '"'.$type.'" is an invalid custom attribute type';
                 throw new InvalidCustomAttributeException($message);
-                break;
         }
 
         // Format snake-case "name" attribute from display name
@@ -244,8 +243,6 @@ trait CustomAttributeTrait
                 return $createdCustomAttribute;
             }
         }
-
-        return false;
     }
 
     /**
@@ -337,7 +334,7 @@ trait CustomAttributeTrait
                 $type = $attr->value_type;
             }
 
-            if (! $attr || ! $existingAttrValObj) {
+            if (! $existingAttrValObj) {
                 throw new \Exception;
             }
 
@@ -414,8 +411,6 @@ trait CustomAttributeTrait
         } catch (\Exception $e) {
             throw new InvalidCustomAttributeException('Could not get custom attribute value with key "'.$attr.'"');
         }
-
-        return false;
     }
 
     /**
@@ -439,8 +434,6 @@ trait CustomAttributeTrait
         } catch (\Exception $e) {
             throw new InvalidCustomAttributeException('Could not get custom attribute with key "'.$attr.'"');
         }
-
-        return false;
     }
 
     /**

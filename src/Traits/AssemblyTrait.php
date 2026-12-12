@@ -178,16 +178,16 @@ trait AssemblyTrait
 
             $attributes = array_merge(['quantity' => $quantity], $extra);
 
-            if ($this->assemblies()->save($part, $attributes)) {
-                $this->fireEvent('inventory.assembly.part-added', [
-                    'item' => $this,
-                    'part' => $part,
-                ]);
+            $this->assemblies()->save($part, $attributes);
 
-                $this->forgetCachedAssemblyItems();
+            $this->fireEvent('inventory.assembly.part-added', [
+                'item' => $this,
+                'part' => $part,
+            ]);
 
-                return $this;
-            }
+            $this->forgetCachedAssemblyItems();
+
+            return $this;
         }
 
         return false;

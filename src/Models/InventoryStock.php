@@ -9,6 +9,8 @@ use Stevebauman\Inventory\Traits\InventoryStockTrait;
 
 /**
  * Class InventoryStock.
+ *
+ * @property int|float|string|null $quantity Null in memory when a stock is created without a quantity.
  */
 class InventoryStock extends BaseModel
 {

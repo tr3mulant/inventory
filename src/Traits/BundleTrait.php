@@ -203,16 +203,16 @@ trait BundleTrait
             if ($oldQuant > 0) {
                 $this->updateBundleItem($component, $quantity + $oldQuant, $extra);
             } else {
-                if ($this->bundles()->save($component, $attributes)) {
-                    $this->fireEvent('inventory.bundle.component-added', [
-                        'item' => $this,
-                        'component' => $component,
-                    ]);
+                $this->bundles()->save($component, $attributes);
 
-                    $this->forgetCachedBundleItems();
+                $this->fireEvent('inventory.bundle.component-added', [
+                    'item' => $this,
+                    'component' => $component,
+                ]);
 
-                    return $this;
-                }
+                $this->forgetCachedBundleItems();
+
+                return $this;
             }
 
         }
@@ -421,11 +421,7 @@ trait BundleTrait
      */
     private function hasComponent(Model $component): int|float|string|false|null
     {
-        $compID = null;
-
-        if ($component instanceof Model) {
-            $compID = $component->id;
-        }
+        $compID = $component->id;
 
         $bundleItems = $this->bundles()->getResults();
 
