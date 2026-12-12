@@ -11,6 +11,8 @@ class CreateInventoryVariantsTable extends Migration
 {
     /**
      * Run the migrations.
+     *
+     * @return void
      */
     public function up()
     {
@@ -25,6 +27,8 @@ class CreateInventoryVariantsTable extends Migration
 
     /**
      * Reverse the migrations.
+     *
+     * @return void
      */
     public function down()
     {
