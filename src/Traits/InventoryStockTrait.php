@@ -12,6 +12,7 @@ use Stevebauman\Inventory\Exceptions\InvalidMovementException;
 use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
 use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
 use Stevebauman\Inventory\InventoryServiceProvider;
+use Stevebauman\Inventory\Models\InventoryStockMovement;
 
 /**
  * Trait InventoryStockTrait.
@@ -94,7 +95,7 @@ trait InventoryStockTrait
      */
     public static function bootInventoryStockTrait()
     {
-        static::creating(function (Model $model) {
+        static::creating(function (self $model) {
             $model->created_by = $model->getCurrentUserId();
 
             /*
@@ -106,11 +107,11 @@ trait InventoryStockTrait
             }
         });
 
-        static::created(function (Model $model) {
+        static::created(function (self $model) {
             $model->postCreate();
         });
 
-        static::updating(function (Model $model) {
+        static::updating(function (self $model) {
             /*
              * Retrieve the original quantity before it was updated,
              * so we can create generate an update with it
@@ -125,7 +126,7 @@ trait InventoryStockTrait
             }
         });
 
-        static::updated(function (Model $model) {
+        static::updated(function (self $model) {
             $model->postUpdate();
         });
     }
@@ -241,7 +242,7 @@ trait InventoryStockTrait
      * Moves a stock to the specified location.
      *
      *
-     * @return bool
+     * @return $this|false
      */
     public function moveTo($location)
     {
@@ -256,7 +257,7 @@ trait InventoryStockTrait
      *
      * @param  mixed  $movement
      * @param  bool  $recursive
-     * @return $this|bool
+     * @return $this|array|false
      */
     public function rollback($movement = null, $recursive = false)
     {
@@ -278,7 +279,7 @@ trait InventoryStockTrait
      *
      * @param  mixed  $movement
      * @param  bool  $recursive
-     * @return $this|bool
+     * @return $this|array|false
      *
      * @throws InvalidMovementException
      */
@@ -323,7 +324,7 @@ trait InventoryStockTrait
      */
     public function getLastMovement()
     {
-        $movement = $this->movements()->orderBy('id', 'DESC')->first();
+        $movement = $this->movements()->orderBy('id', 'desc')->first();
 
         if ($movement) {
             return $movement;
@@ -509,11 +510,8 @@ trait InventoryStockTrait
     /**
      * Processes the stock moving from it's current
      * location, to the specified location.
-     *
-     * @param  mixed  $location
-     * @return bool
      */
-    private function processMoveOperation(Model $location)
+    private function processMoveOperation(Model $location): static|false
     {
         $this->location_id = $location->getKey();
 
@@ -539,11 +537,10 @@ trait InventoryStockTrait
     /**
      * Processes a single rollback operation.
      *
-     * @param  mixed  $movement
+     * @param  InventoryStockMovement  $movement
      * @param  bool  $recursive
-     * @return $this|bool
      */
-    private function processRollbackOperation(Model $movement, $recursive = false)
+    private function processRollbackOperation(Model $movement, $recursive = false): static|array|false
     {
         if ($recursive) {
             return $this->processRecursiveRollbackOperation($movement);
@@ -586,10 +583,9 @@ trait InventoryStockTrait
     /**
      * Processes a recursive rollback operation.
      *
-     * @param  mixed  $movement
-     * @return array
+     * @param  InventoryStockMovement  $movement
      */
-    private function processRecursiveRollbackOperation(Model $movement)
+    private function processRecursiveRollbackOperation(Model $movement): static|array|false
     {
         /*
          * Retrieve movements that were created after
@@ -598,7 +594,7 @@ trait InventoryStockTrait
         $movements = $this
             ->movements()
             ->where('id', '>=', $movement->getOriginal('id'))
-            ->orderBy('id', 'DESC')
+            ->orderBy('id', 'desc')
             ->get();
 
         $rollbacks = [];

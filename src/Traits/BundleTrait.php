@@ -43,7 +43,7 @@ trait BundleTrait
     /**
      * Makes the current item a bundle.
      *
-     * @return $this
+     * @return bool
      */
     public function makeBundle()
     {
@@ -56,7 +56,7 @@ trait BundleTrait
      * Makes the current item no longer a bundle, as long as
      * it has no bundle components.
      *
-     * @return $this
+     * @return bool
      */
     public function unmakeBundle()
     {
@@ -115,7 +115,7 @@ trait BundleTrait
      * is returned.
      *
      * @param  bool  $recursive
-     * @return Collection
+     * @return Collection<int, static>
      */
     public function getBundleItems($recursive = true)
     {
@@ -179,8 +179,9 @@ trait BundleTrait
     /**
      * Adds an item to the current bundle.
      *
+     * @param  static  $component
      * @param  int|float|string  $quantity
-     * @return $this
+     * @return $this|false
      *
      * @throws InvalidQuantityException
      */
@@ -202,16 +203,16 @@ trait BundleTrait
             if ($oldQuant > 0) {
                 $this->updateBundleItem($component, $quantity + $oldQuant, $extra);
             } else {
-                if ($this->bundles()->save($component, $attributes)) {
-                    $this->fireEvent('inventory.bundle.component-added', [
-                        'item' => $this,
-                        'component' => $component,
-                    ]);
+                $this->bundles()->save($component, $attributes);
 
-                    $this->forgetCachedBundleItems();
+                $this->fireEvent('inventory.bundle.component-added', [
+                    'item' => $this,
+                    'component' => $component,
+                ]);
 
-                    return $this;
-                }
+                $this->forgetCachedBundleItems();
+
+                return $this;
             }
 
         }
@@ -362,7 +363,7 @@ trait BundleTrait
      * does not contain the current item. This
      * prevents infinite recursion.
      *
-     *
+     * @param  self  $component
      * @return bool
      *
      * @throws InvalidComponentException
@@ -416,16 +417,11 @@ trait BundleTrait
     /**
      * Checks if the given item is already contained in the bundle
      *
-     *
-     * @return bool
+     * @param  self  $component
      */
-    private function hasComponent(Model $component)
+    private function hasComponent(Model $component): int|float|string|false|null
     {
-        $compID = null;
-
-        if ($component instanceof Model) {
-            $compID = $component->id;
-        }
+        $compID = $component->id;
 
         $bundleItems = $this->bundles()->getResults();
 

@@ -3,7 +3,6 @@
 namespace Stevebauman\Inventory\Traits;
 
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Lang;
 use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
@@ -42,7 +41,7 @@ trait InventoryTransactionTrait
     /**
      * Stores the quantity before an update.
      *
-     * @var string
+     * @var int|float|string|null
      */
     protected $beforeQuantity = 0;
 
@@ -52,7 +51,7 @@ trait InventoryTransactionTrait
      */
     public static function bootInventoryTransactionTrait()
     {
-        static::creating(function (Model $model) {
+        static::creating(function (self $model) {
             $model->created_by = static::getCurrentUserId();
 
             if (! $model->beforeState) {
@@ -60,11 +59,11 @@ trait InventoryTransactionTrait
             }
         });
 
-        static::created(function (Model $model) {
+        static::created(function (self $model) {
             $model->postCreate();
         });
 
-        static::updating(function (Model $model) {
+        static::updating(function (self $model) {
             /*
              * Retrieve the original quantity before it was updated,
              * so we can create generate an update with it
@@ -73,7 +72,7 @@ trait InventoryTransactionTrait
             $model->beforeQuantity = $model->getOriginal('quantity');
         });
 
-        static::updated(function (Model $model) {
+        static::updated(function (self $model) {
             $model->postUpdate();
         });
     }
@@ -468,7 +467,7 @@ trait InventoryTransactionTrait
      *
      * @param  string  $reason
      * @param  int|float|string  $cost
-     * @return $this|bool|InventoryTransactionTrait
+     * @return $this|bool
      *
      * @throws InvalidTransactionStateException
      */
@@ -1101,7 +1100,7 @@ trait InventoryTransactionTrait
      */
     public function getLastHistoryRecord()
     {
-        $record = $this->histories()->orderBy('created_at', 'DESC')->first();
+        $record = $this->histories()->orderBy('created_at', 'desc')->first();
 
         if ($record) {
             return $record;
@@ -1275,6 +1274,8 @@ trait InventoryTransactionTrait
      * @return $this|bool
      *
      * @throws StockNotFoundException
+     * @throws InvalidQuantityException
+     * @throws NotEnoughStockException
      */
     private function processStockTakeAndSave($quantity, $event = '', $reason = '', $cost = 0)
     {

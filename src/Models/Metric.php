@@ -20,7 +20,7 @@ class Metric extends BaseModel
     /**
      * The hasMany inventory items relationship.
      *
-     * @return HasMany
+     * @return HasMany<Inventory, $this>
      */
     public function items()
     {

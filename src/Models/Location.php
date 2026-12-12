@@ -28,7 +28,7 @@ class Location extends BaseModel
     /**
      * The hasMany stocks relationship.
      *
-     * @return HasMany
+     * @return HasMany<InventoryStock, $this>
      */
     public function stocks()
     {
@@ -38,7 +38,7 @@ class Location extends BaseModel
     /**
      * The hasMany locationContacts relationship.
      *
-     * @return HasMany
+     * @return HasMany<LocationContact, $this>
      */
     public function contacts()
     {

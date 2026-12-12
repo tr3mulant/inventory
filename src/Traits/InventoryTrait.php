@@ -5,7 +5,6 @@ namespace Stevebauman\Inventory\Traits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Lang;
@@ -73,16 +72,16 @@ trait InventoryTrait
     abstract public function suppliers();
 
     /**
-     * The belongsToMany supplier SKU relationship.
+     * The hasMany supplier SKUs relationship.
      *
-     * @return BelongsToMany
+     * @return HasMany
      */
     abstract public function supplierSKUs();
 
     /**
-     * The hasManyThrough attributes relationship.
+     * The belongsToMany custom attributes relationship.
      *
-     * @return HasManyThrough
+     * @return BelongsToMany
      */
     abstract public function customAttributes();
 
@@ -96,7 +95,7 @@ trait InventoryTrait
          * Assign the current users ID while the item
          * is being created
          */
-        static::creating(function (Model $record) {
+        static::creating(function (self $record) {
             $record->created_by = static::getCurrentUserId();
         });
     }
@@ -105,37 +104,11 @@ trait InventoryTrait
      * Returns an item record by the specified SKU code.
      *
      * @param  string  $sku
-     * @return bool
+     * @return static|false
      */
     public static function findBySku($sku)
     {
-        /*
-         * Create a new static instance
-         */
-        $instance = new static;
-
-        /*
-         * Try and find the SKU record
-         */
-        $sku = $instance
-            ->sku()
-            ->getRelated()
-            ->with('item')
-            ->where('code', $sku)
-            ->first();
-
-        /*
-         * Check if the SKU was found, and if an item is
-         * attached to the SKU we'll return it
-         */
-        if ($sku && $sku->item) {
-            return $sku->item;
-        }
-
-        /*
-         * Return false on failure
-         */
-        return false;
+        return static::where('sku', $sku)->first() ?? false;
     }
 
     /**
@@ -201,6 +174,7 @@ trait InventoryTrait
             return $this->metric->symbol;
         }
 
+        return null;
     }
 
     /**
@@ -222,7 +196,7 @@ trait InventoryTrait
      * @param  null  $aisle
      * @param  null  $row
      * @param  null  $bin
-     * @return Model
+     * @return Model|false
      *
      * @throws StockAlreadyExistsException
      * @throws StockNotFoundException
@@ -333,7 +307,7 @@ trait InventoryTrait
      *
      * @param  int|float|string  $quantity
      * @param  string  $reason
-     * @return Model $this
+     * @return $this|array|false
      *
      * @throws StockNotFoundException
      */
@@ -384,7 +358,7 @@ trait InventoryTrait
      *
      * @param  int|float|string  $quantity
      * @param  string  $reason
-     * @return array
+     * @return $this|array|false
      */
     public function removeFromLocation($quantity, $location, $reason = '')
     {
@@ -410,7 +384,7 @@ trait InventoryTrait
      * @param  int|float|string  $quantity
      * @param  string  $reason
      * @param  int|float|string  $cost
-     * @return array
+     * @return $this|array|false
      *
      * @throws StockNotFoundException
      */
@@ -539,6 +513,7 @@ trait InventoryTrait
             return $this->sku;
         }
 
+        return null;
     }
 
     /**

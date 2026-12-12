@@ -2,7 +2,6 @@
 
 namespace Stevebauman\Inventory\Traits;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -26,7 +25,7 @@ trait InventoryStockMovementTrait
      */
     public static function bootInventoryStockMovementTrait()
     {
-        static::creating(function (Model $record) {
+        static::creating(function (self $record) {
             $record->created_by = static::getCurrentUserId();
         });
     }

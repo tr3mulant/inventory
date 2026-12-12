@@ -26,7 +26,7 @@ class InventoryStockMovement extends BaseModel
     /**
      * The belongsTo stock relationship.
      *
-     * @return BelongsTo
+     * @return BelongsTo<InventoryStock, $this>
      */
     public function stock()
     {

@@ -42,7 +42,7 @@ trait AssemblyTrait
     /**
      * Makes the current item an assembly.
      *
-     * @return $this
+     * @return bool
      */
     public function makeAssembly()
     {
@@ -95,7 +95,7 @@ trait AssemblyTrait
      * is returned.
      *
      * @param  bool  $recursive
-     * @return Collection
+     * @return Collection<int, static>
      */
     public function getAssemblyItems($recursive = true)
     {
@@ -159,8 +159,9 @@ trait AssemblyTrait
     /**
      * Adds an item to the current assembly.
      *
+     * @param  static  $part
      * @param  int|float|string  $quantity
-     * @return $this
+     * @return $this|false
      *
      * @throws InvalidQuantityException
      */
@@ -177,16 +178,16 @@ trait AssemblyTrait
 
             $attributes = array_merge(['quantity' => $quantity], $extra);
 
-            if ($this->assemblies()->save($part, $attributes)) {
-                $this->fireEvent('inventory.assembly.part-added', [
-                    'item' => $this,
-                    'part' => $part,
-                ]);
+            $this->assemblies()->save($part, $attributes);
 
-                $this->forgetCachedAssemblyItems();
+            $this->fireEvent('inventory.assembly.part-added', [
+                'item' => $this,
+                'part' => $part,
+            ]);
 
-                return $this;
-            }
+            $this->forgetCachedAssemblyItems();
+
+            return $this;
         }
 
         return false;
@@ -335,7 +336,7 @@ trait AssemblyTrait
      * does not contain the current item. This
      * prevents infinite recursion.
      *
-     *
+     * @param  self  $part
      * @return bool
      *
      * @throws InvalidPartException

@@ -26,7 +26,7 @@ class InventoryTransactionHistory extends BaseModel
     /**
      * The belongsTo transaction relationship.
      *
-     * @return BelongsTo
+     * @return BelongsTo<InventoryTransaction, $this>
      */
     public function transaction()
     {

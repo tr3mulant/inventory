@@ -22,7 +22,7 @@ class Category extends BaseModel
     /**
      * The hasMany inventories relationship.
      *
-     * @return HasMany
+     * @return HasMany<Inventory, $this>
      */
     public function inventories()
     {

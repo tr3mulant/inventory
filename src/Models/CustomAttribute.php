@@ -4,9 +4,12 @@ namespace Stevebauman\Inventory\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
  * Class CustomAttribute.
+ *
+ * @property-read Pivot $values Set when the attribute is loaded through Inventory::customAttributes().
  */
 class CustomAttribute extends BaseModel
 {
@@ -28,9 +31,9 @@ class CustomAttribute extends BaseModel
     ];
 
     /**
-     * The BelongsToMany customAttributes relationship.
+     * The belongsToMany inventories relationship.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<Inventory, $this, Pivot, 'values'>
      */
     public function inventories()
     {
@@ -42,9 +45,9 @@ class CustomAttribute extends BaseModel
     }
 
     /**
-     * The belongsToMany customAttributeValues relationship.
+     * The hasMany customAttributeValues relationship.
      *
-     * @return HasMany
+     * @return HasMany<CustomAttributeValue, $this>
      */
     public function customAttributeValues()
     {

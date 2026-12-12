@@ -5,6 +5,7 @@ namespace Stevebauman\Inventory\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Stevebauman\Inventory\Traits\AssemblyTrait;
 use Stevebauman\Inventory\Traits\BundleTrait;
 use Stevebauman\Inventory\Traits\CustomAttributeTrait;
@@ -13,6 +14,8 @@ use Stevebauman\Inventory\Traits\InventoryVariantTrait;
 
 /**
  * Class Inventory.
+ *
+ * @property-read object{quantity: int|null}&Pivot $pivot Set when the item is loaded through assemblies() or bundles().
  */
 class Inventory extends BaseModel
 {
@@ -38,7 +41,7 @@ class Inventory extends BaseModel
     /**
      * The hasOne category relationship.
      *
-     * @return HasOne
+     * @return HasOne<Category, $this>
      */
     public function category()
     {
@@ -48,7 +51,7 @@ class Inventory extends BaseModel
     /**
      * The hasOne metric relationship.
      *
-     * @return HasOne
+     * @return HasOne<Metric, $this>
      */
     public function metric()
     {
@@ -58,7 +61,7 @@ class Inventory extends BaseModel
     /**
      * The hasMany stocks relationship.
      *
-     * @return HasMany
+     * @return HasMany<InventoryStock, $this>
      */
     public function stocks()
     {
@@ -68,7 +71,7 @@ class Inventory extends BaseModel
     /**
      * The belongsToMany suppliers relationship.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<Supplier, $this>
      */
     public function suppliers()
     {
@@ -77,9 +80,9 @@ class Inventory extends BaseModel
     }
 
     /**
-     * The belongsToMany supplier SKU relationship.
+     * The hasMany supplier SKUs relationship.
      *
-     * @return BelongsToMany
+     * @return HasMany<SupplierSKU, $this>
      */
     public function supplierSKUs()
     {
@@ -89,11 +92,11 @@ class Inventory extends BaseModel
     /**
      * The belongsToMany assemblies relationship.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<static, $this>
      */
     public function assemblies()
     {
-        return $this->belongsToMany($this, 'inventory_assemblies', 'inventory_id', 'part_id')
+        return $this->belongsToMany(static::class, 'inventory_assemblies', 'inventory_id', 'part_id')
             ->withPivot(['quantity'])
             ->withTimestamps();
     }
@@ -101,11 +104,11 @@ class Inventory extends BaseModel
     /**
      * The belongsToMany bundles relationship.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<static, $this>
      */
     public function bundles()
     {
-        return $this->belongsToMany($this, 'inventory_bundles', 'inventory_id', 'component_id')
+        return $this->belongsToMany(static::class, 'inventory_bundles', 'inventory_id', 'component_id')
             ->withPivot(['quantity'])
             ->withTimestamps();
     }
@@ -113,7 +116,7 @@ class Inventory extends BaseModel
     /**
      * The BelongsToMany customAttributes relationship.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<CustomAttribute, $this, Pivot, 'values'>
      */
     public function customAttributes()
     {
@@ -125,9 +128,9 @@ class Inventory extends BaseModel
     }
 
     /**
-     * The belongsToMany attributeValues relationship.
+     * The hasMany customAttributeValues relationship.
      *
-     * @return HasMany
+     * @return HasMany<CustomAttributeValue, $this>
      */
     public function customAttributeValues()
     {

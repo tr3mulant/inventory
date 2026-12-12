@@ -15,6 +15,8 @@ and the database schema are unchanged, so no migration is needed.
 - A location id that matches no `Location` row now throws `InvalidLocationException`. `getStockFromLocation()` and
   `moveTo()` used to raise a PHP `Error`/`TypeError` instead, and `getLocation()` returned `null`. The exception
   message for a missing id now includes the id (`Location 42 is invalid`, not `Location  is invalid`).
+- `Inventory::findBySku($sku)` works. It returns the item whose `sku` column matches, or `false` when none does. It used
+  to throw `BadMethodCallException` because it called a `sku()` relation that no longer exists.
 
 ### Updating from 1.0.* to 1.1.*
 
