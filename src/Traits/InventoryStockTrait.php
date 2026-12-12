@@ -12,6 +12,7 @@ use Stevebauman\Inventory\Exceptions\InvalidMovementException;
 use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
 use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
 use Stevebauman\Inventory\InventoryServiceProvider;
+use Stevebauman\Inventory\Models\InventoryStockMovement;
 
 /**
  * Trait InventoryStockTrait.
@@ -94,7 +95,7 @@ trait InventoryStockTrait
      */
     public static function bootInventoryStockTrait()
     {
-        static::creating(function (Model $model) {
+        static::creating(function (self $model) {
             $model->created_by = $model->getCurrentUserId();
 
             /*
@@ -106,11 +107,11 @@ trait InventoryStockTrait
             }
         });
 
-        static::created(function (Model $model) {
+        static::created(function (self $model) {
             $model->postCreate();
         });
 
-        static::updating(function (Model $model) {
+        static::updating(function (self $model) {
             /*
              * Retrieve the original quantity before it was updated,
              * so we can create generate an update with it
@@ -125,7 +126,7 @@ trait InventoryStockTrait
             }
         });
 
-        static::updated(function (Model $model) {
+        static::updated(function (self $model) {
             $model->postUpdate();
         });
     }
@@ -510,7 +511,6 @@ trait InventoryStockTrait
      * Processes the stock moving from it's current
      * location, to the specified location.
      *
-     * @param  mixed  $location
      * @return bool
      */
     private function processMoveOperation(Model $location)
@@ -539,7 +539,7 @@ trait InventoryStockTrait
     /**
      * Processes a single rollback operation.
      *
-     * @param  mixed  $movement
+     * @param  InventoryStockMovement  $movement
      * @param  bool  $recursive
      * @return $this|bool
      */
@@ -586,7 +586,7 @@ trait InventoryStockTrait
     /**
      * Processes a recursive rollback operation.
      *
-     * @param  mixed  $movement
+     * @param  InventoryStockMovement  $movement
      * @return array
      */
     private function processRecursiveRollbackOperation(Model $movement)

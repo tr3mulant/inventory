@@ -115,7 +115,7 @@ trait BundleTrait
      * is returned.
      *
      * @param  bool  $recursive
-     * @return Collection
+     * @return Collection<int, self>
      */
     public function getBundleItems($recursive = true)
     {
@@ -179,6 +179,7 @@ trait BundleTrait
     /**
      * Adds an item to the current bundle.
      *
+     * @param  self  $component
      * @param  int|float|string  $quantity
      * @return $this
      *
@@ -362,7 +363,7 @@ trait BundleTrait
      * does not contain the current item. This
      * prevents infinite recursion.
      *
-     *
+     * @param  self  $component
      * @return bool
      *
      * @throws InvalidComponentException
@@ -416,7 +417,7 @@ trait BundleTrait
     /**
      * Checks if the given item is already contained in the bundle
      *
-     *
+     * @param  self  $component
      * @return bool
      */
     private function hasComponent(Model $component)

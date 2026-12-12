@@ -96,7 +96,7 @@ trait InventoryTrait
          * Assign the current users ID while the item
          * is being created
          */
-        static::creating(function (Model $record) {
+        static::creating(function (self $record) {
             $record->created_by = static::getCurrentUserId();
         });
     }

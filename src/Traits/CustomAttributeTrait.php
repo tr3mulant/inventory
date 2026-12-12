@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Traits;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException;
@@ -38,8 +39,8 @@ trait CustomAttributeTrait
      * Returns a given custom attribute by name or numeric id
      * for this inventory item
      *
-     * @param  int|string|Model  $attr
-     * @return Model|bool
+     * @param  int|string|CustomAttribute  $attr
+     * @return CustomAttribute|false
      */
     public function getCustomAttribute($attr)
     {
@@ -60,8 +61,8 @@ trait CustomAttributeTrait
      * - for retrieving a custom attribute object that may or may not
      * be attached to $this inventory model
      *
-     * @param  int|string|Model  $attr
-     * @return Model
+     * @param  int|string|CustomAttribute  $attr
+     * @return CustomAttribute
      *
      * @throws InvalidCustomAttributeException
      */
@@ -88,7 +89,7 @@ trait CustomAttributeTrait
      * Returns the list of all custom attribute models
      * for this inventory item
      *
-     * @return Collection
+     * @return Collection<int, CustomAttribute>
      */
     public function getCustomAttributes()
     {
@@ -104,7 +105,7 @@ trait CustomAttributeTrait
      * ]
      *
      *
-     * @return Collection
+     * @return array<string, mixed>|null
      */
     public function getCustomAttributeValues()
     {
@@ -316,7 +317,7 @@ trait CustomAttributeTrait
      * Sets an customAttributeValue with the given customAttribute name
      * and value
      *
-     * @param  int|string|Model  $identifier
+     * @param  int|string|CustomAttribute  $identifier
      * @param  mixed  $value
      * @param  string  $type  default = null
      * @return mixed
@@ -446,7 +447,7 @@ trait CustomAttributeTrait
      * Gets a customAttributeValue object by custom_attribute_id and
      * inventory_id
      *
-     * @param  int|string|Model  $attr
+     * @param  int|string|CustomAttribute  $attr
      * @return mixed
      *
      * @throws InvalidCustomAttributeException
@@ -473,7 +474,7 @@ trait CustomAttributeTrait
      * Removes a custom attribute from an inventory item, returns
      * true or throws an exception based on success of removal
      *
-     * @param  int|string|Model  $attr
+     * @param  int|string|CustomAttribute  $attr
      * @return bool
      *
      * @throws InvalidCustomAttributeException
@@ -497,9 +498,9 @@ trait CustomAttributeTrait
     /**
      * Sets the given custom attribute default for this item
      *
-     * @param  string|int|Model  $attr
-     * @param  string|int|date  $value
-     * @return Model
+     * @param  string|int|CustomAttribute  $attr
+     * @param  string|int|\DateTimeInterface  $value
+     * @return CustomAttribute
      */
     public function setCustomAttributeDefault($attr, $value)
     {
@@ -519,8 +520,8 @@ trait CustomAttributeTrait
     /**
      * Sets the given custom attribute default for this item
      *
-     * @param  string|int|Model  $attr
-     * @return Model
+     * @param  string|int|CustomAttribute  $attr
+     * @return CustomAttribute
      */
     public function removeCustomAttributeDefault($attr)
     {

@@ -95,7 +95,7 @@ trait AssemblyTrait
      * is returned.
      *
      * @param  bool  $recursive
-     * @return Collection
+     * @return Collection<int, self>
      */
     public function getAssemblyItems($recursive = true)
     {
@@ -159,6 +159,7 @@ trait AssemblyTrait
     /**
      * Adds an item to the current assembly.
      *
+     * @param  self  $part
      * @param  int|float|string  $quantity
      * @return $this
      *
@@ -335,7 +336,7 @@ trait AssemblyTrait
      * does not contain the current item. This
      * prevents infinite recursion.
      *
-     *
+     * @param  self  $part
      * @return bool
      *
      * @throws InvalidPartException

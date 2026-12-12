@@ -3,7 +3,6 @@
 namespace Stevebauman\Inventory\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Class CustomAttributeValue.
@@ -25,7 +24,7 @@ class CustomAttributeValue extends BaseModel
     /**
      * The hasOne inventories relationship.
      *
-     * @return HasMany
+     * @return BelongsTo<Inventory, $this>
      */
     public function inventories()
     {
@@ -35,7 +34,7 @@ class CustomAttributeValue extends BaseModel
     /**
      * The hasOne attribute relationship.
      *
-     * @return BelongsTo
+     * @return BelongsTo<CustomAttribute, $this>
      */
     public function customAttribute()
     {

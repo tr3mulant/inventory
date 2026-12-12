@@ -22,7 +22,7 @@ class LocationContact extends BaseModel
     /**
      * The belongsTo location relationship.
      *
-     * @return BelongsTo
+     * @return BelongsTo<Location, $this>
      */
     public function location()
     {

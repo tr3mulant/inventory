@@ -2,7 +2,6 @@
 
 namespace Stevebauman\Inventory\Traits;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -20,7 +19,7 @@ trait InventoryTransactionHistoryTrait
      */
     public static function bootInventoryTransactionHistoryTrait()
     {
-        static::creating(function (Model $model) {
+        static::creating(function (self $model) {
             $model->created_by = static::getCurrentUserId();
         });
     }

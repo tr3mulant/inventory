@@ -18,7 +18,7 @@ trait InventoryVariantTrait
     /**
      * The belongsTo parent relationship.
      *
-     * @return BelongsTo
+     * @return BelongsTo<self, $this>
      */
     public function parent()
     {
@@ -28,7 +28,7 @@ trait InventoryVariantTrait
     /**
      * The hasMany variants relationship.
      *
-     * @return HasMany
+     * @return HasMany<self, $this>
      */
     public function variants()
     {
@@ -71,7 +71,7 @@ trait InventoryVariantTrait
      * This method does not retrieve variants recursively as this
      * is no longer a feature.  Variants must only be one level deep.
      *
-     * @return Collection
+     * @return Collection<int, self>
      */
     public function getVariants()
     {
@@ -82,7 +82,7 @@ trait InventoryVariantTrait
      * Returns the parent item record
      * for the current variant.
      *
-     * @return Model
+     * @return self|null
      */
     public function getParent()
     {
@@ -117,7 +117,7 @@ trait InventoryVariantTrait
      *
      * @param  string  $sku
      * @param  string  $name
-     * @return Model
+     * @return static
      *
      * @throws InvalidSkuException
      */
@@ -148,7 +148,7 @@ trait InventoryVariantTrait
      * @param  string  $description
      * @param  int|string  $categoryId
      * @param  int|string  $metricId
-     * @return bool|Model
+     * @return static|false
      *
      * @throws InvalidVariantException
      */
@@ -195,7 +195,7 @@ trait InventoryVariantTrait
      * Makes the current item a variant of
      * the specified item.
      *
-     *
+     * @param  self  $item
      * @return $this|bool
      */
     public function makeVariantOf(Model $item)
@@ -207,7 +207,7 @@ trait InventoryVariantTrait
      * Processes making the current item a variant
      * of the specified item ID.
      *
-     * @param  Model  $item
+     * @param  self  $item
      * @return $this|bool
      */
     private function processMakeVariant($item)

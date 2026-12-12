@@ -28,7 +28,7 @@ class InventoryStock extends BaseModel
     /**
      * The belongsTo inventory item relationship.
      *
-     * @return BelongsTo
+     * @return BelongsTo<Inventory, $this>
      */
     public function item()
     {
@@ -38,7 +38,7 @@ class InventoryStock extends BaseModel
     /**
      * The hasMany movements relationship.
      *
-     * @return HasMany
+     * @return HasMany<InventoryStockMovement, $this>
      */
     public function movements()
     {
@@ -48,7 +48,7 @@ class InventoryStock extends BaseModel
     /**
      * The hasMany transactions relationship.
      *
-     * @return HasMany
+     * @return HasMany<InventoryTransaction, $this>
      */
     public function transactions()
     {
@@ -58,7 +58,7 @@ class InventoryStock extends BaseModel
     /**
      * The hasOne location relationship.
      *
-     * @return HasOne
+     * @return HasOne<Location, $this>
      */
     public function location()
     {

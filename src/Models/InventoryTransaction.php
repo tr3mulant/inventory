@@ -27,7 +27,7 @@ class InventoryTransaction extends BaseModel implements StateableInterface
     /**
      * The belongsTo stock relationship.
      *
-     * @return BelongsTo
+     * @return BelongsTo<InventoryStock, $this>
      */
     public function stock()
     {
@@ -37,7 +37,7 @@ class InventoryTransaction extends BaseModel implements StateableInterface
     /**
      * The hasMany histories relationship.
      *
-     * @return HasMany
+     * @return HasMany<InventoryTransactionHistory, $this>
      */
     public function histories()
     {

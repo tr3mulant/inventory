@@ -3,6 +3,7 @@
 namespace Stevebauman\Inventory\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Stevebauman\Inventory\Traits\SupplierTrait;
 
 class Supplier extends BaseModel
@@ -29,13 +30,16 @@ class Supplier extends BaseModel
     /**
      * The belongsToMany items relationship.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<Inventory, $this>
      */
     public function items()
     {
         return $this->belongsToMany(Inventory::class, 'inventory_suppliers', 'supplier_id')->withTimestamps();
     }
 
+    /**
+     * @return HasMany<SupplierSKU, $this>
+     */
     public function skus()
     {
         return $this->hasMany(SupplierSKU::class, 'supplier_id', 'id');
