@@ -570,7 +570,7 @@ trait InventoryTransactionTrait
      * being created when unnecessary.
      *
      * @param  int|float|string  $quantity
-     * @return $this
+     * @return $this|bool
      *
      * @throws InvalidQuantityException
      * @throws InvalidTransactionStateException
@@ -629,7 +629,7 @@ trait InventoryTransactionTrait
      * The received or cancel method must be used after this is performed.
      *
      * @param  int|float|string  $quantity
-     * @return $this
+     * @return $this|bool
      *
      * @throws InvalidQuantityException
      * @throws InvalidTransactionStateException

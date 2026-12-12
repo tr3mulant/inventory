@@ -103,7 +103,7 @@ interface StateableInterface
 
     /**
      * @param  int|float|string  $quantity
-     * @return $this
+     * @return $this|bool
      */
     public function backOrder($quantity);
 
@@ -116,7 +116,7 @@ interface StateableInterface
 
     /**
      * @param  int|float|string  $quantity
-     * @return $this
+     * @return $this|bool
      */
     public function ordered($quantity);
 
