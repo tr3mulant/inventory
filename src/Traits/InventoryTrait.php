@@ -72,14 +72,14 @@ trait InventoryTrait
     abstract public function suppliers();
 
     /**
-     * The belongsToMany supplier SKU relationship.
+     * The hasMany supplier SKUs relationship.
      *
      * @return HasMany
      */
     abstract public function supplierSKUs();
 
     /**
-     * The hasManyThrough attributes relationship.
+     * The belongsToMany custom attributes relationship.
      *
      * @return BelongsToMany
      */

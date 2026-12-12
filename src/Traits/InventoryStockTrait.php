@@ -242,7 +242,7 @@ trait InventoryStockTrait
      * Moves a stock to the specified location.
      *
      *
-     * @return bool
+     * @return $this|false
      */
     public function moveTo($location)
     {
@@ -257,7 +257,7 @@ trait InventoryStockTrait
      *
      * @param  mixed  $movement
      * @param  bool  $recursive
-     * @return $this|bool
+     * @return $this|array|false
      */
     public function rollback($movement = null, $recursive = false)
     {
@@ -279,7 +279,7 @@ trait InventoryStockTrait
      *
      * @param  mixed  $movement
      * @param  bool  $recursive
-     * @return $this|bool
+     * @return $this|array|false
      *
      * @throws InvalidMovementException
      */

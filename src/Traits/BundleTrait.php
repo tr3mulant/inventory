@@ -419,7 +419,7 @@ trait BundleTrait
      *
      * @param  self  $component
      */
-    private function hasComponent(Model $component): int|false|null
+    private function hasComponent(Model $component): int|float|string|false|null
     {
         $compID = null;
 

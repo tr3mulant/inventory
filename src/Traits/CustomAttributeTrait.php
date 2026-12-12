@@ -284,8 +284,9 @@ trait CustomAttributeTrait
      * @param  mixed  $defaultValue
      * @param  bool  $required
      * @param  string  $rule
+     * @return CustomAttribute
      */
-    private function createCustomAttribute($name, $displayName, $rawType, $type, $hasDefault, $defaultValue = null, $required = false, $rule = null, $ruleDesc = null): CustomAttribute
+    private function createCustomAttribute($name, $displayName, $rawType, $type, $hasDefault, $defaultValue = null, $required = false, $rule = null, $ruleDesc = null)
     {
         // TODO: put default value in this object
         $newCustomAttribute = [
