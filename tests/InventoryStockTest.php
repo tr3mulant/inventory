@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Exceptions\InvalidLocationException;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\Location;
@@ -222,6 +223,27 @@ class InventoryStockTest extends FunctionalTestCase
         $stock = InventoryStock::where('inventory_id', $item->id)->first();
 
         $this->assertEquals($locationTo->id, $stock->location_id);
+    }
+
+    public function test_move_stock_to_missing_location_id_throws()
+    {
+        $stock = $this->newInventoryStock();
+
+        $item = Inventory::find($stock->inventory_id);
+
+        $this->expectException(InvalidLocationException::class);
+        $this->expectExceptionMessage('Location 999999 is invalid');
+
+        $item->moveStock($stock->location_id, 999999);
+    }
+
+    public function test_stock_move_to_missing_location_id_throws()
+    {
+        $stock = $this->newInventoryStock();
+
+        $this->expectException(InvalidLocationException::class);
+
+        $stock->moveTo(999999);
     }
 
     public function test_inventory_get_total_stock()
