@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Traits;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Lang;
 use Stevebauman\Inventory\Exceptions\InvalidItemException;
@@ -24,7 +25,7 @@ trait SupplierTrait
     /**
      * Adds all the specified items to the current supplier.
      *
-     * @param  array  $items
+     * @param  array<int|string, Model|int|string>  $items
      * @return bool
      */
     public function addItems($items = [])
@@ -70,7 +71,7 @@ trait SupplierTrait
     /**
      * Removes all the specified items from the current supplier.
      *
-     * @param  array  $items
+     * @param  array<int|string, Model|int|string>  $items
      * @return bool
      */
     public function removeItems($items = [])

@@ -92,6 +92,8 @@ trait InventoryStockTrait
     /**
      * Overrides the models boot function to set the user ID automatically
      * to every new record.
+     *
+     * @return void
      */
     public static function bootInventoryStockTrait()
     {
@@ -133,6 +135,8 @@ trait InventoryStockTrait
 
     /**
      * Generates a stock movement on the creation of a stock.
+     *
+     * @return void
      */
     public function postCreate()
     {
@@ -151,6 +155,8 @@ trait InventoryStockTrait
 
     /**
      * Generates a stock movement after a stock is updated.
+     *
+     * @return void
      */
     public function postUpdate()
     {
@@ -241,7 +247,7 @@ trait InventoryStockTrait
     /**
      * Moves a stock to the specified location.
      *
-     *
+     * @param  Model|int|string  $location
      * @return $this|false
      */
     public function moveTo($location)
@@ -257,7 +263,7 @@ trait InventoryStockTrait
      *
      * @param  mixed  $movement
      * @param  bool  $recursive
-     * @return $this|array|false
+     * @return $this|array{}|false
      */
     public function rollback($movement = null, $recursive = false)
     {
@@ -279,7 +285,7 @@ trait InventoryStockTrait
      *
      * @param  mixed  $movement
      * @param  bool  $recursive
-     * @return $this|array|false
+     * @return $this|array{}|false
      *
      * @throws InvalidMovementException
      */
@@ -539,6 +545,7 @@ trait InventoryStockTrait
      *
      * @param  InventoryStockMovement  $movement
      * @param  bool  $recursive
+     * @return static|array{}|false
      */
     private function processRollbackOperation(Model $movement, $recursive = false): static|array|false
     {
@@ -584,6 +591,7 @@ trait InventoryStockTrait
      * Processes a recursive rollback operation.
      *
      * @param  InventoryStockMovement  $movement
+     * @return static|array{}|false
      */
     private function processRecursiveRollbackOperation(Model $movement): static|array|false
     {
@@ -635,7 +643,7 @@ trait InventoryStockTrait
      *
      * @param  int|float|string  $cost
      */
-    private function setCost($cost = 0)
+    private function setCost($cost = 0): void
     {
         $this->cost = $cost;
     }
@@ -643,7 +651,7 @@ trait InventoryStockTrait
     /**
      * Reverses the cost of a movement.
      */
-    private function reverseCost()
+    private function reverseCost(): void
     {
         if ($this->isPositive($this->cost)) {
             $this->setCost(-abs($this->cost));
@@ -657,7 +665,7 @@ trait InventoryStockTrait
      *
      * @param  string  $reason
      */
-    private function setReason($reason = '')
+    private function setReason($reason = ''): void
     {
         $this->reason = $reason;
     }

@@ -27,6 +27,8 @@ class RunMigrationsCommand extends Command
 
     /**
      * Execute the command.
+     *
+     * @return void
      */
     public function handle()
     {

@@ -32,7 +32,7 @@ class SchemaCheckCommand extends Command
      * Holds the database tables that
      * must be present before install.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $dependencies = [
         'users' => 'Sentry, Sentinel or Laravel',
@@ -42,7 +42,7 @@ class SchemaCheckCommand extends Command
      * Holds the reserved database tables that
      * cannot exist before installation.
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $reserved = [
         'metrics',
@@ -75,6 +75,8 @@ class SchemaCheckCommand extends Command
 
     /**
      * Executes the console command.
+     *
+     * @return void
      *
      * @throws DatabaseTableReservedException
      * @throws DependencyNotFoundException

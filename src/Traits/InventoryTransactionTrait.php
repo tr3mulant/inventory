@@ -48,6 +48,8 @@ trait InventoryTransactionTrait
     /**
      * Overrides the models boot function to generate a new transaction history
      * record when it is created and updated.
+     *
+     * @return void
      */
     public static function bootInventoryTransactionTrait()
     {
@@ -81,17 +83,17 @@ trait InventoryTransactionTrait
      * Returns all transactions by the specified state.
      *
      * @param  string  $state
-     * @return Collection
+     * @return Collection<int, static>
      */
     public static function getByState($state)
     {
-        $instance = new static;
-
-        return $instance->where('state', $state)->get();
+        return static::query()->where('state', $state)->get();
     }
 
     /**
      * Generates a transaction history record after a transaction has been created.
+     *
+     * @return void
      */
     public function postCreate()
     {
@@ -106,6 +108,8 @@ trait InventoryTransactionTrait
 
     /**
      * Generates a transaction history record when a transaction has been updated.
+     *
+     * @return void
      */
     public function postUpdate()
     {
@@ -914,6 +918,8 @@ trait InventoryTransactionTrait
      * the stock was already removed with the on-hold method, the removed state
      * is an 'end of the line' state, and cannot be recovered or reversed.
      *
+     * @return $this|bool
+     *
      * @throws InvalidTransactionStateException
      */
     public function removeAll()
@@ -1114,6 +1120,7 @@ trait InventoryTransactionTrait
      * when it has been set.
      *
      * @param  int|float|string  $quantity
+     * @return void
      *
      * @throws InvalidQuantityException
      */
@@ -1132,6 +1139,7 @@ trait InventoryTransactionTrait
      * Verifies if the state being set is valid.
      *
      * @param  string  $state
+     * @return void
      *
      * @throws InvalidTransactionStateException
      */
@@ -1189,7 +1197,7 @@ trait InventoryTransactionTrait
      * of the allowed states in the array. Throws an exception otherwise.
      *
      * @param  string  $toState
-     * @param  array  $allowedStates
+     * @param  array<int, mixed>  $allowedStates  overridable class constants, so their type is unknown
      * @return bool
      *
      * @throws InvalidTransactionStateException
@@ -1379,7 +1387,7 @@ trait InventoryTransactionTrait
     /**
      * Returns an array of available states.
      *
-     * @return array
+     * @return array<int, string>
      */
     private function getAvailableStates()
     {
