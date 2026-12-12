@@ -25,25 +25,17 @@ trait LocationTrait
     {
         if ($this->isLocation($location)) {
             return $location;
-        } elseif (is_numeric($location)) {
-            try {
-                $result = Location::where('id', '=', $location)->first();
-
-                return $result;
-            } catch (\Exception $e) {
-                $message = Lang::get('inventory::exceptions.InvalidLocationException', [
-                    'location' => $location,
-                ]);
-
-                throw new InvalidLocationException($message);
-            }
-        } else {
-            $message = Lang::get('inventory::exceptions.InvalidLocationException', [
-                'location' => $location,
-            ]);
-
-            throw new InvalidLocationException($message);
         }
+
+        if (is_numeric($location) && $result = Location::find($location)) {
+            return $result;
+        }
+
+        $message = Lang::get('inventory::exceptions.InvalidLocationException', [
+            'location' => $location,
+        ]);
+
+        throw new InvalidLocationException($message);
     }
 
     /**

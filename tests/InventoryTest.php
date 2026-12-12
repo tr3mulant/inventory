@@ -3,6 +3,7 @@
 namespace Stevebauman\Inventory\Tests;
 
 use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Exceptions\InvalidLocationException;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\Metric;
@@ -87,6 +88,44 @@ class InventoryTest extends FunctionalTestCase
         $this->expectException('Stevebauman\Inventory\Exceptions\StockAlreadyExistsException');
 
         $item->newStockOnLocation($location);
+    }
+
+    public function test_get_location_with_missing_id_throws()
+    {
+        $item = $this->newInventory();
+
+        $this->expectException(InvalidLocationException::class);
+        $this->expectExceptionMessage('Location 999999 is invalid');
+
+        $item->getLocation(999999);
+    }
+
+    public function test_new_stock_on_missing_location_id_throws()
+    {
+        $item = $this->newInventory();
+
+        $this->expectException(InvalidLocationException::class);
+
+        $item->newStockOnLocation(999999);
+    }
+
+    public function test_get_stock_from_missing_location_id_throws()
+    {
+        $item = $this->newInventory();
+
+        $this->expectException(InvalidLocationException::class);
+
+        $item->getStockFromLocation(999999);
+    }
+
+    public function test_create_stock_on_missing_location_id_throws()
+    {
+        $item = $this->newInventory();
+
+        $this->expectException(InvalidLocationException::class);
+        $this->expectExceptionMessage('Location 999999 is invalid');
+
+        $item->createStockOnLocation(10, 999999);
     }
 
     public function test_inventory_take_stock_from_location()

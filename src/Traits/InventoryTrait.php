@@ -298,12 +298,7 @@ trait InventoryTrait
         if (! $this->is_parent) {
             $location = $this->getLocation($location);
 
-            try {
-                /*
-                 * We want to make sure stock doesn't exist on the specified location already
-                 */
-                $this->getStockFromLocation($location);
-            } catch (StockNotFoundException $e) {
+            if (! $this->stocks()->where('location_id', $location->getKey())->exists()) {
                 /*
                  * Create a new stock model instance
                  */

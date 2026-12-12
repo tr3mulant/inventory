@@ -12,6 +12,9 @@ and the database schema are unchanged, so no migration is needed.
 - The `renderNode()` helper has been deleted.
 - Replace `Baum\Extensions\Eloquent\Collection` with `Illuminate\Database\Eloquent\Collection`.
 - Laravel 9–12 and PHP 8.0–8.2 are no longer supported. 5.0 requires Laravel 13 and PHP 8.3–8.5.
+- A location id that matches no `Location` row now throws `InvalidLocationException`. `getStockFromLocation()` and
+  `moveTo()` used to raise a PHP `Error`/`TypeError` instead, and `getLocation()` returned `null`. The exception
+  message for a missing id now includes the id (`Location 42 is invalid`, not `Location  is invalid`).
 
 ### Updating from 1.0.* to 1.1.*
 
