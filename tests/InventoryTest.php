@@ -51,6 +51,23 @@ class InventoryTest extends FunctionalTestCase
         $this->assertNull($item->getMetricSymbol());
     }
 
+    public function test_can_find_item_by_sku()
+    {
+        $item = $this->newInventory();
+
+        $found = Inventory::findBySku($item->sku);
+
+        $this->assertInstanceOf(Inventory::class, $found);
+        $this->assertEquals($item->getKey(), $found->getKey());
+    }
+
+    public function test_find_by_sku_returns_false_when_no_item_matches()
+    {
+        $this->newInventory();
+
+        $this->assertFalse(Inventory::findBySku('NO-SUCH-SKU'));
+    }
+
     public function test_inventory_create_stock_on_location()
     {
         $item = $this->newInventory();
