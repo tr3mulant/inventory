@@ -48,9 +48,14 @@ trait CustomAttributeTrait
             return $attr;
         }
 
+        // The two conditions describe one attribute, so they must be grouped:
+        // ungrouped, "name = ? OR id = ?" also matches an attribute that belongs
+        // to another item, whose pivot row is not part of this relationship.
         $res = $this->customAttributes()
-            ->where('custom_attributes.name', $attr)
-            ->orWhere('custom_attributes.id', $attr)
+            ->where(function ($query) use ($attr) {
+                $query->where('custom_attributes.name', $attr)
+                    ->orWhere('custom_attributes.id', $attr);
+            })
             ->first();
 
         return $res ?? false;
