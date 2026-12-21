@@ -392,7 +392,7 @@ trait InventoryTrait
     public function putToLocation($quantity, $location, $reason = '', $cost = 0)
     {
         if (is_array($location)) {
-            return $this->putToManyLocations($quantity, $location);
+            return $this->putToManyLocations($quantity, $location, $reason, $cost);
         } else {
             $stock = $this->getStockFromLocation($location);
 
