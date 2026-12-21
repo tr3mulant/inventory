@@ -62,6 +62,25 @@ trait CustomAttributeTrait
     }
 
     /**
+     * Returns a custom attribute this item has, by name or numeric id
+     *
+     * @param  int|string|CustomAttribute  $attr
+     * @return CustomAttribute
+     *
+     * @throws InvalidCustomAttributeException
+     */
+    private function getCustomAttributeOrFail($attr)
+    {
+        $attrObj = $this->getCustomAttribute($attr);
+
+        if (! $attrObj) {
+            throw new InvalidCustomAttributeException("Item does not have custom attribute \"$attr\"");
+        }
+
+        return $attrObj;
+    }
+
+    /**
      * Resolves a customAttributeObject given an id, name, or Model
      * - for retrieving a custom attribute object that may or may not
      * be attached to $this inventory model
@@ -507,11 +526,7 @@ trait CustomAttributeTrait
      */
     public function setCustomAttributeDefault($attr, $value)
     {
-        $attrObj = $this->getCustomAttribute($attr);
-
-        if (! $attrObj) {
-            throw new InvalidCustomAttributeException("Could not find custom attribute with key \"$attr\"");
-        }
+        $attrObj = $this->getCustomAttributeOrFail($attr);
 
         $attrObj->default_value = $value;
 
@@ -534,11 +549,7 @@ trait CustomAttributeTrait
      */
     public function removeCustomAttributeDefault($attr)
     {
-        $attrObj = $this->getCustomAttribute($attr);
-
-        if (! $attrObj) {
-            throw new InvalidCustomAttributeException("Could not find custom attribute with key \"$attr\"");
-        }
+        $attrObj = $this->getCustomAttributeOrFail($attr);
 
         $attrObj->default_value = null;
 
