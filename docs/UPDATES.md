@@ -36,6 +36,11 @@ and the database schema are unchanged, so no migration is needed.
   stock they carry is in its final state each time. It used to carry on past a failed movement and leave the stock
   partly rolled back.
 - `inventory.stock.rollback` passes the movement that was rolled back as a second argument, after the stock.
+- `addBundleItem()` returns the item when the component is already in the bundle with a quantity above 0 and that
+  quantity is increased. It used to return `false`, though the quantity was updated. The events it fires are unchanged:
+  `inventory.bundle.component-updated`, not `inventory.bundle.component-added`.
+- `addBundleItems()` counts every component it adds or increases. It used to leave out components that were already in
+  the bundle, so adding the same component four times returned 1, not 4.
 - `SupplierSKU::supplier()` works: `$sku->supplier` is the SKU's supplier. It used to return `null`.
 - `SupplierSKU::items()` has been removed. It never returned the SKU's item. Use the new `SupplierSKU::item()`:
   `$sku->item` is the SKU's inventory item.
