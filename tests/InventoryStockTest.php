@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Stevebauman\Inventory\Exceptions\InvalidLocationException;
 use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 use Stevebauman\Inventory\Models\Inventory;
@@ -369,6 +370,92 @@ class InventoryStockTest extends FunctionalTestCase
         $stock->add(10);
 
         $this->assertCount(2, $firstMovement->rollback(true));
+    }
+
+    /**
+     * @return array<string, array{callable(): mixed}>
+     */
+    public static function failingRollbackSteps(): array
+    {
+        return [
+            'exception' => [fn () => throw new \RuntimeException('listener failed')],
+            'veto' => [fn () => false],
+        ];
+    }
+
+    #[DataProvider('failingRollbackSteps')]
+    public function test_recursive_rollback_with_a_failing_step_writes_nothing(callable $fail)
+    {
+        $stock = $this->newInventoryStock();
+
+        $stock->add(10);
+        $firstMovement = $stock->getLastMovement();
+        $stock->add(10);
+        $stock->add(10);
+
+        $movements = $stock->movements()->count();
+
+        $events = 0;
+        Event::listen('inventory.stock.rollback', function () use (&$events) {
+            $events++;
+        });
+
+        $step = 0;
+        InventoryStock::updating(function () use (&$step, $fail) {
+            return ++$step === 2 ? $fail() : null;
+        });
+
+        $this->assertFalse($stock->rollback($firstMovement->id, true));
+        $this->assertEquals(50, $stock->fresh()->quantity);
+        $this->assertEquals(50, $stock->quantity);
+        $this->assertSame($movements, $stock->movements()->count());
+        $this->assertSame(0, $events);
+
+        // The listener only fails once, so a retry on the same object goes through.
+        $this->assertSame([$stock, $stock, $stock], $stock->rollback($firstMovement->id, true));
+        $this->assertEquals(20, $stock->fresh()->quantity);
+        $this->assertSame(3, $events);
+
+        $after = 0;
+
+        foreach ($stock->movements()->orderBy('id')->get() as $movement) {
+            $this->assertEquals($after, $movement->before);
+
+            $after = $movement->after;
+        }
+    }
+
+    public function test_recursive_rollback_rethrows_an_error_and_writes_nothing()
+    {
+        $stock = $this->newInventoryStock();
+
+        $stock->add(10);
+        $firstMovement = $stock->getLastMovement();
+        $stock->add(10);
+
+        $movements = $stock->movements()->count();
+        $level = DB::transactionLevel();
+
+        $events = 0;
+        Event::listen('inventory.stock.rollback', function () use (&$events) {
+            $events++;
+        });
+
+        $step = 0;
+        InventoryStock::updating(function () use (&$step) {
+            return ++$step === 2 ? throw new \TypeError('listener bug') : null;
+        });
+
+        try {
+            $stock->rollback($firstMovement->id, true);
+            $this->fail('The error was swallowed.');
+        } catch (\TypeError $e) {
+            $this->assertSame($level, DB::transactionLevel());
+            $this->assertEquals(40, $stock->fresh()->quantity);
+            $this->assertEquals(40, $stock->quantity);
+            $this->assertSame($movements, $stock->movements()->count());
+            $this->assertSame(0, $events);
+        }
     }
 
     public function test_numeric_location()
