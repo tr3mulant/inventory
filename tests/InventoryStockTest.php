@@ -7,8 +7,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use Stevebauman\Inventory\Exceptions\InvalidLocationException;
+use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\InventoryStock;
+use Stevebauman\Inventory\Models\InventoryStockMovement;
 use Stevebauman\Inventory\Models\Location;
 use Stevebauman\Inventory\Traits\InventoryStockTrait;
 
@@ -279,6 +281,13 @@ class InventoryStockTest extends FunctionalTestCase
         $transaction = $stock->newTransaction();
 
         $this->assertInstanceOf('Stevebauman\Inventory\Interfaces\StateableInterface', $transaction);
+    }
+
+    public function test_rollback_on_a_movement_without_a_stock()
+    {
+        $this->expectException(StockNotFoundException::class);
+
+        (new InventoryStockMovement)->rollback();
     }
 
     public function test_rollback_stock_movement()
