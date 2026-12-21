@@ -447,23 +447,7 @@ trait InventoryStockTrait
 
         $this->setCost($cost);
 
-        $this->dbStartTransaction();
-
-        try {
-            if ($this->save()) {
-                $this->dbCommitTransaction();
-
-                $this->fireEvent('inventory.stock.taken', [
-                    'stock' => $this,
-                ]);
-
-                return $this;
-            }
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+        return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.taken', ['stock' => $this]) ? $this : false;
     }
 
     /**
@@ -494,23 +478,7 @@ trait InventoryStockTrait
 
         $this->setCost($cost);
 
-        $this->dbStartTransaction();
-
-        try {
-            if ($this->save()) {
-                $this->dbCommitTransaction();
-
-                $this->fireEvent('inventory.stock.added', [
-                    'stock' => $this,
-                ]);
-
-                return $this;
-            }
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+        return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.added', ['stock' => $this]) ? $this : false;
     }
 
     /**
@@ -523,23 +491,7 @@ trait InventoryStockTrait
     {
         $this->location_id = $location->getKey();
 
-        $this->dbStartTransaction();
-
-        try {
-            if ($this->save()) {
-                $this->dbCommitTransaction();
-
-                $this->fireEvent('inventory.stock.moved', [
-                    'stock' => $this,
-                ]);
-
-                return $this;
-            }
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+        return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.moved', ['stock' => $this]) ? $this : false;
     }
 
     /**
@@ -570,23 +522,7 @@ trait InventoryStockTrait
             $this->reverseCost();
         }
 
-        $this->dbStartTransaction();
-
-        try {
-            if ($this->save()) {
-                $this->dbCommitTransaction();
-
-                $this->fireEvent('inventory.stock.rollback', [
-                    'stock' => $this,
-                ]);
-
-                return $this;
-            }
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+        return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.rollback', ['stock' => $this]) ? $this : false;
     }
 
     /**

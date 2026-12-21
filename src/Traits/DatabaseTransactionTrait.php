@@ -23,6 +23,53 @@ trait DatabaseTransactionTrait
     }
 
     /**
+     * Runs a write inside a database transaction. Commits, fires the event
+     * and returns the write's result when that result is truthy. Rolls back
+     * and returns false when it is falsy or the write throws an exception.
+     * Rolls back and rethrows any other throwable.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $write
+     * @param  string  $event
+     * @param  array<string, mixed>  $args
+     * @return T|false
+     */
+    protected function dbTransaction(callable $write, $event = '', $args = [])
+    {
+        $this->dbStartTransaction();
+
+        $committed = false;
+
+        try {
+            if ($result = $write()) {
+                $this->dbCommitTransaction();
+
+                $committed = true;
+
+                if ($event) {
+                    $this->fireEvent($event, $args);
+                }
+
+                return $result;
+            }
+        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            if (! $committed) {
+                $this->dbRollbackTransaction();
+            }
+
+            throw $e;
+        }
+
+        if (! $committed) {
+            $this->dbRollbackTransaction();
+        }
+
+        return false;
+    }
+
+    /**
      * Alias for beginning a database transaction.
      *
      * @return void

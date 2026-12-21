@@ -1252,23 +1252,7 @@ trait InventoryTransactionTrait
     {
         $stock = $this->getStockRecord();
 
-        $this->dbStartTransaction();
-
-        try {
-            if ($stock->put(floatval($quantity), $reason, $cost) && $this->save()) {
-                $this->dbCommitTransaction();
-
-                if ($event) {
-                    $this->fireEvent($event, ['transaction' => $this]);
-                }
-
-                return $this;
-            }
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+        return $this->dbTransaction(fn () => $stock->put(floatval($quantity), $reason, $cost) && $this->save(), $event, ['transaction' => $this]) ? $this : false;
     }
 
     /**
@@ -1293,23 +1277,7 @@ trait InventoryTransactionTrait
 
         $stock->hasEnoughStock($this->quantity);
 
-        $this->dbStartTransaction();
-
-        try {
-            if ($stock->take(floatval($quantity), $reason, $cost) && $this->save()) {
-                $this->dbCommitTransaction();
-
-                if ($event) {
-                    $this->fireEvent($event, ['transaction' => $this]);
-                }
-
-                return $this;
-            }
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+        return $this->dbTransaction(fn () => $stock->take(floatval($quantity), $reason, $cost) && $this->save(), $event, ['transaction' => $this]) ? $this : false;
     }
 
     /**
@@ -1321,23 +1289,7 @@ trait InventoryTransactionTrait
      */
     private function processSave($event = '')
     {
-        $this->dbStartTransaction();
-
-        try {
-            if ($this->save()) {
-                $this->dbCommitTransaction();
-
-                if ($event) {
-                    $this->fireEvent($event, ['transaction' => $this]);
-                }
-
-                return $this;
-            }
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+        return $this->dbTransaction(fn () => $this->save(), $event, ['transaction' => $this]) ? $this : false;
     }
 
     /**

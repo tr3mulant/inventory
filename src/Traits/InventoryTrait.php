@@ -734,19 +734,7 @@ trait InventoryTrait
      */
     private function processSkuUpdate(Model $sku, $code)
     {
-        $this->dbStartTransaction();
-
-        try {
-            if ($sku->update(compact('code'))) {
-                $this->dbCommitTransaction();
-
-                return $sku;
-            }
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+        return $this->dbTransaction(fn () => $sku->update(compact('code'))) ? $sku : false;
     }
 
     /**
