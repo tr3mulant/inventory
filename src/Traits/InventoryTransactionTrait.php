@@ -1345,7 +1345,7 @@ trait InventoryTransactionTrait
      *
      * @param  string  $stateBefore
      * @param  string  $stateAfter
-     * @param  int|float|numeric-string  $quantityBefore
+     * @param  int|float|numeric-string|null  $quantityBefore  Null when the transaction was loaded without its quantity.
      * @param  int|float|numeric-string  $quantityAfter
      * @return mixed
      */
@@ -1367,17 +1367,17 @@ trait InventoryTransactionTrait
      * the specified key in the reasons lang file.
      *
      * @param  string  $key
-     * @return string|null
+     * @return string
      */
     private function getTransactionReason($key)
     {
         $reason = Lang::get('inventory::reasons.transactions.'.$key, ['id' => $this->getKey(), 'date' => date('Y-m-d H:i:s')]);
 
         /*
-         * Return null when there's no usable translation (empty, or a key
+         * Return an empty reason when there's no usable translation (a key
          * that resolves to an array) so the default stock change reason is used
          */
-        return is_string($reason) && $reason !== '' ? $reason : null;
+        return is_string($reason) ? $reason : '';
     }
 
     /**

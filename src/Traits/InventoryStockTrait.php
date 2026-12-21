@@ -160,7 +160,7 @@ trait InventoryStockTrait
      */
     public function postUpdate()
     {
-        $this->generateStockMovement($this->beforeQuantity, $this->quantity, $this->reason, $this->cost);
+        $this->generateStockMovement($this->beforeQuantity, $this->quantity ?? 0, $this->reason, $this->cost);
     }
 
     /**
@@ -565,7 +565,7 @@ trait InventoryStockTrait
         $this->setReason($reason);
 
         if ($this->rollbackCostEnabled()) {
-            $this->setCost($movement->cost);
+            $this->setCost($movement->cost ?? 0);
 
             $this->reverseCost();
         }

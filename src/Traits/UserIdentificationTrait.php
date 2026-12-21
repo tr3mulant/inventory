@@ -41,8 +41,8 @@ trait UserIdentificationTrait
                     return $class::getUser()->id;
                 }
             } elseif (class_exists('Illuminate\Auth') || class_exists('Illuminate\Support\Facades\Auth')) {
-                if (\Auth::check()) {
-                    return \Auth::user()->getAuthIdentifier();
+                if ($user = \Auth::user()) {
+                    return $user->getAuthIdentifier();
                 }
             }
         } catch (\Exception $e) {
