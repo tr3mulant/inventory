@@ -259,11 +259,12 @@ trait InventoryStockTrait
 
     /**
      * Rolls back the last movement, or the movement specified. If recursive is set to true,
-     * it will rollback all movements leading up to the movement specified.
+     * it will rollback all movements leading up to the movement specified, and return one
+     * result per movement rolled back, newest first.
      *
      * @param  mixed  $movement
      * @param  bool  $recursive
-     * @return $this|array{}|false
+     * @return ($recursive is true ? list<$this|false>|false : $this|false)
      */
     public function rollback($movement = null, $recursive = false)
     {
@@ -281,11 +282,12 @@ trait InventoryStockTrait
     }
 
     /**
-     * Rolls back a specific movement.
+     * Rolls back a specific movement. If recursive is set to true, it returns one
+     * result per movement rolled back, newest first.
      *
      * @param  mixed  $movement
      * @param  bool  $recursive
-     * @return $this|array{}|false
+     * @return ($recursive is true ? list<$this|false> : $this|false)
      *
      * @throws InvalidMovementException
      */
@@ -499,7 +501,7 @@ trait InventoryStockTrait
      *
      * @param  InventoryStockMovement  $movement
      * @param  bool  $recursive
-     * @return $this|array{}|false
+     * @return ($recursive is true ? list<$this|false> : $this|false)
      */
     private function processRollbackOperation(Model $movement, $recursive = false): static|array|false
     {
@@ -529,9 +531,9 @@ trait InventoryStockTrait
      * Processes a recursive rollback operation.
      *
      * @param  InventoryStockMovement  $movement
-     * @return $this|array{}|false
+     * @return list<$this|false>
      */
-    private function processRecursiveRollbackOperation(Model $movement): static|array|false
+    private function processRecursiveRollbackOperation(Model $movement): array
     {
         /*
          * Retrieve movements that were created after
@@ -545,10 +547,8 @@ trait InventoryStockTrait
 
         $rollbacks = [];
 
-        if ($movements->count() > 0) {
-            foreach ($movements as $movement) {
-                $rollbacks = $this->processRollbackOperation($movement);
-            }
+        foreach ($movements as $movement) {
+            $rollbacks[] = $this->processRollbackOperation($movement);
         }
 
         return $rollbacks;

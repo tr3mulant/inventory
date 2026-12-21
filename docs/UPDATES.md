@@ -27,6 +27,9 @@ and the database schema are unchanged, so no migration is needed.
   as it already did for an id or a code. It used to raise an `ErrorException`.
 - `InventoryStockMovement::rollback()` throws `StockNotFoundException` for a movement that has no stock. It used to
   raise a PHP `Error`.
+- A recursive rollback (`rollback($movement, true)`, `rollbackMovement($movement, true)` and
+  `InventoryStockMovement::rollback(true)`) returns an array with one entry per movement rolled back, newest first.
+  Each entry is the stock, or `false` if that rollback failed. It used to return only the last movement's result.
 - `SupplierSKU::supplier()` works: `$sku->supplier` is the SKU's supplier. It used to return `null`.
 - `SupplierSKU::items()` has been removed. It never returned the SKU's item. Use the new `SupplierSKU::item()`:
   `$sku->item` is the SKU's inventory item.
