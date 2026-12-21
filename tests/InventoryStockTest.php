@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Tests;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
@@ -208,6 +209,50 @@ class InventoryStockTest extends FunctionalTestCase
         $stock = InventoryStock::where('inventory_id', $item->id)->first();
 
         $this->assertEquals(30, $stock->quantity);
+    }
+
+    public function test_put_to_location_records_reason_and_cost_for_an_array_of_locations()
+    {
+        [$item, $stocks] = $this->newItemStockedAtTwoLocations();
+
+        $item->putToLocation(10, $stocks->pluck('location_id')->all(), 'Restocked', 15);
+
+        foreach ($stocks as $stock) {
+            $movement = $stock->getLastMovement();
+
+            $this->assertEquals('Restocked', $movement->reason);
+            $this->assertEquals(15, $movement->cost);
+        }
+    }
+
+    public function test_add_to_location_records_reason_and_cost_for_an_array_of_locations()
+    {
+        [$item, $stocks] = $this->newItemStockedAtTwoLocations();
+
+        $item->addToLocation(10, $stocks->pluck('location_id')->all(), 'Restocked', 15);
+
+        foreach ($stocks as $stock) {
+            $movement = $stock->getLastMovement();
+
+            $this->assertEquals('Restocked', $movement->reason);
+            $this->assertEquals(15, $movement->cost);
+        }
+    }
+
+    /**
+     * @return array{Inventory, Collection<int, InventoryStock>}
+     */
+    private function newItemStockedAtTwoLocations()
+    {
+        $first = $this->newInventoryStock();
+
+        $second = new InventoryStock;
+        $second->inventory_id = $first->inventory_id;
+        $second->location_id = $this->newLocation()->id;
+        $second->quantity = 20;
+        $second->save();
+
+        return [Inventory::find($first->inventory_id), collect([$first, $second])];
     }
 
     public function test_inventory_move_item_stock()
