@@ -3,6 +3,7 @@
 namespace Stevebauman\Inventory\Traits;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 
 /**
  * Trait InventoryStockMovementTrait.
@@ -37,10 +38,16 @@ trait InventoryStockMovementTrait
      *
      * @param  bool  $recursive
      * @return mixed
+     *
+     * @throws StockNotFoundException
      */
     public function rollback($recursive = false)
     {
         $stock = $this->stock;
+
+        if (is_null($stock)) {
+            throw new StockNotFoundException('Movement is not associated with a stock');
+        }
 
         return $stock->rollback($this, $recursive);
     }
