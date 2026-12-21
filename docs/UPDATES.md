@@ -27,6 +27,9 @@ and the database schema are unchanged, so no migration is needed.
   as it already did for an id or a code. It used to raise an `ErrorException`.
 - `InventoryStockMovement::rollback()` throws `StockNotFoundException` for a movement that has no stock. It used to
   raise a PHP `Error`.
+- `SupplierSKU::supplier()` works: `$sku->supplier` is the SKU's supplier. It used to return `null`.
+- `SupplierSKU::items()` has been removed. It never returned the SKU's item. Use the new `SupplierSKU::item()`:
+  `$sku->item` is the SKU's inventory item.
 - A `reasons.transactions.*` translation that is overridden with an array is ignored, and the stock movement gets the
   default `reasons.change` reason. The transaction used to fail to save and record no movement.
 
