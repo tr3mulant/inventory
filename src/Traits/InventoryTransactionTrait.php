@@ -1387,7 +1387,7 @@ trait InventoryTransactionTrait
     /**
      * Returns an array of available states.
      *
-     * @return array<int, string>
+     * @return array<int, mixed>
      */
     private function getAvailableStates()
     {

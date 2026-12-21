@@ -15,9 +15,7 @@ use Stevebauman\Inventory\Exceptions\NoUserLoggedInException;
 use Stevebauman\Inventory\Exceptions\StockAlreadyExistsException;
 use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 use Stevebauman\Inventory\InventoryServiceProvider;
-use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\Supplier;
-use Stevebauman\Inventory\Models\SupplierSKU;
 
 /**
  * Trait InventoryTrait.
@@ -312,7 +310,7 @@ trait InventoryTrait
      * @param  int|float|string  $quantity
      * @param  Model|int|string|array<int|string, Model|int|string>  $location
      * @param  string  $reason
-     * @return $this|array<int, InventoryStock|bool>|false
+     * @return $this|array<int, Model|bool>|false
      *
      * @throws StockNotFoundException
      */
@@ -341,7 +339,7 @@ trait InventoryTrait
      * @param  int|float|string  $quantity
      * @param  array<int|string, Model|int|string>  $locations
      * @param  string  $reason
-     * @return array<int, InventoryStock|bool>
+     * @return array<int, Model|bool>
      *
      * @throws StockNotFoundException
      */
@@ -364,7 +362,7 @@ trait InventoryTrait
      * @param  int|float|string  $quantity
      * @param  Model|int|string|array<int|string, Model|int|string>  $location
      * @param  string  $reason
-     * @return $this|array<int, InventoryStock|bool>|false
+     * @return $this|array<int, Model|bool>|false
      */
     public function removeFromLocation($quantity, $location, $reason = '')
     {
@@ -377,7 +375,7 @@ trait InventoryTrait
      * @param  int|float|string  $quantity
      * @param  array<int|string, Model|int|string>  $locations
      * @param  string  $reason
-     * @return array<int, InventoryStock|bool>
+     * @return array<int, Model|bool>
      */
     public function removeFromManyLocations($quantity, $locations = [], $reason = '')
     {
@@ -391,7 +389,7 @@ trait InventoryTrait
      * @param  Model|int|string|array<int|string, Model|int|string>  $location
      * @param  string  $reason
      * @param  int|float|string  $cost
-     * @return $this|array<int, InventoryStock|bool>|false
+     * @return $this|array<int, Model|bool>|false
      *
      * @throws StockNotFoundException
      */
@@ -417,7 +415,7 @@ trait InventoryTrait
      * @param  array<int|string, Model|int|string>  $locations
      * @param  string  $reason
      * @param  int|float|string  $cost
-     * @return array<int, InventoryStock|bool>
+     * @return array<int, Model|bool>
      *
      * @throws StockNotFoundException
      */
@@ -441,7 +439,7 @@ trait InventoryTrait
      * @param  Model|int|string|array<int|string, Model|int|string>  $location
      * @param  string  $reason
      * @param  int|float|string  $cost
-     * @return $this|array<int, InventoryStock|bool>|false
+     * @return $this|array<int, Model|bool>|false
      */
     public function addToLocation($quantity, $location, $reason = '', $cost = 0)
     {
@@ -455,7 +453,7 @@ trait InventoryTrait
      * @param  array<int|string, Model|int|string>  $locations
      * @param  string  $reason
      * @param  int|float|string  $cost
-     * @return array<int, InventoryStock|bool>
+     * @return array<int, Model|bool>
      */
     public function addToManyLocations($quantity, $locations = [], $reason = '', $cost = 0)
     {
@@ -678,7 +676,7 @@ trait InventoryTrait
      *
      * @param  Model|int|string  $supplier  a model, an id, or a supplier code
      * @param  string  $sku
-     * @return SupplierSKU
+     * @return Model
      *
      * @throws InvalidSupplierException
      */
