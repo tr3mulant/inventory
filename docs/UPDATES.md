@@ -25,6 +25,8 @@ and the database schema are unchanged, so no migration is needed.
   attribute the item doesn't have. They used to raise a PHP `Error`.
 - `getSupplierSKU($supplier)` throws `InvalidSupplierException` when given a `Supplier` model the item doesn't have,
   as it already did for an id or a code. It used to raise an `ErrorException`.
+- `InventoryStockMovement::rollback()` throws `StockNotFoundException` for a movement that has no stock. It used to
+  raise a PHP `Error`.
 - A `reasons.transactions.*` translation that is overridden with an array is ignored, and the stock movement gets the
   default `reasons.change` reason. The transaction used to fail to save and record no movement.
 
