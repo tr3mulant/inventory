@@ -231,6 +231,10 @@ trait CustomAttributeTrait
         $name = strtolower($displayName);
         $name = preg_replace('/\s+/', '_', $name);
 
+        if ($name === null) {
+            throw new InvalidCustomAttributeException('"'.$displayName.'" is an invalid custom attribute name');
+        }
+
         // TODO: deal with all this default logic:
         $defaultIsNull = is_null($defaultValue);
 

@@ -172,11 +172,7 @@ trait InventoryTrait
      */
     public function getMetricSymbol()
     {
-        if ($this->hasMetric()) {
-            return $this->metric->symbol;
-        }
-
-        return null;
+        return $this->metric?->symbol;
     }
 
     /**
