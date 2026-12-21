@@ -344,6 +344,33 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals($initialQuantity, $stock->quantity);
     }
 
+    public function test_recursive_rollback_returns_a_result_per_movement()
+    {
+        $stock = $this->newInventoryStock();
+        $initialQuantity = $stock->quantity;
+
+        $stock->add(10);
+        $firstMovement = $stock->getLastMovement();
+        $stock->add(10);
+        $stock->add(10);
+
+        $rollbacks = $stock->rollback($firstMovement->id, true);
+
+        $this->assertSame([$stock, $stock, $stock], $rollbacks);
+        $this->assertEquals($initialQuantity, $stock->quantity);
+    }
+
+    public function test_recursive_rollback_from_a_movement_returns_a_result_per_movement()
+    {
+        $stock = $this->newInventoryStock();
+
+        $stock->add(10);
+        $firstMovement = $stock->getLastMovement();
+        $stock->add(10);
+
+        $this->assertCount(2, $firstMovement->rollback(true));
+    }
+
     public function test_numeric_location()
     {
         $location = $this->newLocation();
