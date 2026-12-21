@@ -1,0 +1,154 @@
+<?php
+
+namespace Stevebauman\Inventory\Tests;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Stevebauman\Inventory\Models\Inventory;
+use Stevebauman\Inventory\Models\InventoryStock;
+use Stevebauman\Inventory\Models\InventoryTransaction;
+use Stevebauman\Inventory\Traits\DatabaseTransactionTrait;
+
+/**
+ * A model event listener that returns false makes save() return false
+ * without throwing. The write helpers must still close their transaction.
+ */
+#[CoversTrait(DatabaseTransactionTrait::class)]
+class VetoedWriteTransactionTest extends FunctionalTestCase
+{
+    /**
+     * @return array<string, array{callable(InventoryStock, self): mixed}>
+     */
+    public static function stockWrites(): array
+    {
+        return [
+            'put' => [fn (InventoryStock $stock) => $stock->put(10)],
+            'take' => [fn (InventoryStock $stock) => $stock->take(10)],
+            'move' => [fn (InventoryStock $stock, self $test) => $stock->moveTo($test->newLocation())],
+            'rollback' => [fn (InventoryStock $stock) => $stock->rollback()],
+        ];
+    }
+
+    #[DataProvider('stockWrites')]
+    public function test_vetoed_stock_write_closes_its_transaction(callable $write)
+    {
+        $stock = $this->newInventoryStock();
+        $level = DB::transactionLevel();
+
+        InventoryStock::updating(fn () => false);
+
+        $this->assertFalse($write($stock, $this));
+        $this->assertSame($level, DB::transactionLevel());
+    }
+
+    public function test_write_after_vetoed_write_persists()
+    {
+        $stock = $this->newInventoryStock();
+
+        InventoryStock::updating(fn () => false);
+        $stock->put(10);
+        InventoryStock::flushEventListeners();
+
+        $stock->refresh()->put(5);
+
+        // What a closing connection does to a transaction nobody committed.
+        DB::rollBack(0);
+
+        $this->assertEquals(25, $stock->fresh()->quantity);
+    }
+
+    /**
+     * @return array<string, array{class-string, callable(InventoryTransaction): mixed}>
+     */
+    public static function transactionWrites(): array
+    {
+        return [
+            'save vetoed' => [InventoryTransaction::class, fn (InventoryTransaction $t) => $t->ordered(5)],
+            'take and save, save vetoed' => [InventoryTransaction::class, fn (InventoryTransaction $t) => $t->sold(5)],
+            'take and save, take vetoed' => [InventoryStock::class, fn (InventoryTransaction $t) => $t->sold(5)],
+            'put and save, save vetoed' => [InventoryTransaction::class, fn (InventoryTransaction $t) => $t->returned(5)],
+            'put and save, put vetoed' => [InventoryStock::class, fn (InventoryTransaction $t) => $t->returned(5)],
+        ];
+    }
+
+    #[DataProvider('transactionWrites')]
+    public function test_vetoed_transaction_write_closes_its_transaction(string $vetoed, callable $write)
+    {
+        $transaction = $this->newTransaction();
+
+        if (str_contains($this->dataName(), 'put and save')) {
+            $transaction->sold(5);
+        }
+
+        $level = DB::transactionLevel();
+
+        $vetoed::saving(fn () => false);
+
+        $this->assertFalse($write($transaction));
+        $this->assertSame($level, DB::transactionLevel());
+    }
+
+    public function test_take_vetoed_after_stock_change_does_not_save_the_transaction()
+    {
+        $transaction = $this->newTransaction();
+
+        InventoryTransaction::saving(fn () => false);
+
+        $this->assertFalse($transaction->sold(5));
+        $this->assertEquals(20, $transaction->getStockRecord()->fresh()->quantity);
+    }
+
+    public function test_make_variant_closes_its_transaction_when_either_save_is_vetoed()
+    {
+        $parent = $this->newInventory();
+        $variant = $this->newInventory();
+        $level = DB::transactionLevel();
+
+        Inventory::updating(fn (Inventory $item) => ! $item->is($parent));
+
+        $this->assertFalse($variant->makeVariantOf($parent));
+        $this->assertSame($level, DB::transactionLevel());
+        $this->assertNull($variant->fresh()->parent_id);
+
+        Inventory::flushEventListeners();
+        Inventory::updating(fn () => false);
+
+        $this->assertFalse($this->newInventory()->makeVariantOf($parent));
+        $this->assertSame($level, DB::transactionLevel());
+    }
+
+    public function test_create_variant_leaves_the_callers_transaction_open()
+    {
+        $item = $this->newInventory();
+
+        DB::beginTransaction();
+        $level = DB::transactionLevel();
+
+        $this->assertInstanceOf(Inventory::class, $item->createVariant($this->generateSku(), 'Cherry Coke'));
+        $this->assertSame($level, DB::transactionLevel());
+
+        Inventory::creating(fn () => false);
+
+        $this->assertFalse($item->createVariant($this->generateSku(), 'Cherry Coke'));
+        $this->assertSame($level, DB::transactionLevel());
+
+        DB::rollBack();
+    }
+
+    public function test_throwing_event_listener_leaves_the_callers_transaction_open()
+    {
+        $stock = $this->newInventoryStock();
+
+        Event::listen('inventory.stock.added', fn () => throw new \RuntimeException);
+
+        DB::beginTransaction();
+        $level = DB::transactionLevel();
+
+        $this->assertFalse($stock->put(10));
+        $this->assertSame($level, DB::transactionLevel());
+
+        DB::rollBack();
+    }
+}
