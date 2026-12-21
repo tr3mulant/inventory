@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Tests;
 
+use Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException;
 use Stevebauman\Inventory\Models\CustomAttribute;
 use Stevebauman\Inventory\Models\CustomAttributeValue;
 use Stevebauman\Inventory\Models\Inventory;
@@ -342,6 +343,26 @@ class CustomAttributeTest extends FunctionalTestCase
         $item->removeCustomAttributeDefault($attr);
 
         $this->assertNull($item->getCustomAttributeDefault('a_further_number_for_testing'));
+    }
+
+    public function test_cannot_set_default_for_custom_attribute_the_item_does_not_have()
+    {
+        $item = $this->newInventory();
+
+        $this->expectException(InvalidCustomAttributeException::class);
+        $this->expectExceptionMessage('"nope"');
+
+        $item->setCustomAttributeDefault('nope', 'default value');
+    }
+
+    public function test_cannot_remove_default_for_custom_attribute_the_item_does_not_have()
+    {
+        $item = $this->newInventory();
+
+        $this->expectException(InvalidCustomAttributeException::class);
+        $this->expectExceptionMessage('"nope"');
+
+        $item->removeCustomAttributeDefault('nope');
     }
 
     public function test_can_add_required_custom_attribute()
