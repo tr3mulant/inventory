@@ -155,7 +155,7 @@ trait InventoryVariantTrait
     public function createVariant($sku, $name = '', $description = '', $categoryId = null, $metricId = null)
     {
         if (! $this->isVariant()) {
-            try {
+            return $this->dbTransaction(function () use ($sku, $name, $description, $categoryId, $metricId) {
                 $variant = $this->newVariant($sku, $name);
 
                 if (! empty($description)) {
@@ -170,20 +170,8 @@ trait InventoryVariantTrait
                     $variant->metric_id = $metricId;
                 }
 
-                if ($variant->save()) {
-                    $this->dbCommitTransaction();
-
-                    $this->fireEvent('inventory.variant.created', [
-                        'item' => $this,
-                    ]);
-
-                    return $variant;
-                }
-            } catch (\Exception $e) {
-                $this->dbRollbackTransaction();
-            }
-
-            return false;
+                return $variant->save() ? $variant : false;
+            }, 'inventory.variant.created', ['item' => $this]);
         } else {
             $message = Lang::get('inventory::exceptions.InvalidVariantException');
 
@@ -212,28 +200,12 @@ trait InventoryVariantTrait
      */
     private function processMakeVariant($item)
     {
-        $this->dbStartTransaction();
-
-        try {
+        return $this->dbTransaction(function () use ($item) {
             $this->parent_id = $item->getKey();
 
             $item->is_parent = true;
 
-            if ($this->save()) {
-                $item->save();
-
-                $this->dbCommitTransaction();
-
-                $this->fireEvent('inventory.variant.made', [
-                    'item' => $this,
-                ]);
-
-                return $this;
-            }
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+            return $this->save() && $item->save();
+        }, 'inventory.variant.made', ['item' => $this]) ? $this : false;
     }
 }
