@@ -655,17 +655,22 @@ trait InventoryTrait
     }
 
     /**
-     * TODO:
      * Retrieves the sku code corresponding to this inventory item
-     * for the given supplier
+     * for the given supplier, or null when the supplier has no sku code
      *
      * @param  mixed  $supplier
-     * @return string
+     * @return string|null
+     *
+     * @throws InvalidSupplierException
      */
     public function getSupplierSKU($supplier)
     {
         $supplierModel = $this->resolveSupplier($supplier);
         $sku = $this->supplierSKUs->where('supplier_id', $supplierModel->id)->first();
+
+        if (is_null($sku)) {
+            throw new InvalidSupplierException('Item does not have supplier '.$supplierModel->id);
+        }
 
         return $sku->supplier_sku;
     }
