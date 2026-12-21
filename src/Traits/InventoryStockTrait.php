@@ -259,12 +259,13 @@ trait InventoryStockTrait
 
     /**
      * Rolls back the last movement, or the movement specified. If recursive is set to true,
-     * it will rollback all movements leading up to the movement specified, and return one
-     * result per movement rolled back, newest first.
+     * it will rollback all movements leading up to the movement specified in one database
+     * transaction, and return the stock once per movement rolled back, newest first. If any
+     * of them fails, nothing is rolled back and it returns false.
      *
      * @param  mixed  $movement
      * @param  bool  $recursive
-     * @return ($recursive is true ? list<$this|false>|false : $this|false)
+     * @return ($recursive is true ? list<$this>|false : $this|false)
      */
     public function rollback($movement = null, $recursive = false)
     {
@@ -282,12 +283,14 @@ trait InventoryStockTrait
     }
 
     /**
-     * Rolls back a specific movement. If recursive is set to true, it returns one
-     * result per movement rolled back, newest first.
+     * Rolls back a specific movement. If recursive is set to true, it also rolls back every
+     * later movement in one database transaction, and returns the stock once per movement
+     * rolled back, newest first. If any of them fails, nothing is rolled back and it
+     * returns false.
      *
      * @param  mixed  $movement
      * @param  bool  $recursive
-     * @return ($recursive is true ? list<$this|false> : $this|false)
+     * @return ($recursive is true ? list<$this>|false : $this|false)
      *
      * @throws InvalidMovementException
      */
@@ -501,9 +504,10 @@ trait InventoryStockTrait
      *
      * @param  InventoryStockMovement  $movement
      * @param  bool  $recursive
-     * @return ($recursive is true ? list<$this|false> : $this|false)
+     * @param  string  $event  Empty when the caller fires the event itself.
+     * @return ($recursive is true ? list<$this>|false : $this|false)
      */
-    private function processRollbackOperation(Model $movement, $recursive = false): static|array|false
+    private function processRollbackOperation(Model $movement, $recursive = false, $event = 'inventory.stock.rollback'): static|array|false
     {
         if ($recursive) {
             return $this->processRecursiveRollbackOperation($movement);
@@ -524,16 +528,18 @@ trait InventoryStockTrait
             $this->reverseCost();
         }
 
-        return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.rollback', ['stock' => $this]) ? $this : false;
+        return $this->dbTransaction(fn () => $this->save(), $event, ['stock' => $this]) ? $this : false;
     }
 
     /**
-     * Processes a recursive rollback operation.
+     * Processes a recursive rollback operation in one database transaction. If a
+     * rollback fails, none is written, no event fires and the stock is put back
+     * as it was, so the caller can retry on it.
      *
      * @param  InventoryStockMovement  $movement
-     * @return list<$this|false>
+     * @return list<$this>|false
      */
-    private function processRecursiveRollbackOperation(Model $movement): array
+    private function processRecursiveRollbackOperation(Model $movement): array|false
     {
         /*
          * Retrieve movements that were created after
@@ -545,13 +551,41 @@ trait InventoryStockTrait
             ->orderBy('id', 'desc')
             ->get();
 
-        $rollbacks = [];
+        $attributes = $this->getAttributes();
+        $original = $this->getRawOriginal();
+        $reason = $this->reason;
+        $cost = $this->cost;
 
-        foreach ($movements as $movement) {
-            $rollbacks[] = $this->processRollbackOperation($movement);
+        $rolledBack = false;
+
+        try {
+            $rolledBack = $this->dbTransaction(function () use ($movements) {
+                foreach ($movements as $movement) {
+                    if (! $this->processRollbackOperation($movement, false, '')) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+        } finally {
+            if (! $rolledBack) {
+                $this->setRawAttributes($original, true);
+                $this->setRawAttributes($attributes);
+                $this->reason = $reason;
+                $this->cost = $cost;
+            }
         }
 
-        return $rollbacks;
+        if (! $rolledBack) {
+            return false;
+        }
+
+        foreach ($movements as $movement) {
+            $this->fireEvent('inventory.stock.rollback', ['stock' => $this]);
+        }
+
+        return array_fill(0, $movements->count(), $this);
     }
 
     /**

@@ -35,8 +35,9 @@ trait InventoryStockMovementTrait
 
     /**
      * Rolls back the current movement. If recursive is set to true, it also rolls back
-     * every later movement of the stock, and returns one result per movement rolled back,
-     * newest first: the stock, or false if that rollback failed.
+     * every later movement of the stock in one database transaction, and returns the stock
+     * once per movement rolled back, newest first. If any of them fails, nothing is rolled
+     * back and it returns false.
      *
      * @param  bool  $recursive
      * @return mixed
