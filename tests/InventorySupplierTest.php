@@ -4,6 +4,7 @@ namespace Stevebauman\Inventory\Tests;
 
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Exceptions\InvalidSupplierException;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\Supplier;
 use Stevebauman\Inventory\Traits\InventoryTrait;
@@ -198,6 +199,28 @@ class InventorySupplierTest extends FunctionalTestCase
         $item->addSupplierSKU($supplier, 'test123');
 
         $this->assertEquals('test123', $item->getSupplierSKU($supplier->id));
+    }
+
+    public function test_inventory_get_supplier_sku_without_a_sku()
+    {
+        $item = $this->newInventory();
+
+        $supplier = $this->newSupplier();
+
+        $item->addSupplier($supplier);
+
+        $this->assertNull($item->getSupplierSKU($supplier));
+    }
+
+    public function test_inventory_get_supplier_sku_for_a_supplier_the_item_does_not_have()
+    {
+        $item = $this->newInventory();
+
+        $supplier = $this->newSupplier();
+
+        $this->expectException(InvalidSupplierException::class);
+
+        $item->getSupplierSKU($supplier);
     }
 
     public function test_inventory_update_supplier_sku()
