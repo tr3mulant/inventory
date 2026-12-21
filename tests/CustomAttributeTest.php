@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Tests;
 
+use Stevebauman\Inventory\Models\CustomAttribute;
 use Stevebauman\Inventory\Models\CustomAttributeValue;
 use Stevebauman\Inventory\Models\Inventory;
 
@@ -24,6 +25,19 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertEquals('string', $item->getCustomAttribute('property')->display_type);
         $this->assertEquals('Property', $item->getCustomAttribute('property')->display_name);
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
+    }
+
+    public function test_get_custom_attribute_ignores_attributes_on_other_items()
+    {
+        $item = $this->newInventory();
+        $other = $this->newInventory();
+
+        $item->addCustomAttribute('string', 'Property');
+        $foreign = $other->addCustomAttribute('string', 'Foreign Property');
+
+        $this->assertFalse($item->getCustomAttribute($foreign->id));
+        $this->assertFalse($item->hasCustomAttribute($foreign->id));
+        $this->assertTrue($other->getCustomAttribute($foreign->id) instanceof CustomAttribute);
     }
 
     public function test_can_add_custom_dropdown_attribute()
