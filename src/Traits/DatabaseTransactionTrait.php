@@ -25,7 +25,8 @@ trait DatabaseTransactionTrait
     /**
      * Runs a write inside a database transaction. Commits, fires the event
      * and returns the write's result when that result is truthy. Rolls back
-     * and returns false when it is falsy or the write throws.
+     * and returns false when it is falsy or the write throws an exception.
+     * Rolls back and rethrows any other throwable.
      *
      * @template T
      *
@@ -53,6 +54,12 @@ trait DatabaseTransactionTrait
                 return $result;
             }
         } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            if (! $committed) {
+                $this->dbRollbackTransaction();
+            }
+
+            throw $e;
         }
 
         if (! $committed) {
