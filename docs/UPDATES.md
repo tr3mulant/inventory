@@ -23,6 +23,8 @@ and the database schema are unchanged, so no migration is needed.
   didn't own.
 - `setCustomAttributeDefault()` and `removeCustomAttributeDefault()` throw `InvalidCustomAttributeException` for an
   attribute the item doesn't have. They used to raise a PHP `Error`.
+- A `reasons.transactions.*` translation that is overridden with an array is ignored, and the stock movement gets the
+  default `reasons.change` reason. The transaction used to fail to save and record no movement.
 
 ### Updating from 1.0.* to 1.1.*
 

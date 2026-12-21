@@ -7,6 +7,8 @@ use Stevebauman\Inventory\Traits\InventoryStockMovementTrait;
 
 /**
  * Class InventoryStockMovement.
+ *
+ * @property int|string|null $created_by Set from the auth identifier, which can be a string.
  */
 class InventoryStockMovement extends BaseModel
 {

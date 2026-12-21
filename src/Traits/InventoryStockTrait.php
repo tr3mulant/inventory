@@ -43,7 +43,7 @@ trait InventoryStockTrait
     /**
      * Stores the quantity before an update.
      *
-     * @var int|float|string
+     * @var int|float|numeric-string
      */
     private $beforeQuantity = 0;
 
@@ -57,7 +57,7 @@ trait InventoryStockTrait
     /**
      * Stores the cost for updating a stock.
      *
-     * @var int|float|string
+     * @var int|float|numeric-string
      */
     public $cost = 0;
 
@@ -168,10 +168,10 @@ trait InventoryStockTrait
      * depending on the quantity entered if stock is being taken
      * or added.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return $this
+     * @param  int|float|numeric-string  $cost
+     * @return $this|false
      *
      * @throws InvalidQuantityException
      */
@@ -185,10 +185,10 @@ trait InventoryStockTrait
     /**
      * Removes the specified quantity from the current stock.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return $this|bool
+     * @param  int|float|numeric-string  $cost
+     * @return $this|false
      */
     public function remove($quantity, $reason = '', $cost = 0)
     {
@@ -198,10 +198,10 @@ trait InventoryStockTrait
     /**
      * Processes a 'take' operation on the current stock.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return $this|bool
+     * @param  int|float|numeric-string  $cost
+     * @return $this|false
      *
      * @throws InvalidQuantityException
      * @throws NotEnoughStockException
@@ -217,10 +217,10 @@ trait InventoryStockTrait
     /**
      * Alias for put function.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return $this
+     * @param  int|float|numeric-string  $cost
+     * @return $this|false
      */
     public function add($quantity, $reason = '', $cost = 0)
     {
@@ -230,10 +230,10 @@ trait InventoryStockTrait
     /**
      * Processes a 'put' operation on the current stock.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return $this
+     * @param  int|float|numeric-string  $cost
+     * @return $this|false
      *
      * @throws InvalidQuantityException
      */
@@ -300,7 +300,7 @@ trait InventoryStockTrait
      * Returns true if there is enough stock for the specified quantity being taken.
      * Throws NotEnoughStockException otherwise.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @return bool
      *
      * @throws NotEnoughStockException
@@ -387,7 +387,7 @@ trait InventoryStockTrait
     /**
      * Retrieves a movement by the specified ID.
      *
-     * @param  int|string  $id
+     * @param  int|float|string  $id  anything is_numeric() accepts
      * @return mixed
      */
     private function getMovementById($id)
@@ -398,10 +398,10 @@ trait InventoryStockTrait
     /**
      * Processes a quantity update operation.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return $this
+     * @param  int|float|numeric-string  $cost
+     * @return $this|false
      */
     private function processUpdateQuantityOperation($quantity, $reason = '', $cost = 0)
     {
@@ -419,10 +419,10 @@ trait InventoryStockTrait
     /**
      * Processes removing quantity from the current stock.
      *
-     * @param  int|float|string  $taking
+     * @param  int|float|numeric-string  $taking
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return $this|bool
+     * @param  int|float|numeric-string  $cost
+     * @return $this|false
      */
     private function processTakeOperation($taking, $reason = '', $cost = 0)
     {
@@ -469,10 +469,10 @@ trait InventoryStockTrait
     /**
      * Processes adding quantity to current stock.
      *
-     * @param  int|float|string  $putting
+     * @param  int|float|numeric-string  $putting
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return $this|bool
+     * @param  int|float|numeric-string  $cost
+     * @return $this|false
      */
     private function processPutOperation($putting, $reason = '', $cost = 0)
     {
@@ -516,6 +516,8 @@ trait InventoryStockTrait
     /**
      * Processes the stock moving from it's current
      * location, to the specified location.
+     *
+     * @return $this|false
      */
     private function processMoveOperation(Model $location): static|false
     {
@@ -545,7 +547,7 @@ trait InventoryStockTrait
      *
      * @param  InventoryStockMovement  $movement
      * @param  bool  $recursive
-     * @return static|array{}|false
+     * @return $this|array{}|false
      */
     private function processRollbackOperation(Model $movement, $recursive = false): static|array|false
     {
@@ -591,7 +593,7 @@ trait InventoryStockTrait
      * Processes a recursive rollback operation.
      *
      * @param  InventoryStockMovement  $movement
-     * @return static|array{}|false
+     * @return $this|array{}|false
      */
     private function processRecursiveRollbackOperation(Model $movement): static|array|false
     {
@@ -619,10 +621,10 @@ trait InventoryStockTrait
     /**
      * Creates a new stock movement record.
      *
-     * @param  int|float|string  $before
-     * @param  int|float|string  $after
+     * @param  int|float|numeric-string  $before
+     * @param  int|float|numeric-string  $after
      * @param  string  $reason
-     * @param  int|float|string  $cost
+     * @param  int|float|numeric-string  $cost
      * @return Model
      */
     private function generateStockMovement($before, $after, $reason = '', $cost = 0)
@@ -641,7 +643,7 @@ trait InventoryStockTrait
     /**
      * Sets the cost attribute.
      *
-     * @param  int|float|string  $cost
+     * @param  int|float|numeric-string  $cost
      */
     private function setCost($cost = 0): void
     {
@@ -653,11 +655,7 @@ trait InventoryStockTrait
      */
     private function reverseCost(): void
     {
-        if ($this->isPositive($this->cost)) {
-            $this->setCost(-abs($this->cost));
-        } else {
-            $this->setCost(abs($this->cost));
-        }
+        $this->setCost(-$this->cost);
     }
 
     /**

@@ -110,7 +110,7 @@ trait InventoryTrait
      */
     public static function findBySku($sku)
     {
-        return static::where('sku', $sku)->first() ?? false;
+        return static::query()->where('sku', $sku)->first() ?? false;
     }
 
     /**
@@ -192,10 +192,10 @@ trait InventoryTrait
     /**
      * Creates a stock record to the current inventory item.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  Model|int|string  $location
      * @param  string  $reason
-     * @param  int|float|string  $cost
+     * @param  int|float|numeric-string  $cost
      * @param  null  $aisle
      * @param  null  $row
      * @param  null  $bin
@@ -307,10 +307,10 @@ trait InventoryTrait
     /**
      * Takes the specified amount ($quantity) of stock from specified stock location.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  Model|int|string|array<int|string, Model|int|string>  $location
      * @param  string  $reason
-     * @return $this|array<int, Model|bool>|false
+     * @return $this|array<int, Model|false>|false
      *
      * @throws StockNotFoundException
      */
@@ -336,10 +336,10 @@ trait InventoryTrait
     /**
      * Takes the specified amount ($quantity) of stock from the specified stock locations.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<int|string, Model|int|string>  $locations
      * @param  string  $reason
-     * @return array<int, Model|bool>
+     * @return array<int, Model|false>
      *
      * @throws StockNotFoundException
      */
@@ -359,10 +359,10 @@ trait InventoryTrait
     /**
      * Alias for the `take` function.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  Model|int|string|array<int|string, Model|int|string>  $location
      * @param  string  $reason
-     * @return $this|array<int, Model|bool>|false
+     * @return $this|array<int, Model|false>|false
      */
     public function removeFromLocation($quantity, $location, $reason = '')
     {
@@ -372,10 +372,10 @@ trait InventoryTrait
     /**
      * Alias for the `takeFromMany` function.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<int|string, Model|int|string>  $locations
      * @param  string  $reason
-     * @return array<int, Model|bool>
+     * @return array<int, Model|false>
      */
     public function removeFromManyLocations($quantity, $locations = [], $reason = '')
     {
@@ -385,11 +385,11 @@ trait InventoryTrait
     /**
      * Puts the specified amount ($quantity) of stock into the specified stock location(s).
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  Model|int|string|array<int|string, Model|int|string>  $location
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return $this|array<int, Model|bool>|false
+     * @param  int|float|numeric-string  $cost
+     * @return $this|array<int, Model|false>|false
      *
      * @throws StockNotFoundException
      */
@@ -411,11 +411,11 @@ trait InventoryTrait
     /**
      * Puts the specified amount ($quantity) of stock into the specified stock locations.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<int|string, Model|int|string>  $locations
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return array<int, Model|bool>
+     * @param  int|float|numeric-string  $cost
+     * @return array<int, Model|false>
      *
      * @throws StockNotFoundException
      */
@@ -435,11 +435,11 @@ trait InventoryTrait
     /**
      * Alias for the `put` function.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  Model|int|string|array<int|string, Model|int|string>  $location
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return $this|array<int, Model|bool>|false
+     * @param  int|float|numeric-string  $cost
+     * @return $this|array<int, Model|false>|false
      */
     public function addToLocation($quantity, $location, $reason = '', $cost = 0)
     {
@@ -449,11 +449,11 @@ trait InventoryTrait
     /**
      * Alias for the `putToMany` function.
      *
-     * @param  int|float|string  $quantity
+     * @param  int|float|numeric-string  $quantity
      * @param  array<int|string, Model|int|string>  $locations
      * @param  string  $reason
-     * @param  int|float|string  $cost
-     * @return array<int, Model|bool>
+     * @param  int|float|numeric-string  $cost
+     * @return array<int, Model|false>
      */
     public function addToManyLocations($quantity, $locations = [], $reason = '', $cost = 0)
     {

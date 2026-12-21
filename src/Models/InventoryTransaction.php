@@ -9,6 +9,9 @@ use Stevebauman\Inventory\Traits\InventoryTransactionTrait;
 
 /**
  * Class InventoryTransaction.
+ *
+ * @property int|string|null $created_by Set from the auth identifier, which can be a string.
+ * @property int|float|numeric-string $quantity Decimal columns read back as strings.
  */
 class InventoryTransaction extends BaseModel implements StateableInterface
 {

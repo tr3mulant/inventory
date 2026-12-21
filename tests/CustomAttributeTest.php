@@ -247,6 +247,16 @@ class CustomAttributeTest extends FunctionalTestCase
         $this->assertTrue($item->getCustomAttributes()->contains($attr));
     }
 
+    public function test_cannot_get_default_of_non_existent_custom_attribute()
+    {
+        $item = $this->newInventory();
+
+        $this->expectException('\Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException');
+        $this->expectExceptionMessage('Could not get custom attribute with key "not a property"');
+
+        $item->getCustomAttributeDefault('not a property');
+    }
+
     public function test_cannot_add_same_attribute_twice()
     {
         $item = $this->newInventory();
