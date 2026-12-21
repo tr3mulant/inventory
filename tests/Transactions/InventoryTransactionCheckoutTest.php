@@ -32,6 +32,19 @@ class InventoryTransactionCheckoutTest extends FunctionalTestCase
         $this->assertEquals(25, $stock->cost);
     }
 
+    public function test_checkout_uses_the_default_reason_when_the_translation_is_not_a_string()
+    {
+        Lang::addLines(['reasons.transactions.checkout' => ['not', 'a string']], 'en', 'inventory');
+
+        $transaction = $this->newTransaction();
+
+        $transaction->checkout(5);
+
+        $movement = $transaction->getStockRecord()->getLastMovement();
+
+        $this->assertEquals(Lang::get('inventory::reasons.change'), $movement->reason);
+    }
+
     public function test_inventory_transaction_is_checkout()
     {
         $transaction = $this->newTransaction();
