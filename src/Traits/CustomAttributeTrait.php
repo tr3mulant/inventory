@@ -499,10 +499,16 @@ trait CustomAttributeTrait
      * @param  string|int|CustomAttribute  $attr
      * @param  string|int|\DateTimeInterface  $value
      * @return CustomAttribute
+     *
+     * @throws InvalidCustomAttributeException
      */
     public function setCustomAttributeDefault($attr, $value)
     {
         $attrObj = $this->getCustomAttribute($attr);
+
+        if (! $attrObj) {
+            throw new InvalidCustomAttributeException("Could not find custom attribute with key \"$attr\"");
+        }
 
         $attrObj->default_value = $value;
 
@@ -516,14 +522,20 @@ trait CustomAttributeTrait
     }
 
     /**
-     * Sets the given custom attribute default for this item
+     * Removes the given custom attribute default for this item
      *
      * @param  string|int|CustomAttribute  $attr
      * @return CustomAttribute
+     *
+     * @throws InvalidCustomAttributeException
      */
     public function removeCustomAttributeDefault($attr)
     {
         $attrObj = $this->getCustomAttribute($attr);
+
+        if (! $attrObj) {
+            throw new InvalidCustomAttributeException("Could not find custom attribute with key \"$attr\"");
+        }
 
         $attrObj->default_value = null;
 

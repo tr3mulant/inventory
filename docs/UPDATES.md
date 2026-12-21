@@ -21,6 +21,8 @@ and the database schema are unchanged, so no migration is needed.
   different item, it returns `false`, and `hasCustomAttribute()` returns `false`. It used to return the other item's
   attribute, so `setCustomAttributeDefault()` and `removeCustomAttributeDefault()` could change a default the item
   didn't own.
+- `setCustomAttributeDefault()` and `removeCustomAttributeDefault()` throw `InvalidCustomAttributeException` for an
+  attribute the item doesn't have. They used to raise a PHP `Error`.
 
 ### Updating from 1.0.* to 1.1.*
 
