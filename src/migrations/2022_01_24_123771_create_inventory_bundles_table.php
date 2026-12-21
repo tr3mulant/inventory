@@ -11,6 +11,8 @@ class CreateInventoryBundlesTable extends Migration
 {
     /**
      * Run the migrations.
+     *
+     * @return void
      */
     public function up()
     {
@@ -35,6 +37,8 @@ class CreateInventoryBundlesTable extends Migration
 
     /**
      * Reverse the migrations.
+     *
+     * @return void
      */
     public function down()
     {
