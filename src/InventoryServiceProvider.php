@@ -44,6 +44,8 @@ class InventoryServiceProvider extends ServiceProvider
 
     /**
      * Boot the service provider.
+     *
+     * @return void
      */
     public function boot()
     {
@@ -126,7 +128,7 @@ class InventoryServiceProvider extends ServiceProvider
     /**
      * Get the services provided by the provider.
      *
-     * @return array
+     * @return array<int, string>
      */
     public function provides()
     {

@@ -11,6 +11,8 @@ class CreateInventoryAssembliesTable extends Migration
 {
     /**
      * Run the migrations.
+     *
+     * @return void
      */
     public function up()
     {
@@ -34,6 +36,8 @@ class CreateInventoryAssembliesTable extends Migration
 
     /**
      * Reverse the migrations.
+     *
+     * @return void
      */
     public function down()
     {

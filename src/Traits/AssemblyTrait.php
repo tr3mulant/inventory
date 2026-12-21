@@ -32,7 +32,7 @@ trait AssemblyTrait
     /**
      * The belongsToMany recursive assemblies relationship.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<static, $this>
      */
     public function assembliesRecursive()
     {
@@ -67,7 +67,7 @@ trait AssemblyTrait
      * it exists inside the cache. Returns false
      * otherwise.
      *
-     * @return bool|Collection
+     * @return Collection<int, static>|false
      */
     public function getCachedAssemblyItems()
     {
@@ -124,7 +124,7 @@ trait AssemblyTrait
      *
      * @param  bool  $recursive
      * @param  int  $depth
-     * @return array
+     * @return array<int, array<string, mixed>>
      */
     public function getAssemblyItemsList($recursive = true, $depth = 0)
     {
@@ -161,6 +161,7 @@ trait AssemblyTrait
      *
      * @param  static  $part
      * @param  int|float|string  $quantity
+     * @param  array<string, mixed>  $extra
      * @return $this|false
      *
      * @throws InvalidQuantityException
@@ -196,7 +197,9 @@ trait AssemblyTrait
     /**
      * Adds multiple parts to the current items assembly.
      *
+     * @param  array<int|string, static>  $parts
      * @param  int|float|string  $quantity
+     * @param  array<string, mixed>  $extra
      * @return int
      *
      * @throws InvalidQuantityException
@@ -222,6 +225,7 @@ trait AssemblyTrait
      *
      * @param  int|string|Model  $part
      * @param  int|float|string  $quantity
+     * @param  array<string, mixed>  $extra
      * @return $this|bool
      *
      * @throws InvalidQuantityException
@@ -255,7 +259,9 @@ trait AssemblyTrait
     /**
      * Updates multiple parts with the specified quantity.
      *
+     * @param  array<int|string, int|string|Model>  $parts
      * @param  int|float|string  $quantity
+     * @param  array<string, mixed>  $extra
      * @return int
      *
      * @throws InvalidQuantityException
@@ -301,7 +307,7 @@ trait AssemblyTrait
     /**
      * Removes multiple parts from the current items assembly.
      *
-     *
+     * @param  array<int|string, int|string|Model>  $parts
      * @return int
      */
     public function removeAssemblyItems(array $parts)
@@ -366,7 +372,7 @@ trait AssemblyTrait
      *
      * @throws InvalidPartException
      */
-    private function validatePartAgainstList($value, $key)
+    private function validatePartAgainstList($value, $key): void
     {
         if ($key === $this->getKeyName()) {
             if ((int) $value === (int) $this->getKey()) {

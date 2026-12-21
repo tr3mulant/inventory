@@ -33,7 +33,7 @@ trait BundleTrait
     /**
      * The belongsToMany recursive bundles relationship.
      *
-     * @return BelongsToMany
+     * @return BelongsToMany<static, $this>
      */
     public function bundlesRecursive()
     {
@@ -87,7 +87,7 @@ trait BundleTrait
      * it exists inside the cache. Returns false
      * otherwise.
      *
-     * @return bool|Collection
+     * @return Collection<int, static>|false
      */
     public function getCachedBundleItems()
     {
@@ -144,7 +144,7 @@ trait BundleTrait
      *
      * @param  bool  $recursive
      * @param  int  $depth
-     * @return array
+     * @return array<int, array<string, mixed>>
      */
     public function getBundleItemsList($recursive = true, $depth = 0)
     {
@@ -181,6 +181,7 @@ trait BundleTrait
      *
      * @param  static  $component
      * @param  int|float|string  $quantity
+     * @param  array<string, mixed>  $extra
      * @return $this|false
      *
      * @throws InvalidQuantityException
@@ -223,7 +224,9 @@ trait BundleTrait
     /**
      * Adds multiple components to the current items bundle.
      *
+     * @param  array<int|string, static>  $components
      * @param  int|float|string  $quantity
+     * @param  array<string, mixed>  $extra
      * @return int
      *
      * @throws InvalidQuantityException
@@ -249,6 +252,7 @@ trait BundleTrait
      *
      * @param  int|string|Model  $component
      * @param  int|float|string  $quantity
+     * @param  array<string, mixed>  $extra
      * @return $this|bool
      *
      * @throws InvalidQuantityException
@@ -282,7 +286,9 @@ trait BundleTrait
     /**
      * Updates multiple components with the specified quantity.
      *
+     * @param  array<int|string, int|string|Model>  $components
      * @param  int|float|string  $quantity
+     * @param  array<string, mixed>  $extra
      * @return int
      *
      * @throws InvalidQuantityException
@@ -328,7 +334,7 @@ trait BundleTrait
     /**
      * Removes multiple components from the current items bundle.
      *
-     *
+     * @param  array<int|string, int|string|Model>  $components
      * @return int
      */
     public function removeBundleItems(array $components)
@@ -393,7 +399,7 @@ trait BundleTrait
      *
      * @throws InvalidComponentException
      */
-    private function validateComponentAgainstList($value, $key)
+    private function validateComponentAgainstList($value, $key): void
     {
         if ($key === $this->getKeyName()) {
             if ((int) $value === (int) $this->getKey()) {

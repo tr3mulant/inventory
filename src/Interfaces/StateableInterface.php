@@ -47,45 +47,158 @@ interface StateableInterface
 
     const STATE_OPENED = 'opened';
 
+    /**
+     * @param  int|float|string|null  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function checkout($quantity = null, $reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string|null  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function sold($quantity = null, $reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function soldAmount($quantity, $reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string|null  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function returned($quantity = null, $reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function returnedPartial($quantity, $reason = '', $cost = 0);
 
+    /**
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function returnedAll($reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string|null  $quantity
+     * @param  bool  $backOrder
+     * @return $this|bool
+     */
     public function reserved($quantity = null, $backOrder = false);
 
+    /**
+     * @param  int|float|string  $quantity
+     * @return $this|bool
+     */
     public function backOrder($quantity);
 
+    /**
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function fillBackOrder($reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string  $quantity
+     * @return $this|bool
+     */
     public function ordered($quantity);
 
+    /**
+     * @param  int|float|string|null  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function received($quantity = null, $reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function receivedPartial($quantity, $reason = '', $cost = 0);
 
+    /**
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function receivedAll($reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function hold($quantity, $reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string|null  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function release($quantity = null, $reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function releasePartial($quantity, $reason = '', $cost = 0);
 
+    /**
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function releaseAll($reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string|null  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function remove($quantity = null, $reason = '', $cost = 0);
 
+    /**
+     * @param  int|float|string  $quantity
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function removePartial($quantity, $reason = '', $cost = 0);
 
+    /**
+     * @return $this|bool
+     */
     public function removeAll();
 
+    /**
+     * @param  string  $reason
+     * @param  int|float|string  $cost
+     * @return $this|bool
+     */
     public function cancel($reason = '', $cost = 0);
 }

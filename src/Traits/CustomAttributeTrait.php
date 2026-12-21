@@ -134,6 +134,8 @@ trait CustomAttributeTrait
      * @param  string  $displayName
      * @param  mixed  $defaultValue
      * @param  bool  $required
+     * @param  string|null  $rule
+     * @param  string|null  $ruleDesc
      * @return CustomAttribute
      *
      * @throws InvalidCustomAttributeException
@@ -285,7 +287,8 @@ trait CustomAttributeTrait
      * @param  bool  $hasDefault
      * @param  mixed  $defaultValue
      * @param  bool  $required
-     * @param  string  $rule
+     * @param  string|null  $rule
+     * @param  string|null  $ruleDesc
      * @return CustomAttribute
      */
     private function createCustomAttribute($name, $displayName, $rawType, $type, $hasDefault, $defaultValue = null, $required = false, $rule = null, $ruleDesc = null)
