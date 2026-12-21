@@ -151,4 +151,19 @@ class VetoedWriteTransactionTest extends FunctionalTestCase
 
         DB::rollBack();
     }
+
+    public function test_listener_that_throws_an_error_closes_the_transaction()
+    {
+        $stock = $this->newInventoryStock();
+        $level = DB::transactionLevel();
+
+        InventoryStock::updating(fn () => throw new \TypeError('listener bug'));
+
+        try {
+            $stock->put(10);
+            $this->fail('The error was swallowed.');
+        } catch (\TypeError $e) {
+            $this->assertSame($level, DB::transactionLevel());
+        }
+    }
 }
