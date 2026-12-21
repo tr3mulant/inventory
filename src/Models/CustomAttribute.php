@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 /**
  * Class CustomAttribute.
  *
+ * @property string|int|\DateTimeInterface|null $default_value Stored as a string; a date is formatted when the model is saved.
  * @property-read Pivot $values Set when the attribute is loaded through Inventory::customAttributes().
  */
 class CustomAttribute extends BaseModel
