@@ -425,6 +425,8 @@ class InventoryStockTest extends FunctionalTestCase
 
         $reason = $stock->reason;
         $cost = $stock->cost;
+        $changes = $stock->getChanges();
+        $previous = $stock->getPrevious();
         $movements = $stock->movements()->count();
 
         $events = 0;
@@ -442,6 +444,8 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals(50, $stock->quantity);
         $this->assertSame($reason, $stock->reason);
         $this->assertSame($cost, $stock->cost);
+        $this->assertSame($changes, $stock->getChanges());
+        $this->assertSame($previous, $stock->getPrevious());
         $this->assertSame($movements, $stock->movements()->count());
         $this->assertSame(0, $events);
 
@@ -469,6 +473,8 @@ class InventoryStockTest extends FunctionalTestCase
 
         $reason = $stock->reason;
         $cost = $stock->cost;
+        $changes = $stock->getChanges();
+        $previous = $stock->getPrevious();
         $movements = $stock->movements()->count();
         $level = DB::transactionLevel();
 
@@ -491,6 +497,8 @@ class InventoryStockTest extends FunctionalTestCase
             $this->assertEquals(40, $stock->quantity);
             $this->assertSame($reason, $stock->reason);
             $this->assertSame($cost, $stock->cost);
+            $this->assertSame($changes, $stock->getChanges());
+            $this->assertSame($previous, $stock->getPrevious());
             $this->assertSame($movements, $stock->movements()->count());
             $this->assertSame(0, $events);
         }
