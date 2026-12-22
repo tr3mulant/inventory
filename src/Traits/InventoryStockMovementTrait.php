@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Traits;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 
@@ -35,11 +36,12 @@ trait InventoryStockMovementTrait
 
     /**
      * Rolls back the current movement. If recursive is set to true, it also rolls back
-     * every later movement of the stock, and returns one result per movement rolled back,
-     * newest first: the stock, or false if that rollback failed.
+     * every later movement of the stock in one database transaction, and returns the stock
+     * once per movement rolled back, newest first. If any of them fails, nothing is rolled
+     * back and it returns false.
      *
      * @param  bool  $recursive
-     * @return mixed
+     * @return ($recursive is true ? list<Model>|false : Model|false)
      *
      * @throws StockNotFoundException
      */
