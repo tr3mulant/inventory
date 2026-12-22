@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use Stevebauman\Inventory\Exceptions\InvalidLocationException;
 use Stevebauman\Inventory\Exceptions\NoUserLoggedInException;
+use Stevebauman\Inventory\Exceptions\StockAlreadyExistsException;
 use Stevebauman\Inventory\InventoryServiceProvider;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\InventoryStock;
@@ -278,5 +279,20 @@ class InventoryTest extends FunctionalTestCase
         $this->expectException(NoUserLoggedInException::class);
 
         $this->newInventory();
+    }
+
+    public function test_create_stock_on_location_throws_when_an_overridden_lookup_returns_false()
+    {
+        $item = (new class extends Inventory
+        {
+            public function getStockFromLocation($location)
+            {
+                return false;
+            }
+        })->newFromBuilder($this->newInventory()->getAttributes());
+
+        $this->expectException(StockAlreadyExistsException::class);
+
+        $item->createStockOnLocation(10, $this->newLocation());
     }
 }
