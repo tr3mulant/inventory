@@ -35,6 +35,16 @@ and the database schema are unchanged, so no migration is needed.
   call returns `false`. On success the events fire, once per movement, after the whole rollback has committed, so the
   stock they carry is in its final state each time. It used to carry on past a failed movement and leave the stock
   partly rolled back.
+- Every `inventory.*` event fires only after the database has kept the write it reports. With no transaction open, it
+  fires before the method returns, as before. Inside your own `DB::transaction()` or `DB::beginTransaction()`, it now
+  fires when your outermost transaction commits, and never fires if that transaction rolls back. It used to fire at
+  once, so listeners ran for writes that were later rolled back. A method that makes several writes, such as
+  `$transaction->returned()`, fires all of its events when its last write commits, and none if any write fails.
+- A listener of an `inventory.*` event that throws an `\Exception` no longer rolls anything back, because the write has
+  committed by the time it runs. With no transaction open, the method returns `false` though the write was kept, as
+  before. Inside your own transaction, the method returns its normal result and the exception is thrown from your
+  commit, after the data has been committed. In both cases the events queued after the failing one do not fire. Do
+  not read a `false` return as "nothing was written" when a listener can throw.
 - `inventory.stock.rollback` passes the movement that was rolled back as a second argument, after the stock.
 - `addBundleItem()` returns the item when the component is already in the bundle with a quantity above 0 and that
   quantity is increased. It used to return `false`, though the quantity was updated. The events it fires are unchanged:

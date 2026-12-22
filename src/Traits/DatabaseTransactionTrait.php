@@ -11,15 +11,17 @@ use Illuminate\Support\Facades\Event;
 trait DatabaseTransactionTrait
 {
     /**
-     * Alias for firing events easily that implement this trait.
+     * Fires an event once the database has kept the write it reports: at
+     * once when no transaction is open, otherwise when the outermost
+     * transaction commits. Never fires if that transaction rolls back.
      *
      * @param  string  $name
      * @param  array<string, mixed>  $args
-     * @return mixed
+     * @return void
      */
     protected function fireEvent($name, $args = [])
     {
-        return Event::dispatch((string) $name, (array) $args);
+        DB::afterCommit(fn () => Event::dispatch((string) $name, (array) $args));
     }
 
     /**

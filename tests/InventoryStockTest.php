@@ -35,6 +35,7 @@ class InventoryStockTest extends FunctionalTestCase
         $stock = $this->newInventoryStock();
 
         DB::shouldReceive('beginTransaction')->once()->shouldReceive('commit')->once();
+        DB::shouldReceive('afterCommit')->once()->andReturnUsing(fn (callable $fire) => $fire());
         Event::shouldReceive('dispatch')->once();
 
         $stock->put(10, 'Added some', 15);
@@ -47,6 +48,7 @@ class InventoryStockTest extends FunctionalTestCase
         $stock = $this->newInventoryStock();
 
         DB::shouldReceive('beginTransaction')->once()->shouldReceive('commit')->once();
+        DB::shouldReceive('afterCommit')->once()->andReturnUsing(fn (callable $fire) => $fire());
         Event::shouldReceive('dispatch')->once();
 
         $stock->take(10, 'Removed some', 15);
@@ -63,6 +65,7 @@ class InventoryStockTest extends FunctionalTestCase
         $newLocation = $this->newLocation();
 
         DB::shouldReceive('beginTransaction')->once()->shouldReceive('commit')->once();
+        DB::shouldReceive('afterCommit')->once()->andReturnUsing(fn (callable $fire) => $fire());
         Event::shouldReceive('dispatch')->once();
 
         $stock->moveTo($newLocation);
