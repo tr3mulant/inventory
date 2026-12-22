@@ -666,4 +666,13 @@ class InventoryBundleTest extends FunctionalTestCase
 
         $this->assertFalse($item->is_bundle);
     }
+
+    public function test_cached_bundle_items_ignores_a_cache_entry_that_is_not_a_collection()
+    {
+        $item = $this->newInventory();
+
+        Cache::forever('inventory::bundle.'.$item->id, 'not a collection');
+
+        $this->assertFalse($item->getCachedBundleItems());
+    }
 }

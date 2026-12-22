@@ -621,4 +621,13 @@ class InventoryAssemblyTest extends FunctionalTestCase
 
         $this->assertTrue($item->forgetCachedAssemblyItems());
     }
+
+    public function test_cached_assembly_items_ignores_a_cache_entry_that_is_not_a_collection()
+    {
+        $item = $this->newInventory();
+
+        Cache::forever('inventory::assembly.'.$item->id, 'not a collection');
+
+        $this->assertFalse($item->getCachedAssemblyItems());
+    }
 }
