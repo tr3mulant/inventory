@@ -562,6 +562,8 @@ trait InventoryStockTrait
 
         $attributes = $this->getAttributes();
         $original = $this->getRawOriginal();
+        $changes = $this->changes;
+        $previous = $this->previous;
         $reason = $this->reason;
         $cost = $this->cost;
 
@@ -583,6 +585,8 @@ trait InventoryStockTrait
             if (! $rolledBack) {
                 $this->setRawAttributes($original, true);
                 $this->setRawAttributes($attributes);
+                $this->changes = $changes;
+                $this->previous = $previous;
                 $this->reason = $reason;
                 $this->cost = $cost;
             }
