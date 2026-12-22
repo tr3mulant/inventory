@@ -630,4 +630,12 @@ class InventoryAssemblyTest extends FunctionalTestCase
 
         $this->assertFalse($item->getCachedAssemblyItems());
     }
+
+    public function test_add_assembly_item_accepts_a_part_with_a_different_non_numeric_key()
+    {
+        $item = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'item-uuid', 'is_assembly' => true])->syncOriginal();
+        $part = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'part-uuid', 'is_assembly' => true])->syncOriginal();
+
+        $this->assertSame($item, $item->addAssemblyItem($part));
+    }
 }

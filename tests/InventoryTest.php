@@ -2,8 +2,14 @@
 
 namespace Stevebauman\Inventory\Tests;
 
+use Illuminate\Auth\GenericUser;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use Stevebauman\Inventory\Exceptions\InvalidLocationException;
+use Stevebauman\Inventory\Exceptions\NoUserLoggedInException;
+use Stevebauman\Inventory\InventoryServiceProvider;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\Metric;
@@ -249,5 +255,28 @@ class InventoryTest extends FunctionalTestCase
         $this->expectException('Stevebauman\Inventory\Exceptions\IsParentException');
 
         $item->newStockOnLocation(10, $location);
+    }
+
+    public function test_total_stock_sums_stock_models_that_do_not_extend_the_package_model()
+    {
+        $item = $this->newInventory();
+
+        $item->setRelation('stocks', new Collection([
+            (new class extends Model {})->forceFill(['quantity' => 20]),
+            (new class extends Model {})->forceFill(['quantity' => '2.5']),
+        ]));
+
+        $this->assertEquals(22.5, $item->getTotalStock());
+    }
+
+    public function test_creating_an_item_throws_when_the_auth_identifier_is_not_an_int_a_string_or_null()
+    {
+        Config::set('inventory'.InventoryServiceProvider::$packageConfigSeparator.'allow_no_user', false);
+
+        $this->actingAs(new GenericUser(['id' => ['not', 'an', 'id']]));
+
+        $this->expectException(NoUserLoggedInException::class);
+
+        $this->newInventory();
     }
 }
