@@ -15,6 +15,7 @@ use Stevebauman\Inventory\Exceptions\NoUserLoggedInException;
 use Stevebauman\Inventory\Exceptions\StockAlreadyExistsException;
 use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 use Stevebauman\Inventory\InventoryServiceProvider;
+use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\Supplier;
 
 /**
@@ -120,7 +121,11 @@ trait InventoryTrait
      */
     public function getTotalStock()
     {
-        return $this->stocks->sum('quantity');
+        return $this->stocks->reduce(function (int|float $total, Model $stock) {
+            $quantity = $stock->getAttribute('quantity');
+
+            return $total + (is_numeric($quantity) ? $quantity : 0);
+        }, 0);
     }
 
     /**
@@ -213,13 +218,7 @@ trait InventoryTrait
                 /*
                  * We want to make sure stock doesn't exist on the specified location already
                  */
-                if ($this->getStockFromLocation($location)) {
-                    $message = Lang::get('inventory::exceptions.StockAlreadyExistsException', [
-                        'location' => $location->name,
-                    ]);
-
-                    throw new StockAlreadyExistsException($message);
-                }
+                $this->getStockFromLocation($location);
             } catch (StockNotFoundException $e) {
                 /*
                  * A stock record wasn't found on this location, we'll create one
@@ -245,7 +244,11 @@ trait InventoryTrait
                 return $stock->put($quantity, $reason, $cost);
             }
 
-            return false;
+            $message = Lang::get('inventory::exceptions.StockAlreadyExistsException', [
+                'location' => $location->getAttribute('name'),
+            ]);
+
+            throw new StockAlreadyExistsException($message);
         } else {
             $message = Lang::get('inventory::exceptions.IsParentException', [
                 'parentName' => $this->name,
@@ -280,14 +283,14 @@ trait InventoryTrait
                  * Assign the known attributes
                  * so devs don't have to
                  */
-                $stock->inventory_id = $this->getKey();
-                $stock->location_id = $location->getKey();
+                $stock->setAttribute('inventory_id', $this->getKey());
+                $stock->setAttribute('location_id', $location->getKey());
 
                 return $stock;
             }
 
             $message = Lang::get('inventory::exceptions.StockAlreadyExistsException', [
-                'location' => $location->name,
+                'location' => $location->getAttribute('name'),
             ]);
 
             throw new StockAlreadyExistsException($message);
@@ -478,7 +481,7 @@ trait InventoryTrait
      * Retrieves an inventory stock from a given location.
      *
      * @param  Model|int|string  $location
-     * @return mixed
+     * @return InventoryStock
      *
      * @throws InvalidLocationException
      * @throws StockNotFoundException
@@ -496,7 +499,7 @@ trait InventoryTrait
             return $stock;
         } else {
             $message = Lang::get('inventory::exceptions.StockNotFoundException', [
-                'location' => $location->name,
+                'location' => $location->getAttribute('name'),
             ]);
 
             throw new StockNotFoundException($message);
@@ -615,29 +618,29 @@ trait InventoryTrait
      * Retrieves a supplier from the specified variable.
      *
      * @param  Model|int|string  $supplier
-     * @return mixed
+     * @return Model
      *
      * @throws InvalidSupplierException
      */
     public function getSupplier($supplier)
     {
-        if ($this->isNumeric($supplier)) {
-            return $this->getSupplierById($supplier);
-        } elseif ($this->isModel($supplier)) {
-            return $supplier;
-        } else {
-            $message = Lang::get('inventory::exceptions.InvalidSupplierException', [
-                'supplier' => $supplier,
-            ]);
+        $model = $this->isNumeric($supplier) ? $this->getSupplierById($supplier) : $supplier;
 
-            throw new InvalidSupplierException($message);
+        if ($this->isModel($model)) {
+            return $model;
         }
+
+        $message = Lang::get('inventory::exceptions.InvalidSupplierException', [
+            'supplier' => $supplier,
+        ]);
+
+        throw new InvalidSupplierException($message);
     }
 
     /**
      * Sets the item's SKU code for the given supplier.
      *
-     * @param  Model|int|string  $supplier  a model, an id, or a supplier code
+     * @param  Supplier|int|string  $supplier  a model, an id, or a supplier code
      * @param  string  $sku
      * @return void
      *
@@ -654,7 +657,7 @@ trait InventoryTrait
      * Retrieves the sku code corresponding to this inventory item
      * for the given supplier, or null when the supplier has no sku code
      *
-     * @param  mixed  $supplier
+     * @param  Supplier|int|string  $supplier  a model, an id, or a supplier code
      * @return string|null
      *
      * @throws InvalidSupplierException
@@ -675,7 +678,7 @@ trait InventoryTrait
      * Sets the item's SKU code for the given supplier
      * and returns the SKU record.
      *
-     * @param  Model|int|string  $supplier  a model, an id, or a supplier code
+     * @param  Supplier|int|string  $supplier  a model, an id, or a supplier code
      * @param  string  $sku
      * @return Model
      *
@@ -700,7 +703,7 @@ trait InventoryTrait
      * Resolves the supplier model based on a supplier id
      * or just returns the model
      *
-     * @param  mixed  $supplier
+     * @param  Supplier|int|string  $supplier
      * @return Supplier
      *
      * @throws InvalidSupplierException
@@ -796,8 +799,8 @@ trait InventoryTrait
     /**
      * Returns a supplier by the specified ID.
      *
-     * @param  int|string  $id
-     * @return mixed
+     * @param  int|float|string  $id  anything is_numeric() accepts
+     * @return Supplier|null
      */
     private function getSupplierById($id)
     {

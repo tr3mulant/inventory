@@ -642,4 +642,14 @@ class CustomAttributeTest extends FunctionalTestCase
 
         $item->setCustomAttribute($attr->id, 'not a time');
     }
+
+    public function test_date_attribute_default_that_is_not_a_date_throws()
+    {
+        $item = $this->newInventory();
+
+        $this->expectException(InvalidCustomAttributeException::class);
+        $this->expectExceptionMessage('"array" is an invalid date value');
+
+        $item->addCustomAttribute('date', 'Bad Date', ['2026-01-01']);
+    }
 }

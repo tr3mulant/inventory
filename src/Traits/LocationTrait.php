@@ -17,7 +17,7 @@ trait LocationTrait
      * is an instance of the model Location, if a numeric value is entered, it is retrieved by it's ID.
      *
      * @param  Model|int|string  $location
-     * @return mixed
+     * @return Model
      *
      * @throws InvalidLocationException
      */
@@ -43,9 +43,11 @@ trait LocationTrait
      *
      * @param  mixed  $object
      * @return bool
+     *
+     * @phpstan-assert-if-true Model $object
      */
     private function isLocation($object)
     {
-        return is_subclass_of($object, 'Illuminate\Database\Eloquent\Model');
+        return $object instanceof Model;
     }
 }

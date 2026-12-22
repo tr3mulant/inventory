@@ -128,7 +128,7 @@ trait InventoryVariantTrait
             throw new InvalidSkuException($msg);
         }
         $variant = new $this;
-        $variant->parent_id = $this->getKey();
+        $variant->setAttribute('parent_id', $this->getKey());
         $variant->category_id = $this->category_id;
         $variant->metric_id = $this->metric_id;
         $variant->sku = $sku;
@@ -201,7 +201,7 @@ trait InventoryVariantTrait
     private function processMakeVariant($item)
     {
         return $this->dbTransaction(function () use ($item) {
-            $this->parent_id = $item->getKey();
+            $this->setAttribute('parent_id', $item->getKey());
 
             $item->is_parent = true;
 

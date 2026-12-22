@@ -49,6 +49,35 @@ and the database schema are unchanged, so no migration is needed.
 - `putToLocation()` and `addToLocation()` record the reason and cost when given an array of locations. They used to
   drop both, so each movement got the default reason and a cost of 0. Each location's movement gets the full cost as
   passed, not a share of it: pass a whole-shipment cost with an array and every location's movement records that cost.
+- `getSupplier()`, `addSupplier()` and `removeSupplier()` throw `InvalidSupplierException` for a numeric id that
+  matches no supplier. `getMovement()`, `rollbackMovement()` and `rollback($movement)` throw
+  `InvalidMovementException` for a numeric id that matches no movement on the stock. Both used to fail with a
+  `TypeError`.
+- A model class name is no longer accepted where a model is expected. `getLocation('App\Models\Location')` throws
+  `InvalidLocationException`, and the same string throws `InvalidSupplierException`, `InvalidItemException` or
+  `InvalidMovementException` from `getSupplier()`, `getItem()` or `getMovement()`. Each used to return the string, and
+  the caller then failed with an `Error`.
+- A custom attribute value or default that is not a string or a number, such as an array, throws
+  `InvalidCustomAttributeException` when the attribute is a number or a date. It used to fail with a `TypeError` or an
+  "Array to string conversion" warning.
+- `getCachedAssemblyItems()` and `getCachedBundleItems()` return `false` when the cache entry is not a collection.
+  They used to return whatever the entry held.
+- An item is compared with its parts and components by key with `==`, not after a cast to `int`. Items with
+  non-numeric keys, such as UUIDs, used to be rejected as "an assembly of itself" whenever they were added to another
+  item.
+- `getCurrentUserId()` throws `NoUserLoggedInException` when the auth identifier is not an int, a string or null. It
+  used to return the identifier.
+- The built-in `createStockOnLocation()` throws `StockAlreadyExistsException` whenever `getStockFromLocation()` returns
+  without throwing. If you override `getStockFromLocation()` to return `false` or `null` for a missing stock,
+  `createStockOnLocation()` used to return `false`; throw `StockNotFoundException` from the override.
+- Stock movements and transaction histories record a placeholder when the value before an update has the wrong type,
+  such as `null` or the result of a custom cast. A stock quantity that is not numeric is recorded as `0`, a
+  transaction quantity that is not numeric as `null`, and a transaction state that is not a string as `''`. Each used
+  to record the value as it was.
+- Docblock types are narrower, which your static analysis may report: `getStockFromLocation()` and `getStockRecord()`
+  return `InventoryStock`, `getLocation()` and `getSupplier()` return `Model`, `getMovement()` returns
+  `InventoryStockMovement`, `getLastMovement()` returns `InventoryStockMovement|false`, `getCustomAttributeValueObj()`
+  returns `CustomAttributeValue|null`, and the supplier SKU methods take `Supplier|int|string`.
 
 ### Updating from 1.0.* to 1.1.*
 

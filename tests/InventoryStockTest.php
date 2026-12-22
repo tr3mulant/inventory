@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Stevebauman\Inventory\Exceptions\InvalidLocationException;
+use Stevebauman\Inventory\Exceptions\InvalidMovementException;
 use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\InventoryStock;
@@ -564,5 +565,23 @@ class InventoryStockTest extends FunctionalTestCase
         $newQuantity = $item->getTotalStock();
 
         $this->assertEquals(42, $newQuantity);
+    }
+
+    public function test_rollback_movement_with_missing_id_throws()
+    {
+        $stock = $this->newInventoryStock();
+
+        $this->expectException(InvalidMovementException::class);
+
+        $stock->rollbackMovement(999999);
+    }
+
+    public function test_move_to_a_model_class_name_throws()
+    {
+        $stock = $this->newInventoryStock();
+
+        $this->expectException(InvalidLocationException::class);
+
+        $stock->moveTo(Location::class);
     }
 }

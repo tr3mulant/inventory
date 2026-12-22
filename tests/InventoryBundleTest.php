@@ -666,4 +666,21 @@ class InventoryBundleTest extends FunctionalTestCase
 
         $this->assertFalse($item->is_bundle);
     }
+
+    public function test_cached_bundle_items_ignores_a_cache_entry_that_is_not_a_collection()
+    {
+        $item = $this->newInventory();
+
+        Cache::forever('inventory::bundle.'.$item->id, 'not a collection');
+
+        $this->assertFalse($item->getCachedBundleItems());
+    }
+
+    public function test_add_bundle_item_accepts_a_component_with_a_different_non_numeric_key()
+    {
+        $item = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'item-uuid', 'is_bundle' => true])->syncOriginal();
+        $component = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'component-uuid', 'is_bundle' => true])->syncOriginal();
+
+        $this->assertSame($item, $item->addBundleItem($component));
+    }
 }

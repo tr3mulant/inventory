@@ -91,11 +91,9 @@ trait BundleTrait
      */
     public function getCachedBundleItems()
     {
-        if ($this->hasCachedBundleItems()) {
-            return Cache::get($this->getBundleCacheKey());
-        }
+        $items = Cache::get($this->getBundleCacheKey());
 
-        return false;
+        return $items instanceof Collection ? $items : false;
     }
 
     /**
@@ -376,7 +374,7 @@ trait BundleTrait
      */
     private function validateComponent(Model $component)
     {
-        if ((int) $component->getKey() === (int) $this->getKey()) {
+        if ($component->getKey() == $this->getKey()) {
             $message = 'An item cannot be an bundle of itself.';
 
             throw new InvalidComponentException($message);
@@ -402,7 +400,7 @@ trait BundleTrait
     private function validateComponentAgainstList($value, $key): void
     {
         if ($key === $this->getKeyName()) {
-            if ((int) $value === (int) $this->getKey()) {
+            if ($value == $this->getKey()) {
                 $message = 'The inserted component exists inside the bundle tree. An item cannot be an bundle of itself.';
 
                 throw new InvalidComponentException($message);
@@ -417,7 +415,9 @@ trait BundleTrait
      */
     private function getBundleCacheKey()
     {
-        return $this->bundleCacheKey.$this->getKey();
+        $key = $this->getKey();
+
+        return $this->bundleCacheKey.(is_scalar($key) ? $key : '');
     }
 
     /**

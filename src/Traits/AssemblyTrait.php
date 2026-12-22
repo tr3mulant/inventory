@@ -71,11 +71,9 @@ trait AssemblyTrait
      */
     public function getCachedAssemblyItems()
     {
-        if ($this->hasCachedAssemblyItems()) {
-            return Cache::get($this->getAssemblyCacheKey());
-        }
+        $items = Cache::get($this->getAssemblyCacheKey());
 
-        return false;
+        return $items instanceof Collection ? $items : false;
     }
 
     /**
@@ -349,7 +347,7 @@ trait AssemblyTrait
      */
     private function validatePart(Model $part)
     {
-        if ((int) $part->getKey() === (int) $this->getKey()) {
+        if ($part->getKey() == $this->getKey()) {
             $message = 'An item cannot be an assembly of itself.';
 
             throw new InvalidPartException($message);
@@ -375,7 +373,7 @@ trait AssemblyTrait
     private function validatePartAgainstList($value, $key): void
     {
         if ($key === $this->getKeyName()) {
-            if ((int) $value === (int) $this->getKey()) {
+            if ($value == $this->getKey()) {
                 $message = 'The inserted part exists inside the assembly tree. An item cannot be an assembly of itself.';
 
                 throw new InvalidPartException($message);
@@ -390,6 +388,8 @@ trait AssemblyTrait
      */
     private function getAssemblyCacheKey()
     {
-        return $this->assemblyCacheKey.$this->getKey();
+        $key = $this->getKey();
+
+        return $this->assemblyCacheKey.(is_scalar($key) ? $key : '');
     }
 }

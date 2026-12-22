@@ -42,7 +42,11 @@ trait UserIdentificationTrait
                 }
             } elseif (class_exists('Illuminate\Auth') || class_exists('Illuminate\Support\Facades\Auth')) {
                 if ($user = \Auth::user()) {
-                    return $user->getAuthIdentifier();
+                    $id = $user->getAuthIdentifier();
+
+                    if (is_int($id) || is_string($id) || is_null($id)) {
+                        return $id;
+                    }
                 }
             }
         } catch (\Exception $e) {

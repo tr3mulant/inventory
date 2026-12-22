@@ -252,4 +252,13 @@ class InventorySupplierTest extends FunctionalTestCase
 
         $this->assertEquals('test123', $sku->supplier_sku);
     }
+
+    public function test_add_supplier_with_missing_id_throws()
+    {
+        $item = $this->newInventory();
+
+        $this->expectException(InvalidSupplierException::class);
+
+        $item->addSupplier(999999);
+    }
 }
