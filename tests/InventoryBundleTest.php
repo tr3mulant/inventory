@@ -3,6 +3,7 @@
 namespace Stevebauman\Inventory\Tests;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use Stevebauman\Inventory\Traits\BundleTrait;
@@ -81,8 +82,9 @@ class InventoryBundleTest extends FunctionalTestCase
             'category_id' => $item->category_id,
         ]);
 
-        $item->addBundleItems([$childItem, $childItem, $childItem, $childItem]);
+        $count = $item->addBundleItems([$childItem, $childItem, $childItem, $childItem]);
 
+        $this->assertSame(4, $count);
         $this->assertEquals(1, $item->getBundleItems()->count());
         $this->assertEquals(4, $item->getBundleItems()->first()->pivot->quantity);
     }
@@ -98,13 +100,34 @@ class InventoryBundleTest extends FunctionalTestCase
             'category_id' => $item->category_id,
         ]);
 
-        $item->addBundleItem($childItem);
-        $item->addBundleItem($childItem);
+        $this->assertSame($item, $item->addBundleItem($childItem));
+        $this->assertSame($item, $item->addBundleItem($childItem));
         $item->addBundleItem($childItem);
         $item->addBundleItem($childItem);
 
         $this->assertEquals(1, $item->getBundleItems()->count());
         $this->assertEquals(4, $item->getBundleItems()->first()->pivot->quantity);
+    }
+
+    public function test_adding_an_existing_bundle_item_fires_updated_not_added()
+    {
+        $item = $this->newInventory();
+
+        $childItem = $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+
+        $item->addBundleItem($childItem);
+
+        Event::fake(['inventory.bundle.component-added', 'inventory.bundle.component-updated']);
+
+        $item->addBundleItem($childItem);
+
+        Event::assertDispatched('inventory.bundle.component-updated', 1);
+        Event::assertNotDispatched('inventory.bundle.component-added');
     }
 
     public function test_add_same_bundle_items_with_mixed_methods()

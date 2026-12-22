@@ -202,7 +202,7 @@ trait BundleTrait
             $oldQuant = $this->hasComponent($component);
 
             if (is_numeric($oldQuant) && $oldQuant > 0) {
-                $this->updateBundleItem($component, $quantity + $oldQuant, $extra);
+                return $this->updateBundleItem($component, $quantity + $oldQuant, $extra);
             } else {
                 $this->bundles()->save($component, $attributes);
 
@@ -253,7 +253,7 @@ trait BundleTrait
      * @param  int|string|Model  $component
      * @param  int|float|numeric-string  $quantity
      * @param  array<string, mixed>  $extra
-     * @return $this|bool
+     * @return $this|false
      *
      * @throws InvalidQuantityException
      */
