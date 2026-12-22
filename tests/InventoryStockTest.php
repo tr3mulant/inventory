@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Tests;
 
+use Illuminate\Database\Query\Grammars\MySqlGrammar;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -10,6 +11,7 @@ use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Stevebauman\Inventory\Exceptions\InvalidLocationException;
 use Stevebauman\Inventory\Exceptions\InvalidMovementException;
+use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
 use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\InventoryStock;
@@ -143,6 +145,89 @@ class InventoryStockTest extends FunctionalTestCase
         $this->expectException('Stevebauman\Inventory\Exceptions\NotEnoughStockException');
 
         $stock->take(1000);
+    }
+
+    public function test_take_from_a_stale_copy_takes_from_the_stored_quantity()
+    {
+        $a = $this->newInventoryStock();
+        $b = InventoryStock::find($a->id);
+
+        $a->take(1);
+        $b->take(1);
+
+        $this->assertEquals(18, $a->fresh()->quantity);
+        $this->assertEquals(19, $b->getLastMovement()->before);
+        $this->assertEquals(18, $b->getLastMovement()->after);
+    }
+
+    public function test_update_quantity_from_a_stale_copy_compares_with_the_stored_quantity()
+    {
+        $a = $this->newInventoryStock();
+        $b = InventoryStock::find($a->id);
+
+        $a->take(5);
+        $b->updateQuantity(20);
+
+        $this->assertEquals(20, $a->fresh()->quantity);
+        $this->assertEquals(15, $b->getLastMovement()->before);
+        $this->assertEquals(20, $b->getLastMovement()->after);
+    }
+
+    public function test_take_more_than_stored_from_a_stale_copy_throws_and_writes_nothing()
+    {
+        $a = $this->newInventoryStock();
+        $b = InventoryStock::find($a->id);
+
+        $a->take(15);
+        $movements = $a->movements()->count();
+        $level = DB::transactionLevel();
+
+        try {
+            $b->take(10);
+            $this->fail('NotEnoughStockException was not thrown.');
+        } catch (NotEnoughStockException $e) {
+            $this->assertEquals(5, $a->fresh()->quantity);
+            $this->assertSame($movements, $a->movements()->count());
+            $this->assertSame($level, DB::transactionLevel());
+        }
+    }
+
+    public function test_take_keeps_other_unsaved_attributes()
+    {
+        $stock = $this->newInventoryStock();
+
+        $stock->aisle = 'B4';
+        $stock->take(1);
+
+        $this->assertSame('B4', $stock->aisle);
+        $this->assertSame('B4', $stock->fresh()->aisle);
+    }
+
+    public function test_put_on_an_unsaved_stock()
+    {
+        $stock = new InventoryStock;
+        $stock->inventory_id = $this->newInventory()->id;
+        $stock->location_id = $this->newLocation()->id;
+        $stock->quantity = 20;
+
+        $this->assertSame($stock, $stock->put(10));
+        $this->assertEquals(30, $stock->fresh()->quantity);
+    }
+
+    public function test_take_locks_the_stock_row()
+    {
+        $stock = $this->newInventoryStock();
+        $connection = DB::connection();
+        $grammar = $connection->getQueryGrammar();
+        $connection->setQueryGrammar(new MySqlGrammar($connection));
+
+        try {
+            $queries = $connection->pretend(fn () => $stock->take(1));
+        } finally {
+            $connection->setQueryGrammar($grammar);
+        }
+
+        $this->assertNotEmpty(array_filter($queries, fn ($q) => str_ends_with($q['query'], 'for update')));
     }
 
     public function test_stock_already_exists_exception()
