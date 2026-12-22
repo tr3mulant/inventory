@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Traits;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 
@@ -40,7 +41,7 @@ trait InventoryStockMovementTrait
      * back and it returns false.
      *
      * @param  bool  $recursive
-     * @return mixed
+     * @return ($recursive is true ? list<Model>|false : Model|false)
      *
      * @throws StockNotFoundException
      */
