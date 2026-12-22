@@ -74,6 +74,11 @@ and the database schema are unchanged, so no migration is needed.
   such as `null` or the result of a custom cast. A stock quantity that is not numeric is recorded as `0`, a
   transaction quantity that is not numeric as `null`, and a transaction state that is not a string as `''`. Each used
   to record the value as it was.
+- `take()`, `put()` and `updateQuantity()` on a saved stock lock its row and work from the stored quantity, not the
+  one loaded on the model. A model loaded before another write no longer overwrites that write, `take()` throws
+  `NotEnoughStockException` when the stored quantity is too low, and `updateQuantity()` compares its target with the
+  stored quantity. The model's `quantity` is replaced by the stored one, so an unsaved `quantity` set by hand is
+  discarded. Other unsaved attributes are kept. A call that changes nothing now runs one transaction for the read.
 - Docblock types are narrower, which your static analysis may report: `getStockFromLocation()` and `getStockRecord()`
   return `InventoryStock`, `getLocation()` and `getSupplier()` return `Model`, `getMovement()` returns
   `InventoryStockMovement`, `getLastMovement()` returns `InventoryStockMovement|false`, `getCustomAttributeValueObj()`
