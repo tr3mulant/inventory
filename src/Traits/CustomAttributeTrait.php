@@ -157,7 +157,7 @@ trait CustomAttributeTrait
      *
      * @param  string  $type
      * @param  string  $displayName
-     * @param  string|int|float|\DateTimeInterface|null  $defaultValue
+     * @param  string|int|float|null  $defaultValue
      * @param  bool  $required
      * @param  string|null  $rule
      * @param  string|null  $ruleDesc

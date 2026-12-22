@@ -70,6 +70,10 @@ and the database schema are unchanged, so no migration is needed.
 - The built-in `createStockOnLocation()` throws `StockAlreadyExistsException` whenever `getStockFromLocation()` returns
   without throwing. If you override `getStockFromLocation()` to return `false` or `null` for a missing stock,
   `createStockOnLocation()` used to return `false`; throw `StockNotFoundException` from the override.
+- Stock movements and transaction histories record a placeholder when the value before an update has the wrong type,
+  such as `null` or the result of a custom cast. A stock quantity that is not numeric is recorded as `0`, a
+  transaction quantity that is not numeric as `null`, and a transaction state that is not a string as `''`. Each used
+  to record the value as it was.
 - Docblock types are narrower, which your static analysis may report: `getStockFromLocation()` and `getStockRecord()`
   return `InventoryStock`, `getLocation()` and `getSupplier()` return `Model`, `getMovement()` returns
   `InventoryStockMovement`, `getLastMovement()` returns `InventoryStockMovement|false`, `getCustomAttributeValueObj()`

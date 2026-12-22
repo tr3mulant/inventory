@@ -121,7 +121,11 @@ trait InventoryTrait
      */
     public function getTotalStock()
     {
-        return $this->stocks->reduce(fn (int|float $total, InventoryStock $stock) => $total + $stock->quantity, 0);
+        return $this->stocks->reduce(function (int|float $total, Model $stock) {
+            $quantity = $stock->getAttribute('quantity');
+
+            return $total + (is_numeric($quantity) ? $quantity : 0);
+        }, 0);
     }
 
     /**
