@@ -514,7 +514,7 @@ trait InventoryStockTrait
 
         $this->fillRollback($movement);
 
-        return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.rollback', ['stock' => $this]) ? $this : false;
+        return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.rollback', ['stock' => $this, 'movement' => $movement]) ? $this : false;
     }
 
     /**
@@ -593,7 +593,7 @@ trait InventoryStockTrait
         }
 
         foreach ($movements as $movement) {
-            $this->fireEvent('inventory.stock.rollback', ['stock' => $this]);
+            $this->fireEvent('inventory.stock.rollback', ['stock' => $this, 'movement' => $movement]);
         }
 
         return array_fill(0, $movements->count(), $this);

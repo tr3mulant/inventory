@@ -32,8 +32,10 @@ and the database schema are unchanged, so no migration is needed.
   Each entry is the stock. It used to return only the last movement's result.
 - A recursive rollback runs in one database transaction and applies fully or not at all. If one movement's rollback
   fails, nothing is written, no `inventory.stock.rollback` event fires, the stock model is put back as it was and the
-  call returns `false`. On success the events fire, once per movement, after the whole rollback has committed. It used
-  to carry on past a failed movement and leave the stock partly rolled back.
+  call returns `false`. On success the events fire, once per movement, after the whole rollback has committed, so the
+  stock they carry is in its final state each time. It used to carry on past a failed movement and leave the stock
+  partly rolled back.
+- `inventory.stock.rollback` passes the movement that was rolled back as a second argument, after the stock.
 - `SupplierSKU::supplier()` works: `$sku->supplier` is the SKU's supplier. It used to return `null`.
 - `SupplierSKU::items()` has been removed. It never returned the SKU's item. Use the new `SupplierSKU::item()`:
   `$sku->item` is the SKU's inventory item.

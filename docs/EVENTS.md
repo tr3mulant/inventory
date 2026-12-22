@@ -39,7 +39,9 @@ and their events:
     $stock->moveTo($location);
     
     /*
-    * Triggers 'inventory.stock.rollback', the stock record is passed into this event
+    * Triggers 'inventory.stock.rollback', the stock record and the movement that was rolled back
+    * are passed into this event. A recursive rollback triggers it once per movement, newest first,
+    * after every movement has been rolled back, so the stock is in its final state each time.
     */
     $stock->rollback();
     $stock->rollback($movement, $recursive = true);
