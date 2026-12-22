@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Traits;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Lang;
 use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
 
@@ -35,8 +36,10 @@ trait VerifyTrait
     /**
      * Returns true/false if the number specified is numeric.
      *
-     * @param  int|float|string  $number
+     * @param  mixed  $number
      * @return bool
+     *
+     * @phpstan-assert-if-true int|float|numeric-string $number
      */
     private function isNumeric($number)
     {
@@ -64,9 +67,11 @@ trait VerifyTrait
      *
      * @param  mixed  $model
      * @return bool
+     *
+     * @phpstan-assert-if-true Model $model
      */
     private function isModel($model)
     {
-        return is_subclass_of($model, 'Illuminate\Database\Eloquent\Model');
+        return $model instanceof Model;
     }
 }

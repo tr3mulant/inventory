@@ -180,7 +180,7 @@ trait SupplierTrait
     /**
      * Retrieves an item by the specified ID.
      *
-     * @param  int|string  $id
+     * @param  int|float|string  $id  anything is_numeric() accepts
      * @return mixed
      */
     private function getItemById($id)

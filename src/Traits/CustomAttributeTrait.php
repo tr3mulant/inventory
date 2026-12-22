@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Stevebauman\Inventory\Exceptions\InvalidCustomAttributeException;
 use Stevebauman\Inventory\Exceptions\RequiredCustomAttributeException;
 use Stevebauman\Inventory\Models\CustomAttribute;
+use Stevebauman\Inventory\Models\CustomAttributeValue;
 
 /**
  * Class CustomAttributeTrait.
@@ -156,7 +157,7 @@ trait CustomAttributeTrait
      *
      * @param  string  $type
      * @param  string  $displayName
-     * @param  mixed  $defaultValue
+     * @param  string|int|float|\DateTimeInterface|null  $defaultValue
      * @param  bool  $required
      * @param  string|null  $rule
      * @param  string|null  $ruleDesc
@@ -262,7 +263,7 @@ trait CustomAttributeTrait
                 // customAttributeValue by setting a null value
                 $this->setCustomAttribute($anyExistingAttr->id, $defaultValue, $rawType);
 
-                if ($hasDefault) {
+                if (! is_null($defaultValue)) {
                     $this->setCustomAttributeDefault($anyExistingAttr, $defaultValue);
                 }
 
@@ -271,7 +272,7 @@ trait CustomAttributeTrait
                 // If no existing customAttribute found, create a new customAttribute
                 $createdCustomAttribute = $this->createCustomAttribute($name, $displayName, $rawType, $type, $hasDefault, $defaultValue, $required, $rule, $ruleDesc);
 
-                if ($hasDefault) {
+                if (! is_null($defaultValue)) {
                     $this->setCustomAttributeDefault($createdCustomAttribute, $defaultValue);
                 }
 
@@ -294,11 +295,13 @@ trait CustomAttributeTrait
     {
         // We allow null values
         if (! is_null($value)) {
+            $shown = is_scalar($value) ? $value : get_debug_type($value);
+
             if ($type == 'num' && ! is_numeric($value)) {
-                $message = '"'.$value.'" is an invalid number value';
+                $message = '"'.$shown.'" is an invalid number value';
                 throw new InvalidCustomAttributeException($message);
-            } elseif ($type == 'date' && (! strtotime($value) && ! is_numeric($value))) {
-                $message = '"'.$value.'" is an invalid date value';
+            } elseif ($type == 'date' && ! is_numeric($value) && ! (is_string($value) && strtotime($value))) {
+                $message = '"'.$shown.'" is an invalid date value';
                 throw new InvalidCustomAttributeException($message);
             }
         }
@@ -411,18 +414,22 @@ trait CustomAttributeTrait
     /**
      * Formats a date value to be consumed by database
      *
-     * @param  string|int  $value
+     * @param  mixed  $value
      * @return string
      *
      * @throws InvalidCustomAttributeException
      */
     private function formatDateValue($value)
     {
-        $timestamp = is_numeric($value) ? (int) $value : strtotime($value);
+        $timestamp = match (true) {
+            is_numeric($value) => (int) $value,
+            is_string($value) => strtotime($value),
+            default => false,
+        };
 
         // validateAttribute() rejects unparseable dates before we get here
         if ($timestamp === false) {
-            throw new InvalidCustomAttributeException('"'.$value.'" is an invalid date value');
+            throw new InvalidCustomAttributeException('"'.(is_scalar($value) ? $value : get_debug_type($value)).'" is an invalid date value');
         }
 
         return date('Y-m-d H:i:s', $timestamp);
@@ -490,7 +497,7 @@ trait CustomAttributeTrait
      * inventory_id
      *
      * @param  int|string|CustomAttribute  $attr
-     * @return mixed
+     * @return CustomAttributeValue|null
      *
      * @throws InvalidCustomAttributeException
      */
@@ -541,7 +548,7 @@ trait CustomAttributeTrait
      * Sets the given custom attribute default for this item
      *
      * @param  string|int|CustomAttribute  $attr
-     * @param  string|int|\DateTimeInterface  $value
+     * @param  string|int|float|\DateTimeInterface  $value
      * @return CustomAttribute
      *
      * @throws InvalidCustomAttributeException

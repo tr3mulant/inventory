@@ -10,6 +10,7 @@ use Stevebauman\Inventory\Exceptions\InvalidTransactionStateException;
 use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
 use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 use Stevebauman\Inventory\InventoryServiceProvider;
+use Stevebauman\Inventory\Models\InventoryStock;
 
 /**
  * Trait InventoryTransactionTrait.
@@ -70,8 +71,11 @@ trait InventoryTransactionTrait
              * Retrieve the original quantity before it was updated,
              * so we can create generate an update with it
              */
-            $model->beforeState = $model->getOriginal('state');
-            $model->beforeQuantity = $model->getOriginal('quantity');
+            $state = $model->getOriginal('state');
+            $quantity = $model->getOriginal('quantity');
+
+            $model->beforeState = is_string($state) ? $state : '';
+            $model->beforeQuantity = is_numeric($quantity) ? $quantity : null;
         });
 
         static::updated(function (self $model) {
@@ -1059,6 +1063,8 @@ trait InventoryTransactionTrait
      * transaction is attached to a stock.
      *
      * @return bool
+     *
+     * @phpstan-assert-if-true !null $this->stock
      */
     public function hasStock()
     {
@@ -1073,8 +1079,7 @@ trait InventoryTransactionTrait
      * Returns the current stock record
      * attached to the current transaction.
      *
-     *
-     * @return mixed
+     * @return InventoryStock
      *
      * @throws StockNotFoundException
      */

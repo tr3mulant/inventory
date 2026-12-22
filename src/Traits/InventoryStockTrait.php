@@ -118,7 +118,9 @@ trait InventoryStockTrait
              * Retrieve the original quantity before it was updated,
              * so we can create generate an update with it
              */
-            $model->beforeQuantity = $model->getOriginal('quantity');
+            $original = $model->getOriginal('quantity');
+
+            $model->beforeQuantity = is_numeric($original) ? $original : 0;
 
             /*
              * Check if a reason has been set, if not let's retrieve the default change reason
@@ -263,7 +265,7 @@ trait InventoryStockTrait
      * transaction, and return the stock once per movement rolled back, newest first. If any
      * of them fails, nothing is rolled back and it returns false.
      *
-     * @param  mixed  $movement
+     * @param  InventoryStockMovement|int|string|null  $movement
      * @param  bool  $recursive
      * @return ($recursive is true ? list<$this>|false : $this|false)
      */
@@ -288,7 +290,7 @@ trait InventoryStockTrait
      * rolled back, newest first. If any of them fails, nothing is rolled back and it
      * returns false.
      *
-     * @param  mixed  $movement
+     * @param  InventoryStockMovement|int|string  $movement
      * @param  bool  $recursive
      * @return ($recursive is true ? list<$this>|false : $this|false)
      *
@@ -331,7 +333,7 @@ trait InventoryStockTrait
     /**
      * Returns the last movement on the current stock record.
      *
-     * @return mixed
+     * @return InventoryStockMovement|false
      */
     public function getLastMovement()
     {
@@ -348,24 +350,24 @@ trait InventoryStockTrait
      * Returns a movement depending on the specified argument. If an object is supplied, it is checked if it
      * is an instance of an eloquent model. If a numeric value is entered, it is retrieved by it's ID.
      *
-     * @param  mixed  $movement
-     * @return mixed
+     * @param  InventoryStockMovement|int|string  $movement
+     * @return InventoryStockMovement
      *
      * @throws InvalidMovementException
      */
     public function getMovement($movement)
     {
-        if ($this->isModel($movement)) {
-            return $movement;
-        } elseif (is_numeric($movement)) {
-            return $this->getMovementById($movement);
-        } else {
-            $message = Lang::get('inventory::exceptions.InvalidMovementException', [
-                'movement' => $movement,
-            ]);
+        $model = is_numeric($movement) ? $this->getMovementById($movement) : $movement;
 
-            throw new InvalidMovementException($message);
+        if ($this->isModel($model)) {
+            return $model;
         }
+
+        $message = Lang::get('inventory::exceptions.InvalidMovementException', [
+            'movement' => $movement,
+        ]);
+
+        throw new InvalidMovementException($message);
     }
 
     /**
@@ -383,7 +385,7 @@ trait InventoryStockTrait
          * Set the transaction attributes so they don't
          * need to be set manually
          */
-        $transaction->stock_id = $this->getKey();
+        $transaction->setAttribute('stock_id', $this->getKey());
         $transaction->name = $name;
 
         return $transaction;
@@ -393,7 +395,7 @@ trait InventoryStockTrait
      * Retrieves a movement by the specified ID.
      *
      * @param  int|float|string  $id  anything is_numeric() accepts
-     * @return mixed
+     * @return InventoryStockMovement|null
      */
     private function getMovementById($id)
     {
@@ -494,7 +496,7 @@ trait InventoryStockTrait
      */
     private function processMoveOperation(Model $location): static|false
     {
-        $this->location_id = $location->getKey();
+        $this->setAttribute('location_id', $location->getKey());
 
         return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.moved', ['stock' => $this]) ? $this : false;
     }
@@ -662,7 +664,7 @@ trait InventoryStockTrait
      */
     private function allowDuplicateMovementsEnabled()
     {
-        return Config::get('inventory'.InventoryServiceProvider::$packageConfigSeparator.'allow_duplicate_movements');
+        return (bool) Config::get('inventory'.InventoryServiceProvider::$packageConfigSeparator.'allow_duplicate_movements');
     }
 
     /**
@@ -674,6 +676,6 @@ trait InventoryStockTrait
      */
     private function rollbackCostEnabled()
     {
-        return Config::get('inventory'.InventoryServiceProvider::$packageConfigSeparator.'rollback_cost');
+        return (bool) Config::get('inventory'.InventoryServiceProvider::$packageConfigSeparator.'rollback_cost');
     }
 }
