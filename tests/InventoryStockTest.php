@@ -372,6 +372,36 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertCount(2, $firstMovement->rollback(true));
     }
 
+    public function test_rollback_event_carries_the_movement_rolled_back()
+    {
+        $stock = $this->newInventoryStock();
+
+        $stock->add(10);
+        $firstMovement = $stock->getLastMovement();
+        $stock->add(10);
+        $stock->add(10);
+        $lastMovement = $stock->getLastMovement();
+
+        $rolledBack = [];
+        Event::listen('inventory.stock.rollback', function ($eventStock, $movement = null) use (&$rolledBack, $stock) {
+            $this->assertSame($stock, $eventStock);
+
+            $rolledBack[] = $movement?->getKey();
+        });
+
+        $stock->rollback();
+
+        $this->assertSame([$lastMovement->id], $rolledBack);
+
+        $rolledBack = [];
+        $expected = $stock->movements()->where('id', '>=', $firstMovement->id)->orderBy('id', 'desc')->pluck('id')->all();
+
+        $stock->rollback($firstMovement, true);
+
+        $this->assertCount(4, $expected);
+        $this->assertSame($expected, $rolledBack);
+    }
+
     /**
      * @return array<string, array{callable(): mixed}>
      */
