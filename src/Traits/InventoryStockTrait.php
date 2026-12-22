@@ -504,15 +504,26 @@ trait InventoryStockTrait
      *
      * @param  InventoryStockMovement  $movement
      * @param  bool  $recursive
-     * @param  string  $event  Empty when the caller fires the event itself.
      * @return ($recursive is true ? list<$this>|false : $this|false)
      */
-    private function processRollbackOperation(Model $movement, $recursive = false, $event = 'inventory.stock.rollback'): static|array|false
+    private function processRollbackOperation(Model $movement, $recursive = false): static|array|false
     {
         if ($recursive) {
             return $this->processRecursiveRollbackOperation($movement);
         }
 
+        $this->fillRollback($movement);
+
+        return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.rollback', ['stock' => $this]) ? $this : false;
+    }
+
+    /**
+     * Sets the quantity, reason and cost that roll the movement back, without saving.
+     *
+     * @param  InventoryStockMovement  $movement
+     */
+    private function fillRollback(Model $movement): void
+    {
         $this->quantity = $movement->before;
 
         $reason = Lang::get('inventory::reasons.rollback', [
@@ -527,8 +538,6 @@ trait InventoryStockTrait
 
             $this->reverseCost();
         }
-
-        return $this->dbTransaction(fn () => $this->save(), $event, ['stock' => $this]) ? $this : false;
     }
 
     /**
@@ -561,7 +570,9 @@ trait InventoryStockTrait
         try {
             $rolledBack = $this->dbTransaction(function () use ($movements) {
                 foreach ($movements as $movement) {
-                    if (! $this->processRollbackOperation($movement, false, '')) {
+                    $this->fillRollback($movement);
+
+                    if (! $this->save()) {
                         return false;
                     }
                 }

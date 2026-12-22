@@ -391,8 +391,10 @@ class InventoryStockTest extends FunctionalTestCase
         $stock->add(10);
         $firstMovement = $stock->getLastMovement();
         $stock->add(10);
-        $stock->add(10);
+        $stock->add(10, 'Restock', 5);
 
+        $reason = $stock->reason;
+        $cost = $stock->cost;
         $movements = $stock->movements()->count();
 
         $events = 0;
@@ -408,6 +410,8 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertFalse($stock->rollback($firstMovement->id, true));
         $this->assertEquals(50, $stock->fresh()->quantity);
         $this->assertEquals(50, $stock->quantity);
+        $this->assertSame($reason, $stock->reason);
+        $this->assertSame($cost, $stock->cost);
         $this->assertSame($movements, $stock->movements()->count());
         $this->assertSame(0, $events);
 
@@ -431,8 +435,10 @@ class InventoryStockTest extends FunctionalTestCase
 
         $stock->add(10);
         $firstMovement = $stock->getLastMovement();
-        $stock->add(10);
+        $stock->add(10, 'Restock', 5);
 
+        $reason = $stock->reason;
+        $cost = $stock->cost;
         $movements = $stock->movements()->count();
         $level = DB::transactionLevel();
 
@@ -453,9 +459,15 @@ class InventoryStockTest extends FunctionalTestCase
             $this->assertSame($level, DB::transactionLevel());
             $this->assertEquals(40, $stock->fresh()->quantity);
             $this->assertEquals(40, $stock->quantity);
+            $this->assertSame($reason, $stock->reason);
+            $this->assertSame($cost, $stock->cost);
             $this->assertSame($movements, $stock->movements()->count());
             $this->assertSame(0, $events);
         }
+
+        // The listener only fails once, so a retry on the same object goes through.
+        $this->assertSame([$stock, $stock], $stock->rollback($firstMovement->id, true));
+        $this->assertEquals(20, $stock->fresh()->quantity);
     }
 
     public function test_numeric_location()
