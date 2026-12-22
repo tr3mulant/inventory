@@ -35,6 +35,9 @@ and the database schema are unchanged, so no migration is needed.
   `$sku->item` is the SKU's inventory item.
 - A `reasons.transactions.*` translation that is overridden with an array is ignored, and the stock movement gets the
   default `reasons.change` reason. The transaction used to fail to save and record no movement.
+- `putToLocation()` and `addToLocation()` record the reason and cost when given an array of locations. They used to
+  drop both, so each movement got the default reason and a cost of 0. Each location's movement gets the full cost as
+  passed, not a share of it: pass a whole-shipment cost with an array and every location's movement records that cost.
 
 ### Updating from 1.0.* to 1.1.*
 
