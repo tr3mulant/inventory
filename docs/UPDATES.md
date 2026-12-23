@@ -39,12 +39,16 @@ and the database schema are unchanged, so no migration is needed.
   fires before the method returns, as before. Inside your own `DB::transaction()` or `DB::beginTransaction()`, it now
   fires when your outermost transaction commits, and never fires if that transaction rolls back. It used to fire at
   once, so listeners ran for writes that were later rolled back. A method that makes several writes, such as
-  `$transaction->returned()`, fires all of its events when its last write commits, and none if any write fails.
+  `$transaction->returned()`, fires all of its events when its last write commits, and none if any write fails. An
+  event that waits for a commit passes the model as it is at that commit, not as it was when the write was made: after
+  `$stock->put()` then `$stock->take()` on one stock inside your transaction, both listeners see the stock after the
+  take. A transaction open on another connection holds the events back too, and drops them if it rolls back.
 - A listener of an `inventory.*` event that throws an `\Exception` no longer rolls anything back, because the write has
-  committed by the time it runs. With no transaction open, the method returns `false` though the write was kept, as
-  before. Inside your own transaction, the method returns its normal result and the exception is thrown from your
-  commit, after the data has been committed. In both cases the events queued after the failing one do not fire. Do
-  not read a `false` return as "nothing was written" when a listener can throw.
+  committed by the time it runs. With no transaction open, the write was kept and what the caller sees is as before:
+  the stock, transaction and supplier methods return `false`, and the bundle, assembly and recursive `rollback()`
+  methods let the exception through. Inside your own transaction, the method returns its normal result and the
+  exception is thrown from your commit, after the data has been committed. In both cases the events queued after the
+  failing one do not fire. Do not read a `false` return as "nothing was written" when a listener can throw.
 - `inventory.stock.rollback` passes the movement that was rolled back as a second argument, after the stock.
 - `addBundleItem()` returns the item when the component is already in the bundle with a quantity above 0 and that
   quantity is increased. It used to return `false`, though the quantity was updated. The events it fires are unchanged:
