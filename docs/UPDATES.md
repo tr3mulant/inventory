@@ -79,6 +79,10 @@ and the database schema are unchanged, so no migration is needed.
   `NotEnoughStockException` when the stored quantity is too low, and `updateQuantity()` compares its target with the
   stored quantity. The model's `quantity` is replaced by the stored one, so an unsaved `quantity` set by hand is
   discarded. Other unsaved attributes are kept. A call that changes nothing now runs one transaction for the read.
+  `updateQuantity()` writes the quantity itself and no longer calls `take()` or `put()`, so a model that overrides
+  those two must override `updateQuantity()` as well. A transaction method that takes stock, such as `sold()` or
+  `reserved()`, throws `NotEnoughStockException` when the stored quantity is too low, even if the stock it loaded
+  had enough.
 - Docblock types are narrower, which your static analysis may report: `getStockFromLocation()` and `getStockRecord()`
   return `InventoryStock`, `getLocation()` and `getSupplier()` return `Model`, `getMovement()` returns
   `InventoryStockMovement`, `getLastMovement()` returns `InventoryStockMovement|false`, `getCustomAttributeValueObj()`

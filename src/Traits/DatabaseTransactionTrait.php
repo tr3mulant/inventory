@@ -4,6 +4,7 @@ namespace Stevebauman\Inventory\Traits;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
 
 /**
  * Trait DatabaseTransactionTrait.
@@ -26,7 +27,8 @@ trait DatabaseTransactionTrait
      * Runs a write inside a database transaction. Commits, fires the event
      * and returns the write's result when that result is truthy. Rolls back
      * and returns false when it is falsy or the write throws an exception.
-     * Rolls back and rethrows any other throwable.
+     * Rolls back and rethrows a NotEnoughStockException and any other
+     * throwable.
      *
      * @template T
      *
@@ -34,6 +36,8 @@ trait DatabaseTransactionTrait
      * @param  string  $event
      * @param  array<string, mixed>  $args
      * @return T|false
+     *
+     * @throws NotEnoughStockException
      */
     protected function dbTransaction(callable $write, $event = '', $args = [])
     {
@@ -53,18 +57,19 @@ trait DatabaseTransactionTrait
 
                 return $result;
             }
-        } catch (\Exception $e) {
         } catch (\Throwable $e) {
             if (! $committed) {
                 $this->dbRollbackTransaction();
             }
 
-            throw $e;
+            if (! $e instanceof \Exception || $e instanceof NotEnoughStockException) {
+                throw $e;
+            }
+
+            return false;
         }
 
-        if (! $committed) {
-            $this->dbRollbackTransaction();
-        }
+        $this->dbRollbackTransaction();
 
         return false;
     }

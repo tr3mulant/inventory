@@ -423,18 +423,11 @@ trait InventoryStockTrait
     private function changeQuantity(callable $change, $reason, $cost)
     {
         $event = '';
-        $notEnough = null;
 
-        $saved = $this->dbTransaction(function () use ($change, $reason, $cost, &$event, &$notEnough) {
+        $saved = $this->dbTransaction(function () use ($change, $reason, $cost, &$event) {
             $this->lockQuantity();
 
-            try {
-                [$quantity, $event] = $change();
-            } catch (NotEnoughStockException $e) {
-                $notEnough = $e;
-
-                return false;
-            }
+            [$quantity, $event] = $change();
 
             /*
              * If the updated total and the beginning total are the same, we'll check if
@@ -459,10 +452,6 @@ trait InventoryStockTrait
 
             return $this->save();
         });
-
-        if ($notEnough) {
-            throw $notEnough;
-        }
 
         if (! $saved) {
             return false;
