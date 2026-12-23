@@ -181,7 +181,10 @@ trait InventoryStockTrait
     {
         $this->isValidQuantity($quantity);
 
-        return $this->processUpdateQuantityOperation($quantity, $reason, $cost);
+        return $this->changeQuantity(fn () => [
+            $quantity,
+            $quantity > $this->quantity ? 'inventory.stock.added' : 'inventory.stock.taken',
+        ], $reason, $cost);
     }
 
     /**
@@ -211,9 +214,12 @@ trait InventoryStockTrait
     public function take($quantity, $reason = '', $cost = 0)
     {
         $this->isValidQuantity($quantity);
-        $this->hasEnoughStock($quantity);
 
-        return $this->processTakeOperation($quantity, $reason, $cost);
+        return $this->changeQuantity(function () use ($quantity) {
+            $this->hasEnoughStock($quantity);
+
+            return [$this->quantity - $quantity, 'inventory.stock.taken'];
+        }, $reason, $cost);
     }
 
     /**
@@ -243,7 +249,7 @@ trait InventoryStockTrait
     {
         $this->isValidQuantity($quantity);
 
-        return $this->processPutOperation($quantity, $reason, $cost);
+        return $this->changeQuantity(fn () => [$quantity + $this->quantity, 'inventory.stock.added'], $reason, $cost);
     }
 
     /**
@@ -403,89 +409,86 @@ trait InventoryStockTrait
     }
 
     /**
-     * Processes a quantity update operation.
+     * Locks the stored row and reloads its quantity, then saves the quantity
+     * that $change computes from it. $change returns the new quantity and the
+     * event to fire after commit.
      *
-     * @param  int|float|numeric-string  $quantity
+     * @param  callable(): array{int|float|numeric-string, string}  $change
      * @param  string  $reason
      * @param  int|float|numeric-string  $cost
      * @return $this|false
+     *
+     * @throws NotEnoughStockException
      */
-    private function processUpdateQuantityOperation($quantity, $reason = '', $cost = 0)
+    private function changeQuantity(callable $change, $reason, $cost)
     {
-        if ($quantity > $this->quantity) {
-            $putting = $quantity - $this->quantity;
+        $event = '';
 
-            return $this->put($putting, $reason, $cost);
-        } else {
-            $taking = $this->quantity - $quantity;
+        $saved = $this->dbTransaction(function () use ($change, $reason, $cost, &$event) {
+            $this->lockQuantity();
 
-            return $this->take($taking, $reason, $cost);
+            [$quantity, $event] = $change();
+
+            /*
+             * If the updated total and the beginning total are the same, we'll check if
+             * duplicate movements are allowed. We'll return the current record if
+             * they aren't.
+             */
+            if ($quantity == $this->quantity && ! $this->allowDuplicateMovementsEnabled()) {
+                $event = '';
+
+                return true;
+            }
+
+            $this->quantity = $quantity;
+
+            /**
+             * TODO: This mofo set the reason on an InventoryStock where
+             * it has no business being.
+             */
+            $this->setReason($reason);
+
+            $this->setCost($cost);
+
+            return $this->save();
+        });
+
+        if (! $saved) {
+            return false;
         }
+
+        if ($event) {
+            try {
+                $this->fireEvent($event, ['stock' => $this]);
+            } catch (\Exception) {
+                return false;
+            }
+        }
+
+        return $this;
     }
 
     /**
-     * Processes removing quantity from the current stock.
-     *
-     * @param  int|float|numeric-string  $taking
-     * @param  string  $reason
-     * @param  int|float|numeric-string  $cost
-     * @return $this|false
+     * Locks the stored row and reloads its quantity, keeping other unsaved attributes.
      */
-    private function processTakeOperation($taking, $reason = '', $cost = 0)
+    private function lockQuantity(): void
     {
-        $left = $this->quantity - $taking;
-
-        /*
-         * If the updated total and the beginning total are the same, we'll check if
-         * duplicate movements are allowed. We'll return the current record if
-         * they aren't.
-         */
-        if ($left == $this->quantity && ! $this->allowDuplicateMovementsEnabled()) {
-            return $this;
+        if (! $this->exists) {
+            return;
         }
 
-        $this->quantity = $left;
+        $quantity = $this->newQueryWithoutScopes()
+            ->whereKey($this->getKey())
+            ->lockForUpdate()
+            ->value('quantity');
 
-        /**
-         * TODO: This mofo set the reason on an InventoryStock where
-         * it has no business being.
-         */
-        $this->setReason($reason);
-
-        $this->setCost($cost);
-
-        return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.taken', ['stock' => $this]) ? $this : false;
-    }
-
-    /**
-     * Processes adding quantity to current stock.
-     *
-     * @param  int|float|numeric-string  $putting
-     * @param  string  $reason
-     * @param  int|float|numeric-string  $cost
-     * @return $this|false
-     */
-    private function processPutOperation($putting, $reason = '', $cost = 0)
-    {
-        $before = $this->quantity;
-
-        $total = $putting + $before;
-
-        /*
-         * If the updated total and the beginning total are the same,
-         * we'll check if duplicate movements are allowed
-         */
-        if ($total == $this->quantity && ! $this->allowDuplicateMovementsEnabled()) {
-            return $this;
+        if (! is_numeric($quantity)) {
+            return;
         }
 
-        $this->quantity = $total;
+        $this->quantity = $quantity;
 
-        $this->setReason($reason);
-
-        $this->setCost($cost);
-
-        return $this->dbTransaction(fn () => $this->save(), 'inventory.stock.added', ['stock' => $this]) ? $this : false;
+        $this->syncOriginalAttribute('quantity');
     }
 
     /**

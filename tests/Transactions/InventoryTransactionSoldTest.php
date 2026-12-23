@@ -2,8 +2,11 @@
 
 namespace Stevebauman\Inventory\Tests\Transactions;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
+use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\InventoryTransaction;
 use Stevebauman\Inventory\Tests\FunctionalTestCase;
 
@@ -36,6 +39,24 @@ class InventoryTransactionSoldTest extends FunctionalTestCase
         $this->expectException('Stevebauman\Inventory\Exceptions\NotEnoughStockException');
 
         $transaction->sold(5000);
+    }
+
+    public function test_inventory_transaction_sold_from_a_stale_stock_throws_and_writes_nothing()
+    {
+        $transaction = $this->newTransaction();
+        $stock = $transaction->getStockRecord();
+
+        InventoryStock::find($stock->id)->take(18);
+        $level = DB::transactionLevel();
+
+        try {
+            $transaction->sold(5);
+            $this->fail('NotEnoughStockException was not thrown.');
+        } catch (NotEnoughStockException $e) {
+            $this->assertEquals(2, $stock->fresh()->quantity);
+            $this->assertFalse($transaction->exists);
+            $this->assertSame($level, DB::transactionLevel());
+        }
     }
 
     public function test_inventory_transaction_sold_invalid_quantity_failure()

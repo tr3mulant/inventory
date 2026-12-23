@@ -561,7 +561,13 @@ trait InventoryTransactionTrait
              * create a back order for this quantity
              */
             if ($backOrder) {
-                return $this->backOrder($quantity);
+                /*
+                 * The state is already reserved, which backOrder()
+                 * rejects, so the back order is saved here
+                 */
+                $this->state = $this::STATE_COMMERCE_BACK_ORDERED;
+
+                return $this->processSave('inventory.transaction.back-order');
             }
 
             throw new NotEnoughStockException($e);
