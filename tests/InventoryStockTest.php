@@ -214,7 +214,16 @@ class InventoryStockTest extends FunctionalTestCase
         $this->assertEquals(30, $stock->fresh()->quantity);
     }
 
-    public function test_take_locks_the_stock_row()
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function quantityWrites(): array
+    {
+        return ['take' => ['take'], 'put' => ['put'], 'updateQuantity' => ['updateQuantity']];
+    }
+
+    #[DataProvider('quantityWrites')]
+    public function test_a_quantity_write_locks_the_stock_row(string $method)
     {
         $stock = $this->newInventoryStock();
         $connection = DB::connection();
@@ -222,7 +231,7 @@ class InventoryStockTest extends FunctionalTestCase
         $connection->setQueryGrammar(new MySqlGrammar($connection));
 
         try {
-            $queries = $connection->pretend(fn () => $stock->take(1));
+            $queries = $connection->pretend(fn () => $stock->$method(1));
         } finally {
             $connection->setQueryGrammar($grammar);
         }
