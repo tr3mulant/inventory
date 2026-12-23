@@ -25,6 +25,16 @@ use Stevebauman\Inventory\Traits\InventoryStockTrait;
 #[CoversTrait(InventoryStockTrait::class)]
 class InventoryStockTest extends FunctionalTestCase
 {
+    /**
+     * Mocks the DB facade for one write that commits and fires its event.
+     */
+    private function expectOneCommittedTransaction(): void
+    {
+        DB::shouldReceive('beginTransaction')->once()->shouldReceive('commit')->once();
+        DB::shouldReceive('transactionLevel')->andReturn(1);
+        DB::shouldReceive('afterCommit')->once()->andReturnUsing(fn (callable $fire) => $fire());
+    }
+
     public function test_inventory_stock_creation()
     {
         $stock = $this->newInventoryStock();
@@ -36,7 +46,7 @@ class InventoryStockTest extends FunctionalTestCase
     {
         $stock = $this->newInventoryStock();
 
-        DB::shouldReceive('beginTransaction')->once()->shouldReceive('commit')->once();
+        $this->expectOneCommittedTransaction();
         Event::shouldReceive('dispatch')->once();
 
         $stock->put(10, 'Added some', 15);
@@ -48,7 +58,7 @@ class InventoryStockTest extends FunctionalTestCase
     {
         $stock = $this->newInventoryStock();
 
-        DB::shouldReceive('beginTransaction')->once()->shouldReceive('commit')->once();
+        $this->expectOneCommittedTransaction();
         Event::shouldReceive('dispatch')->once();
 
         $stock->take(10, 'Removed some', 15);
@@ -64,7 +74,7 @@ class InventoryStockTest extends FunctionalTestCase
 
         $newLocation = $this->newLocation();
 
-        DB::shouldReceive('beginTransaction')->once()->shouldReceive('commit')->once();
+        $this->expectOneCommittedTransaction();
         Event::shouldReceive('dispatch')->once();
 
         $stock->moveTo($newLocation);

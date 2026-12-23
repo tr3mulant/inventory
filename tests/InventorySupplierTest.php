@@ -30,6 +30,7 @@ class InventorySupplierTest extends FunctionalTestCase
         // this on the first test.  Why?  ...  Laravel I guess is why.
         DB::shouldReceive('beginTransaction')->once()->andReturn(true);
         DB::shouldReceive('commit')->once()->andReturn(true);
+        DB::shouldReceive('afterCommit')->once()->andReturnUsing(fn (callable $fire) => $fire());
 
         $item->addSupplier($newSupplier);
 

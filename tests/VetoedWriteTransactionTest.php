@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Tests;
 
+use Illuminate\Foundation\Testing\DatabaseTransactionsManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -137,7 +138,7 @@ class VetoedWriteTransactionTest extends FunctionalTestCase
         DB::rollBack();
     }
 
-    public function test_throwing_event_listener_leaves_the_callers_transaction_open()
+    public function test_throwing_event_listener_surfaces_at_the_callers_commit()
     {
         $stock = $this->newInventoryStock();
 
@@ -146,10 +147,56 @@ class VetoedWriteTransactionTest extends FunctionalTestCase
         DB::beginTransaction();
         $level = DB::transactionLevel();
 
-        $this->assertFalse($stock->put(10));
+        $this->assertSame($stock, $stock->put(10));
         $this->assertSame($level, DB::transactionLevel());
 
-        DB::rollBack();
+        try {
+            DB::commit();
+            $this->fail('The exception was swallowed.');
+        } catch (\RuntimeException $e) {
+            $this->assertSame(0, DB::transactionLevel());
+            $this->assertEquals(30, $stock->fresh()->quantity);
+        }
+    }
+
+    public function test_throwing_event_listener_returns_false_for_a_kept_write_without_an_outer_transaction()
+    {
+        $stock = $this->newInventoryStock();
+        $transaction = $this->newTransaction();
+        $transaction->sold(5);
+
+        Event::listen('inventory.stock.added', fn () => throw new \RuntimeException);
+
+        $this->assertFalse($stock->put(10));
+        $this->assertEquals(30, $stock->fresh()->quantity);
+
+        $this->assertFalse($transaction->returned(5));
+        $this->assertEquals(20, $transaction->getStockRecord()->fresh()->quantity);
+        $this->assertSame(InventoryTransaction::STATE_COMMERCE_RETURNED, $transaction->fresh()->state);
+
+        $this->assertSame(0, DB::transactionLevel());
+    }
+
+    public function test_throwing_event_listener_leaves_a_test_wrapper_transaction_open()
+    {
+        $transaction = $this->newTransaction();
+        $transaction->sold(5);
+
+        Event::listen('inventory.stock.added', fn () => throw new \RuntimeException);
+
+        // What RefreshDatabase does: its manager runs the after-commit
+        // callbacks when the level drops back to the wrapping transaction.
+        $connection = DB::connection();
+        $connection->setTransactionManager(new DatabaseTransactionsManager([$connection->getName()]));
+        $connection->beginTransaction();
+
+        try {
+            $this->assertFalse($transaction->returned(5));
+            $this->assertSame(1, DB::transactionLevel());
+            $this->assertEquals(20, $transaction->getStockRecord()->fresh()->quantity);
+        } finally {
+            DB::rollBack(0);
+        }
     }
 
     public function test_listener_that_throws_an_error_closes_the_transaction()
