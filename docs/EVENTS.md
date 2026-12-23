@@ -1,7 +1,21 @@
 ## Events
 
-Most inventory operations will trigger events that you are free to do what you please with. Here is a list of methods
-and their events:
+Most inventory operations will trigger events that you are free to do what you please with.
+
+An event fires only for a write the database kept:
+
+- With no database transaction open, the event fires before the method returns.
+- Inside an open transaction, yours or one the library opened, the event fires when the outermost transaction commits.
+- If that transaction rolls back, the event never fires.
+- An event that waited for a commit passes the model as it is at that commit, not as it was when the write was made.
+  Two writes to one stock inside your transaction fire two events that both carry the stock after the second write.
+- The open transaction can be on any connection. One open on another connection holds the event until it commits, and
+  drops the event if it rolls back.
+
+An exception thrown by a listener does not undo the write, which has already committed. See
+[Updates](UPDATES.md) for what the caller sees.
+
+Here is a list of methods and their events:
 
 ### Basic Item Events
 
