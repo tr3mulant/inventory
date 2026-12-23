@@ -2,6 +2,7 @@
 
 namespace Stevebauman\Inventory\Tests;
 
+use Illuminate\Foundation\Testing\DatabaseTransactionsManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -174,6 +175,28 @@ class VetoedWriteTransactionTest extends FunctionalTestCase
         $this->assertSame(InventoryTransaction::STATE_COMMERCE_RETURNED, $transaction->fresh()->state);
 
         $this->assertSame(0, DB::transactionLevel());
+    }
+
+    public function test_throwing_event_listener_leaves_a_test_wrapper_transaction_open()
+    {
+        $transaction = $this->newTransaction();
+        $transaction->sold(5);
+
+        Event::listen('inventory.stock.added', fn () => throw new \RuntimeException);
+
+        // What RefreshDatabase does: its manager runs the after-commit
+        // callbacks when the level drops back to the wrapping transaction.
+        $connection = DB::connection();
+        $connection->setTransactionManager(new DatabaseTransactionsManager([$connection->getName()]));
+        $connection->beginTransaction();
+
+        try {
+            $this->assertFalse($transaction->returned(5));
+            $this->assertSame(1, DB::transactionLevel());
+            $this->assertEquals(20, $transaction->getStockRecord()->fresh()->quantity);
+        } finally {
+            DB::rollBack(0);
+        }
     }
 
     public function test_listener_that_throws_an_error_closes_the_transaction()
