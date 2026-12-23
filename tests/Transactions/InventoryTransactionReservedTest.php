@@ -55,6 +55,30 @@ class InventoryTransactionReservedTest extends FunctionalTestCase
         }
     }
 
+    public function test_inventory_transaction_reserved_back_orders_when_stock_is_too_low()
+    {
+        $transaction = $this->newTransaction();
+
+        $this->assertSame($transaction, $transaction->reserved(500, true));
+
+        $this->assertEquals(InventoryTransaction::STATE_COMMERCE_BACK_ORDERED, $transaction->fresh()->state);
+        $this->assertEquals(500, $transaction->fresh()->quantity);
+        $this->assertEquals(20, $transaction->getStockRecord()->fresh()->quantity);
+    }
+
+    public function test_inventory_transaction_reserved_from_a_stale_stock_back_orders()
+    {
+        $transaction = $this->newTransaction();
+        $stock = $transaction->getStockRecord();
+
+        InventoryStock::find($stock->id)->take(18);
+
+        $transaction->reserved(5, true);
+
+        $this->assertEquals(InventoryTransaction::STATE_COMMERCE_BACK_ORDERED, $transaction->fresh()->state);
+        $this->assertEquals(2, $stock->fresh()->quantity);
+    }
+
     public function test_inventory_transaction_reserved_invalid_quantity_exception()
     {
         $transaction = $this->newTransaction();
