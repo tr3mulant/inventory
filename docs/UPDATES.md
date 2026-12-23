@@ -83,6 +83,8 @@ and the database schema are unchanged, so no migration is needed.
   those two must override `updateQuantity()` as well. A transaction method that takes stock, such as `sold()` or
   `reserved()`, throws `NotEnoughStockException` when the stored quantity is too low, even if the stock it loaded
   had enough.
+- `reserved($quantity, true)` creates the back order when the stock is too low. It used to throw
+  `InvalidTransactionStateException`.
 - Docblock types are narrower, which your static analysis may report: `getStockFromLocation()` and `getStockRecord()`
   return `InventoryStock`, `getLocation()` and `getSupplier()` return `Model`, `getMovement()` returns
   `InventoryStockMovement`, `getLastMovement()` returns `InventoryStockMovement|false`, `getCustomAttributeValueObj()`
