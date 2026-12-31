@@ -587,9 +587,19 @@ trait InventoryTrait
     public function addSupplier($supplier)
     {
         if (! $this->is_parent) {
-            $supplier = $this->getSupplier($supplier);
+            $model = $this->isNumeric($supplier)
+                ? $this->suppliers()->getRelated()->newQuery()->find($supplier)
+                : $supplier;
 
-            return $this->processSupplierAttach($supplier);
+            if (! $this->isModel($model)) {
+                $message = Lang::get('inventory::exceptions.InvalidSupplierException', [
+                    'supplier' => $supplier,
+                ]);
+
+                throw new InvalidSupplierException($message);
+            }
+
+            return $this->processSupplierAttach($model);
         } else {
             $message = Lang::get('inventory::exceptions.IsParentException', [
                 'parentName' => $this->name,
