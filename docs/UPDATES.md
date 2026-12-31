@@ -66,10 +66,12 @@ and the database schema are unchanged, so no migration is needed.
 - `putToLocation()` and `addToLocation()` record the reason and cost when given an array of locations. They used to
   drop both, so each movement got the default reason and a cost of 0. Each location's movement gets the full cost as
   passed, not a share of it: pass a whole-shipment cost with an array and every location's movement records that cost.
-- `getSupplier()`, `addSupplier()` and `removeSupplier()` throw `InvalidSupplierException` for a numeric id that
-  matches no supplier. `getMovement()`, `rollbackMovement()` and `rollback($movement)` throw
-  `InvalidMovementException` for a numeric id that matches no movement on the stock. Both used to fail with a
-  `TypeError`.
+- `addSupplier($id)` and `addSuppliers([$id])` attach the supplier with that id. They used to throw
+  `InvalidSupplierException` for any supplier not already attached to the item.
+- `getSupplier()` and `removeSupplier()` throw `InvalidSupplierException` for a numeric id that matches none of the
+  item's suppliers, and `addSupplier()` for one that matches no supplier. `getMovement()`, `rollbackMovement()` and
+  `rollback($movement)` throw `InvalidMovementException` for a numeric id that matches no movement on the stock. Both
+  used to fail with a `TypeError`.
 - A model class name is no longer accepted where a model is expected. `getLocation('App\Models\Location')` throws
   `InvalidLocationException`, and the same string throws `InvalidSupplierException`, `InvalidItemException` or
   `InvalidMovementException` from `getSupplier()`, `getItem()` or `getMovement()`. Each used to return the string, and
