@@ -530,8 +530,10 @@ trait InventoryTrait
     public function addSuppliers($suppliers = [])
     {
         if (! $this->is_parent) {
-            foreach ($suppliers as $supplier) {
-                $this->addSupplier($supplier);
+            $models = array_map(fn ($supplier) => $this->getSupplierToAttach($supplier), $suppliers);
+
+            foreach ($models as $model) {
+                $this->addSupplier($model);
             }
 
             return true;
@@ -587,19 +589,7 @@ trait InventoryTrait
     public function addSupplier($supplier)
     {
         if (! $this->is_parent) {
-            $model = $this->isNumeric($supplier)
-                ? $this->suppliers()->getRelated()->newQuery()->find($supplier)
-                : $supplier;
-
-            if (! $this->isModel($model)) {
-                $message = Lang::get('inventory::exceptions.InvalidSupplierException', [
-                    'supplier' => $supplier,
-                ]);
-
-                throw new InvalidSupplierException($message);
-            }
-
-            return $this->processSupplierAttach($model);
+            return $this->processSupplierAttach($this->getSupplierToAttach($supplier));
         } else {
             $message = Lang::get('inventory::exceptions.IsParentException', [
                 'parentName' => $this->name,
@@ -607,6 +597,31 @@ trait InventoryTrait
 
             throw new IsParentException($message);
         }
+    }
+
+    /**
+     * Retrieves a supplier to attach, which the item may not have yet.
+     *
+     * @param  Model|int|string  $supplier
+     * @return Model
+     *
+     * @throws InvalidSupplierException
+     */
+    private function getSupplierToAttach($supplier)
+    {
+        $model = $this->isNumeric($supplier)
+            ? $this->suppliers()->getRelated()->newQuery()->find($supplier)
+            : $supplier;
+
+        if ($this->isModel($model)) {
+            return $model;
+        }
+
+        $message = Lang::get('inventory::exceptions.InvalidSupplierException', [
+            'supplier' => $supplier,
+        ]);
+
+        throw new InvalidSupplierException($message);
     }
 
     /**
