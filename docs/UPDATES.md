@@ -52,7 +52,10 @@ and the database schema are unchanged, so no migration is needed.
 - `inventory.stock.rollback` passes the movement that was rolled back as a second argument, after the stock.
 - `addBundleItem()` returns the item when the component is already in the bundle and its quantity is increased. It
   used to return `false`, though the quantity was updated. The events it fires are unchanged:
-  `inventory.bundle.component-updated`, not `inventory.bundle.component-added`.
+  `inventory.bundle.component-updated`, not `inventory.bundle.component-added`. If you define your own `bundles()`
+  relation, it must select the pivot quantity with `->withPivot(['quantity'])`, as the package's `Inventory` model
+  does. Without it, adding a component that is already in the bundle replaces its quantity instead of increasing it.
+  That call used to throw `UniqueConstraintViolationException`.
 - `addBundleItems()` counts every component it adds or increases. It used to leave out components that were already in
   the bundle, so adding the same component four times returned 1, not 4.
 - `SupplierSKU::supplier()` works: `$sku->supplier` is the SKU's supplier. It used to return `null`.
