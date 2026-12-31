@@ -50,8 +50,8 @@ and the database schema are unchanged, so no migration is needed.
   exception is thrown from your commit, after the data has been committed. In both cases the events queued after the
   failing one do not fire. Do not read a `false` return as "nothing was written" when a listener can throw.
 - `inventory.stock.rollback` passes the movement that was rolled back as a second argument, after the stock.
-- `addBundleItem()` returns the item when the component is already in the bundle with a quantity above 0 and that
-  quantity is increased. It used to return `false`, though the quantity was updated. The events it fires are unchanged:
+- `addBundleItem()` returns the item when the component is already in the bundle and its quantity is increased. It
+  used to return `false`, though the quantity was updated. The events it fires are unchanged:
   `inventory.bundle.component-updated`, not `inventory.bundle.component-added`.
 - `addBundleItems()` counts every component it adds or increases. It used to leave out components that were already in
   the bundle, so adding the same component four times returned 1, not 4.
