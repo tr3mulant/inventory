@@ -199,8 +199,8 @@ trait BundleTrait
 
             $oldQuant = $this->hasComponent($component);
 
-            if (is_numeric($oldQuant) && $oldQuant > 0) {
-                return $this->updateBundleItem($component, $quantity + $oldQuant, $extra);
+            if ($oldQuant !== false) {
+                return $this->updateBundleItem($component, $quantity + (is_numeric($oldQuant) ? $oldQuant : 0), $extra);
             } else {
                 $this->bundles()->save($component, $attributes);
 

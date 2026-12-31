@@ -130,6 +130,61 @@ class InventoryBundleTest extends FunctionalTestCase
         Event::assertNotDispatched('inventory.bundle.component-added');
     }
 
+    public function test_add_bundle_item_already_in_bundle_at_zero_quantity()
+    {
+        $item = $this->newInventory();
+
+        $childItem = $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+
+        $item->addBundleItem($childItem, 0);
+
+        $this->assertSame($item, $item->addBundleItem($childItem, 2));
+        $this->assertEquals(1, $item->getBundleItems()->count());
+        $this->assertEquals(2, $item->getBundleItems()->first()->pivot->quantity);
+    }
+
+    public function test_add_bundle_item_after_updating_it_to_zero_quantity()
+    {
+        $item = $this->newInventory();
+
+        $childItem = $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+
+        $item->addBundleItem($childItem);
+        $item->updateBundleItem($childItem, 0);
+
+        $this->assertSame($item, $item->addBundleItem($childItem, 2));
+        $this->assertEquals(1, $item->getBundleItems()->count());
+        $this->assertEquals(2, $item->getBundleItems()->first()->pivot->quantity);
+    }
+
+    public function test_add_bundle_item_already_in_bundle_at_null_quantity()
+    {
+        $item = $this->newInventory();
+
+        $childItem = $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+
+        $item->addBundleItem($childItem, 1, ['quantity' => null]);
+
+        $this->assertSame($item, $item->addBundleItem($childItem, 2));
+        $this->assertEquals(1, $item->getBundleItems()->count());
+        $this->assertEquals(2, $item->getBundleItems()->first()->pivot->quantity);
+    }
+
     public function test_add_same_bundle_items_with_mixed_methods()
     {
         $item = $this->newInventory();
