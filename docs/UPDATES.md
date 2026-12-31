@@ -68,6 +68,8 @@ and the database schema are unchanged, so no migration is needed.
   passed, not a share of it: pass a whole-shipment cost with an array and every location's movement records that cost.
 - `addSupplier($id)` and `addSuppliers([$id])` attach the supplier with that id. They used to throw
   `InvalidSupplierException` for any supplier not already attached to the item.
+- `addSuppliers()` attaches nothing when one of the suppliers it is given is invalid. It used to attach the suppliers
+  listed before the invalid one, then throw.
 - `getSupplier()` and `removeSupplier()` throw `InvalidSupplierException` for a numeric id that matches none of the
   item's suppliers, and `addSupplier()` for one that matches no supplier. `getMovement()`, `rollbackMovement()` and
   `rollback($movement)` throw `InvalidMovementException` for a numeric id that matches no movement on the stock. Both
