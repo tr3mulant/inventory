@@ -262,4 +262,43 @@ class InventorySupplierTest extends FunctionalTestCase
 
         $item->addSupplier(999999);
     }
+
+    public function test_add_supplier_by_id_attaches_the_supplier()
+    {
+        $item = $this->newInventory();
+
+        $supplier = $this->newSupplier();
+
+        $this->assertTrue($item->addSupplier($supplier->id));
+
+        $this->assertEquals([$supplier->id], $item->suppliers()->pluck('suppliers.id')->all());
+    }
+
+    public function test_add_suppliers_by_id_attaches_them()
+    {
+        $item = $this->newInventory();
+
+        $a = $this->newSupplier();
+
+        $b = $this->newSupplier();
+
+        $item->addSuppliers([$a->id, $b->id]);
+
+        $this->assertEqualsCanonicalizing([$a->id, $b->id], $item->suppliers()->pluck('suppliers.id')->all());
+    }
+
+    public function test_add_suppliers_with_a_missing_id_attaches_none()
+    {
+        $item = $this->newInventory();
+
+        $supplier = $this->newSupplier();
+
+        try {
+            $item->addSuppliers([$supplier->id, 999999]);
+
+            $this->fail('addSuppliers() did not throw for a missing supplier id.');
+        } catch (InvalidSupplierException) {
+            $this->assertSame(0, $item->suppliers()->count());
+        }
+    }
 }
