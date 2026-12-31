@@ -286,4 +286,19 @@ class InventorySupplierTest extends FunctionalTestCase
 
         $this->assertEqualsCanonicalizing([$a->id, $b->id], $item->suppliers()->pluck('suppliers.id')->all());
     }
+
+    public function test_add_suppliers_with_a_missing_id_attaches_none()
+    {
+        $item = $this->newInventory();
+
+        $supplier = $this->newSupplier();
+
+        try {
+            $item->addSuppliers([$supplier->id, 999999]);
+
+            $this->fail('addSuppliers() did not throw for a missing supplier id.');
+        } catch (InvalidSupplierException) {
+            $this->assertSame(0, $item->suppliers()->count());
+        }
+    }
 }
