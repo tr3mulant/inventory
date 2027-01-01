@@ -18,4 +18,4 @@ Branches are `feat/`, `fix/`, `docs/`, `research/` or `chore/`, with the issue n
 
 ### Checks before you push
 
-Run the three commands that CI runs: `composer lint`, `composer analyse` and `composer test`. `composer lint:fix` applies the Pint fixes.
+Run `composer lint`, `composer analyse` and `composer test`. CI runs the same tools from `vendor/bin`. `composer lint:fix` applies the Pint fixes.
