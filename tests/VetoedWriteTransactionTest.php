@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Stevebauman\Inventory\Models\Inventory;
 use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\InventoryTransaction;
+use Stevebauman\Inventory\Models\Supplier;
 use Stevebauman\Inventory\Traits\DatabaseTransactionTrait;
 
 /**
@@ -212,5 +213,82 @@ class VetoedWriteTransactionTest extends FunctionalTestCase
         } catch (\TypeError $e) {
             $this->assertSame($level, DB::transactionLevel());
         }
+    }
+
+    /**
+     * @return array<string, array{bool, callable(Inventory, Supplier): mixed, string}>
+     */
+    public static function supplierWrites(): array
+    {
+        return [
+            'addSupplier' => [false, fn (Inventory $item, Supplier $supplier) => $item->addSupplier($supplier), 'inventory.supplier.attached'],
+            'removeSupplier' => [true, fn (Inventory $item, Supplier $supplier) => $item->removeSupplier($supplier), 'inventory.supplier.detached'],
+            'addItem' => [false, fn (Inventory $item, Supplier $supplier) => $supplier->addItem($item), 'inventory.supplier.attached'],
+            'removeItem' => [true, fn (Inventory $item, Supplier $supplier) => $supplier->removeItem($item), 'inventory.supplier.detached'],
+        ];
+    }
+
+    #[DataProvider('supplierWrites')]
+    public function test_throwing_supplier_listener_leaves_a_test_wrapper_transaction_open(bool $attached, callable $write, string $event)
+    {
+        [$item, $supplier] = $this->itemAndSupplier($attached);
+
+        Event::listen($event, fn () => throw new \RuntimeException);
+
+        $connection = DB::connection();
+        $connection->setTransactionManager(new DatabaseTransactionsManager([$connection->getName()]));
+        $connection->beginTransaction();
+
+        try {
+            $this->assertFalse($write($item, $supplier));
+            $this->assertSame(1, DB::transactionLevel());
+            $this->assertSame(! $attached, $item->suppliers()->whereKey($supplier->getKey())->exists());
+        } finally {
+            DB::rollBack(0);
+        }
+    }
+
+    #[DataProvider('supplierWrites')]
+    public function test_throwing_supplier_listener_returns_false_for_a_kept_write_without_an_outer_transaction(bool $attached, callable $write, string $event)
+    {
+        [$item, $supplier] = $this->itemAndSupplier($attached);
+
+        Event::listen($event, fn () => throw new \RuntimeException);
+
+        $this->assertFalse($write($item, $supplier));
+        $this->assertSame(! $attached, $item->suppliers()->whereKey($supplier->getKey())->exists());
+        $this->assertSame(0, DB::transactionLevel());
+    }
+
+    #[DataProvider('supplierWrites')]
+    public function test_throwing_supplier_listener_waits_for_the_callers_commit(bool $attached, callable $write, string $event)
+    {
+        [$item, $supplier] = $this->itemAndSupplier($attached);
+
+        Event::listen($event, fn () => throw new \RuntimeException);
+
+        DB::beginTransaction();
+
+        try {
+            $this->assertTrue($write($item, $supplier));
+            $this->assertSame(1, DB::transactionLevel());
+        } finally {
+            DB::rollBack(0);
+        }
+    }
+
+    /**
+     * @return array{Inventory, Supplier}
+     */
+    private function itemAndSupplier(bool $attached): array
+    {
+        $item = $this->newInventory();
+        $supplier = $this->newSupplier();
+
+        if ($attached) {
+            $item->suppliers()->attach($supplier);
+        }
+
+        return [$item, $supplier];
     }
 }
