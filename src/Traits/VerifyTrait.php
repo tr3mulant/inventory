@@ -34,6 +34,21 @@ trait VerifyTrait
     }
 
     /**
+     * Throws InvalidQuantityException when the extra pivot attributes hold a
+     * quantity, which would replace the validated quantity argument.
+     *
+     * @param  array<string, mixed>  $extra
+     *
+     * @throws InvalidQuantityException
+     */
+    private function rejectQuantityInExtra(array $extra): void
+    {
+        if (array_key_exists('quantity', $extra)) {
+            throw new InvalidQuantityException(Lang::get('inventory::exceptions.QuantityInExtra'));
+        }
+    }
+
+    /**
      * Returns true/false if the number specified is numeric.
      *
      * @param  mixed  $number

@@ -244,6 +244,9 @@ parameter to save/update your assemblies pivot table. For example:
     $item->updateAssemblyItem($childItem, 10, ['extra_field' => 'Testing']);
     $item->updateAssemblyItems($childItem, 10, ['extra_field' => 'Testing']);
 
+The quantity goes in the second parameter only. A `quantity` key in the extra array throws an
+`InvalidQuantityException`.
+
 #### Retrieving an items assembly items from the cache
 
 To retrieve the current items cached assembly, use the method `getCachedAssemblyItems()`:

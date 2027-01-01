@@ -186,6 +186,8 @@ trait BundleTrait
      */
     public function addBundleItem(Model $component, $quantity = 1, array $extra = [])
     {
+        $this->rejectQuantityInExtra($extra);
+
         if ($this->isValidQuantity($quantity)) {
             if (! $this->is_bundle) {
                 $this->makeBundle();
@@ -257,6 +259,8 @@ trait BundleTrait
      */
     public function updateBundleItem($component, $quantity = 1, array $extra = [])
     {
+        $this->rejectQuantityInExtra($extra);
+
         if ($this->isValidQuantity($quantity)) {
             $id = $component;
 

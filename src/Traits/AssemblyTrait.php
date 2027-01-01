@@ -166,6 +166,8 @@ trait AssemblyTrait
      */
     public function addAssemblyItem(Model $part, $quantity = 1, array $extra = [])
     {
+        $this->rejectQuantityInExtra($extra);
+
         if ($this->isValidQuantity($quantity)) {
             if (! $this->is_assembly) {
                 $this->makeAssembly();
@@ -230,6 +232,8 @@ trait AssemblyTrait
      */
     public function updateAssemblyItem($part, $quantity = 1, array $extra = [])
     {
+        $this->rejectQuantityInExtra($extra);
+
         if ($this->isValidQuantity($quantity)) {
             $id = $part;
 
