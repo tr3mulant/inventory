@@ -239,11 +239,9 @@ trait AssemblyTrait
 
             $attributes = array_merge(['quantity' => $quantity], $extra);
 
-            // Not updateExistingPivot()'s row count: MySQL counts changed rows, so it is 0 when
-            // the pivot row already holds these values.
-            if ($this->assemblies()->newPivotStatementForId($id)->exists()) {
-                $this->assemblies()->updateExistingPivot($id, $attributes);
-
+            // MySQL counts changed rows, so the update reports 0 when the pivot row already
+            // holds these values. Only then does it take a query to learn the row exists.
+            if ($this->assemblies()->updateExistingPivot($id, $attributes) || $this->assemblies()->newPivotStatementForId($id)->exists()) {
                 $this->fireEvent('inventory.assembly.part-updated', [
                     'item' => $this,
                     'part' => $part,

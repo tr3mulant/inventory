@@ -266,11 +266,9 @@ trait BundleTrait
 
             $attributes = array_merge(['quantity' => $quantity], $extra);
 
-            // Not updateExistingPivot()'s row count: MySQL counts changed rows, so it is 0 when
-            // the pivot row already holds these values.
-            if ($this->bundles()->newPivotStatementForId($id)->exists()) {
-                $this->bundles()->updateExistingPivot($id, $attributes);
-
+            // MySQL counts changed rows, so the update reports 0 when the pivot row already
+            // holds these values. Only then does it take a query to learn the row exists.
+            if ($this->bundles()->updateExistingPivot($id, $attributes) || $this->bundles()->newPivotStatementForId($id)->exists()) {
                 $this->fireEvent('inventory.bundle.component-updated', [
                     'item' => $this,
                     'component' => $component,
