@@ -49,7 +49,7 @@ trait DatabaseTransactionTrait
     {
         $this->dbStartTransaction();
 
-        $level = DB::transactionLevel();
+        $level = $this->getConnection()->transactionLevel();
 
         try {
             if ($result = $write()) {
@@ -62,7 +62,7 @@ trait DatabaseTransactionTrait
                 return $result;
             }
         } catch (\Throwable $e) {
-            if (DB::transactionLevel() >= $level) {
+            if ($this->getConnection()->transactionLevel() >= $level) {
                 $this->dbRollbackTransaction();
             }
 
@@ -73,7 +73,7 @@ trait DatabaseTransactionTrait
             return false;
         }
 
-        if (DB::transactionLevel() >= $level) {
+        if ($this->getConnection()->transactionLevel() >= $level) {
             $this->dbRollbackTransaction();
         }
 
@@ -87,7 +87,7 @@ trait DatabaseTransactionTrait
      */
     protected function dbStartTransaction()
     {
-        DB::beginTransaction();
+        $this->getConnection()->beginTransaction();
     }
 
     /**
@@ -97,7 +97,7 @@ trait DatabaseTransactionTrait
      */
     protected function dbCommitTransaction()
     {
-        DB::commit();
+        $this->getConnection()->commit();
     }
 
     /**
@@ -107,6 +107,6 @@ trait DatabaseTransactionTrait
      */
     protected function dbRollbackTransaction()
     {
-        DB::rollback();
+        $this->getConnection()->rollBack();
     }
 }
