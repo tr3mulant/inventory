@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
 use Stevebauman\Inventory\Traits\AssemblyTrait;
 
 /**
@@ -683,5 +684,108 @@ class InventoryAssemblyTest extends FunctionalTestCase
 
         $this->assertSame($item, $item->addAssemblyItem($part));
         $this->assertSame('part-uuid', $item->getAssemblyItems()->sole()->getKey());
+    }
+
+    public function test_add_assembly_item_rejects_a_quantity_in_extra()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        Event::fake(['inventory.assembly.part-added']);
+
+        foreach ([null, 5, 2] as $value) {
+            $this->assertQuantityInExtraThrows(fn () => $item->addAssemblyItem($child, 2, ['quantity' => $value]));
+        }
+
+        $this->assertSame(0, $item->assemblies()->newPivotStatement()->count());
+        $this->assertFalse((bool) $item->fresh()->is_assembly);
+        Event::assertNotDispatched('inventory.assembly.part-added');
+    }
+
+    public function test_add_assembly_item_already_in_assembly_rejects_a_quantity_in_extra()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        $item->addAssemblyItem($child, 3);
+
+        $this->assertQuantityInExtraThrows(fn () => $item->addAssemblyItem($child, 2, ['quantity' => null]));
+
+        $this->assertEquals([3], $item->assemblies()->newPivotStatement()->pluck('quantity')->all());
+    }
+
+    public function test_add_assembly_items_rejects_a_quantity_in_extra()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        $this->assertQuantityInExtraThrows(fn () => $item->addAssemblyItems([$child], 2, ['quantity' => 5]));
+
+        $this->assertSame(0, $item->assemblies()->newPivotStatement()->count());
+    }
+
+    public function test_update_assembly_item_rejects_a_quantity_in_extra()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        $item->addAssemblyItem($child, 3);
+
+        Event::fake(['inventory.assembly.part-updated']);
+
+        foreach ([null, -7, 'abc', 4] as $value) {
+            $this->assertQuantityInExtraThrows(fn () => $item->updateAssemblyItem($child, 4, ['quantity' => $value]));
+        }
+
+        $this->assertEquals([3], $item->assemblies()->newPivotStatement()->pluck('quantity')->all());
+        Event::assertNotDispatched('inventory.assembly.part-updated');
+    }
+
+    public function test_update_assembly_items_rejects_a_quantity_in_extra()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        $item->addAssemblyItem($child, 3);
+
+        $this->assertQuantityInExtraThrows(fn () => $item->updateAssemblyItems([$child], 4, ['quantity' => 5]));
+
+        $this->assertEquals([3], $item->assemblies()->newPivotStatement()->pluck('quantity')->all());
+    }
+
+    public function test_assembly_item_extra_still_fills_other_pivot_columns()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        $item->addAssemblyItem($child, 3, ['created_at' => '2001-01-01 00:00:00']);
+        $this->assertSame(['2001-01-01 00:00:00'], $item->assemblies()->newPivotStatement()->pluck('created_at')->all());
+
+        $item->updateAssemblyItem($child, 4, ['created_at' => '2002-02-02 00:00:00']);
+        $this->assertSame(['2002-02-02 00:00:00'], $item->assemblies()->newPivotStatement()->pluck('created_at')->all());
+        $this->assertEquals([4], $item->assemblies()->newPivotStatement()->pluck('quantity')->all());
+    }
+
+    private function newChildOf($item)
+    {
+        return $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+    }
+
+    private function assertQuantityInExtraThrows(callable $call): void
+    {
+        try {
+            $call();
+        } catch (InvalidQuantityException $e) {
+            $this->assertStringContainsString('$extra', $e->getMessage());
+
+            return;
+        }
+
+        $this->fail('Expected InvalidQuantityException for a quantity key in $extra.');
     }
 }
