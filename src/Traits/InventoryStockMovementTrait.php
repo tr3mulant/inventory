@@ -9,7 +9,7 @@ use Stevebauman\Inventory\Exceptions\StockNotFoundException;
 /**
  * Trait InventoryStockMovementTrait.
  *
- * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
+ * @phpstan-require-extends Model
  */
 trait InventoryStockMovementTrait
 {

@@ -21,7 +21,7 @@ use Stevebauman\Inventory\Models\Supplier;
 /**
  * Trait InventoryTrait.
  *
- * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
+ * @phpstan-require-extends Model
  */
 trait InventoryTrait
 {

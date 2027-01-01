@@ -14,7 +14,7 @@ use Stevebauman\Inventory\Exceptions\NonEmptyBundleException;
 /**
  * Class BundleTrait.
  *
- * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
+ * @phpstan-require-extends Model
  */
 trait BundleTrait
 {

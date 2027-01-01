@@ -13,7 +13,7 @@ use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
 /**
  * Class AssemblyTrait.
  *
- * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
+ * @phpstan-require-extends Model
  */
 trait AssemblyTrait
 {

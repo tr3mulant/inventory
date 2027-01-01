@@ -13,7 +13,7 @@ use Stevebauman\Inventory\Exceptions\InvalidVariantException;
 /**
  * Trait InventoryVariantTrait.
  *
- * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
+ * @phpstan-require-extends Model
  */
 trait InventoryVariantTrait
 {
