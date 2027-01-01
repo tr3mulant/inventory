@@ -28,6 +28,8 @@ return [
 
     'InvalidQuantityException' => 'Quantity :quantity is invalid',
 
+    'QuantityInExtra' => 'Quantity cannot be passed in $extra. Use the $quantity argument',
+
     'IsParentException' => 'Item :parentName is a parent to one or more variants',
 
     'NonEmptyBundleException' => 'Cannot unmake a non-empty bundle',

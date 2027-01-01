@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
 use Stevebauman\Inventory\Traits\BundleTrait;
 
 /**
@@ -178,7 +179,8 @@ class InventoryBundleTest extends FunctionalTestCase
             'category_id' => $item->category_id,
         ]);
 
-        $item->addBundleItem($childItem, 1, ['quantity' => null]);
+        $item->addBundleItem($childItem, 1);
+        $item->bundles()->newPivotStatement()->update(['quantity' => null]);
 
         $this->assertSame($item, $item->addBundleItem($childItem, 2));
         $this->assertEquals(1, $item->getBundleItems()->count());
@@ -807,5 +809,108 @@ class InventoryBundleTest extends FunctionalTestCase
 
         $this->assertSame($item, $item->addBundleItem($component));
         $this->assertSame('component-uuid', $item->getBundleItems()->sole()->getKey());
+    }
+
+    public function test_add_bundle_item_rejects_a_quantity_in_extra()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        Event::fake(['inventory.bundle.component-added']);
+
+        foreach ([null, 5, 2] as $value) {
+            $this->assertQuantityInExtraThrows(fn () => $item->addBundleItem($child, 2, ['quantity' => $value]));
+        }
+
+        $this->assertSame(0, $item->bundles()->newPivotStatement()->count());
+        $this->assertFalse((bool) $item->fresh()->is_bundle);
+        Event::assertNotDispatched('inventory.bundle.component-added');
+    }
+
+    public function test_add_bundle_item_already_in_bundle_rejects_a_quantity_in_extra()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        $item->addBundleItem($child, 3);
+
+        $this->assertQuantityInExtraThrows(fn () => $item->addBundleItem($child, 2, ['quantity' => null]));
+
+        $this->assertEquals([3], $item->bundles()->newPivotStatement()->pluck('quantity')->all());
+    }
+
+    public function test_add_bundle_items_rejects_a_quantity_in_extra()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        $this->assertQuantityInExtraThrows(fn () => $item->addBundleItems([$child], 2, ['quantity' => 5]));
+
+        $this->assertSame(0, $item->bundles()->newPivotStatement()->count());
+    }
+
+    public function test_update_bundle_item_rejects_a_quantity_in_extra()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        $item->addBundleItem($child, 3);
+
+        Event::fake(['inventory.bundle.component-updated']);
+
+        foreach ([null, -7, 'abc', 4] as $value) {
+            $this->assertQuantityInExtraThrows(fn () => $item->updateBundleItem($child, 4, ['quantity' => $value]));
+        }
+
+        $this->assertEquals([3], $item->bundles()->newPivotStatement()->pluck('quantity')->all());
+        Event::assertNotDispatched('inventory.bundle.component-updated');
+    }
+
+    public function test_update_bundle_items_rejects_a_quantity_in_extra()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        $item->addBundleItem($child, 3);
+
+        $this->assertQuantityInExtraThrows(fn () => $item->updateBundleItems([$child], 4, ['quantity' => 5]));
+
+        $this->assertEquals([3], $item->bundles()->newPivotStatement()->pluck('quantity')->all());
+    }
+
+    public function test_bundle_item_extra_still_fills_other_pivot_columns()
+    {
+        $item = $this->newInventory();
+        $child = $this->newChildOf($item);
+
+        $item->addBundleItem($child, 3, ['created_at' => '2001-01-01 00:00:00']);
+        $this->assertSame(['2001-01-01 00:00:00'], $item->bundles()->newPivotStatement()->pluck('created_at')->all());
+
+        $item->updateBundleItem($child, 4, ['created_at' => '2002-02-02 00:00:00']);
+        $this->assertSame(['2002-02-02 00:00:00'], $item->bundles()->newPivotStatement()->pluck('created_at')->all());
+        $this->assertEquals([4], $item->bundles()->newPivotStatement()->pluck('quantity')->all());
+    }
+
+    private function newChildOf($item)
+    {
+        return $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+    }
+
+    private function assertQuantityInExtraThrows(callable $call): void
+    {
+        try {
+            $call();
+        } catch (InvalidQuantityException $e) {
+            $this->assertStringContainsString('$extra', $e->getMessage());
+
+            return;
+        }
+
+        $this->fail('Expected InvalidQuantityException for a quantity key in $extra.');
     }
 }

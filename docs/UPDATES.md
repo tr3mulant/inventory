@@ -119,6 +119,10 @@ and the database schema are unchanged, so no migration is needed.
   one and its movements on another, the write is not atomic across them. One such layout loses a rollback it had: with
   the stock on the default connection and the inventory transaction on another, a stock change used to roll back when
   the inventory transaction failed to save, and now stays.
+- `addBundleItem()`, `updateBundleItem()`, `addAssemblyItem()` and `updateAssemblyItem()` throw
+  `InvalidQuantityException` when `$extra` has a `quantity` key, whatever its value, and so do the plural methods that
+  call them. The key used to replace the `$quantity` argument without being validated. Pass the quantity as
+  `$quantity`; `$extra` still fills every other pivot column.
 - Docblock types are narrower, which your static analysis may report: `getStockFromLocation()` and `getStockRecord()`
   return `InventoryStock`, `getLocation()` and `getSupplier()` return `Model`, `getMovement()` returns
   `InventoryStockMovement`, `getLastMovement()` returns `InventoryStockMovement|false`, `getCustomAttributeValueObj()`
