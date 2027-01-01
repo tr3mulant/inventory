@@ -106,6 +106,12 @@ and the database schema are unchanged, so no migration is needed.
   had enough.
 - `reserved($quantity, true)` creates the back order when the stock is too low. It used to throw
   `InvalidTransactionStateException`.
+- A write opens its transaction on the connection of the model that makes it. It used to open it on the default
+  connection, so a model on another connection wrote outside any transaction, and two writes at once could lose one.
+  One transaction covers one connection: when the models of one write sit on different connections, such as a stock on
+  one and its movements on another, the write is not atomic across them. One such layout loses a rollback it had: with
+  the stock on the default connection and the inventory transaction on another, a stock change used to roll back when
+  the inventory transaction failed to save, and now stays.
 - Docblock types are narrower, which your static analysis may report: `getStockFromLocation()` and `getStockRecord()`
   return `InventoryStock`, `getLocation()` and `getSupplier()` return `Model`, `getMovement()` returns
   `InventoryStockMovement`, `getLastMovement()` returns `InventoryStockMovement|false`, `getCustomAttributeValueObj()`
