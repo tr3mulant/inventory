@@ -77,6 +77,13 @@ class FunctionalTestCase extends TestCase
             'database' => ':memory:',
             'prefix' => '',
         ]);
+
+        // DB_CONNECTION=mysql runs the suite on MySQL, with the DB_HOST, DB_PORT, DB_DATABASE,
+        // DB_USERNAME and DB_PASSWORD that Testbench's mysql connection reads.
+        if (env('DB_CONNECTION') === 'mysql') {
+            $app['config']->set('database.connections.testbench', $app['config']->get('database.connections.mysql'));
+        }
+
         $app['config']->set('inventory.load_migrations', true);
     }
 
@@ -91,6 +98,8 @@ class FunctionalTestCase extends TestCase
 
         // echo "Running database migrations...\n";
         // $this->loadLaravelMigrations();
+        // A MySQL database outlives the test that filled it, unlike sqlite :memory:.
+        $this->artisan('db:wipe', ['--database' => 'testbench'])->run();
         $this->loadMigrationsFrom(__DIR__.'/test_migrations');
         $this->artisan('migrate', ['--database' => 'testbench'])->run();
 

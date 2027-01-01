@@ -200,6 +200,47 @@ class InventoryAssemblyTest extends FunctionalTestCase
         $this->assertEquals(10, $items->get(1)->pivot->quantity);
     }
 
+    public function test_update_assembly_item_to_the_values_it_already_holds()
+    {
+        // MySQL reports changed rows, not matched rows: within one second, an update that
+        // changes nothing (not even updated_at) affects 0 rows.
+        $this->freezeSecond();
+
+        $item = $this->newInventory();
+
+        $childItem = $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+
+        $item->addAssemblyItem($childItem, 5);
+
+        Event::fake(['inventory.assembly.part-updated']);
+
+        $this->assertSame($item, $item->updateAssemblyItem($childItem, 5));
+        $this->assertEquals(1, $item->updateAssemblyItems([$childItem], 5));
+        Event::assertDispatched('inventory.assembly.part-updated', 2);
+    }
+
+    public function test_update_assembly_item_that_is_not_in_the_assembly()
+    {
+        $item = $this->newInventory();
+
+        $childItem = $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+
+        Event::fake(['inventory.assembly.part-updated']);
+
+        $this->assertFalse($item->updateAssemblyItem($childItem, 5));
+        Event::assertNotDispatched('inventory.assembly.part-updated');
+    }
+
     public function test_update_invalid_quantity_with_assembly_item()
     {
         $item = $this->newInventory();
@@ -633,6 +674,10 @@ class InventoryAssemblyTest extends FunctionalTestCase
 
     public function test_add_assembly_item_accepts_a_part_with_a_different_non_numeric_key()
     {
+        if (DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('Needs SQLite, which stores a string key in the integer key columns.');
+        }
+
         $item = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'item-uuid', 'is_assembly' => true])->syncOriginal();
         $part = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'part-uuid', 'is_assembly' => true])->syncOriginal();
 
