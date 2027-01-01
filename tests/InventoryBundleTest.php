@@ -308,10 +308,12 @@ class InventoryBundleTest extends FunctionalTestCase
         ]);
 
         $item->addBundleItem($childItem, 0);
+        $item->getBundleItems();
 
         Event::fake(['inventory.bundle.component-updated']);
 
         $this->assertSame($item, $item->addBundleItem($childItem, 0));
+        $this->assertFalse($item->hasCachedBundleItems());
         $this->assertEquals(1, $item->addBundleItems([$childItem], 0));
         Event::assertDispatched('inventory.bundle.component-updated', 2);
     }
@@ -332,10 +334,12 @@ class InventoryBundleTest extends FunctionalTestCase
         ]);
 
         $item->addBundleItem($childItem, 5);
+        $item->getBundleItems();
 
         Event::fake(['inventory.bundle.component-updated']);
 
         $this->assertSame($item, $item->updateBundleItem($childItem, 5));
+        $this->assertFalse($item->hasCachedBundleItems());
         $this->assertEquals(1, $item->updateBundleItems([$childItem], 5));
         Event::assertDispatched('inventory.bundle.component-updated', 2);
     }

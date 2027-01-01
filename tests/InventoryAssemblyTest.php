@@ -216,10 +216,12 @@ class InventoryAssemblyTest extends FunctionalTestCase
         ]);
 
         $item->addAssemblyItem($childItem, 5);
+        $item->getAssemblyItems();
 
         Event::fake(['inventory.assembly.part-updated']);
 
         $this->assertSame($item, $item->updateAssemblyItem($childItem, 5));
+        $this->assertFalse($item->hasCachedAssemblyItems());
         $this->assertEquals(1, $item->updateAssemblyItems([$childItem], 5));
         Event::assertDispatched('inventory.assembly.part-updated', 2);
     }
