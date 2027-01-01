@@ -58,6 +58,13 @@ and the database schema are unchanged, so no migration is needed.
   That call used to throw `UniqueConstraintViolationException`.
 - `addBundleItems()` counts every component it adds or increases. It used to leave out components that were already in
   the bundle, so adding the same component four times returned 1, not 4.
+- On MySQL, `updateBundleItem()` and `updateAssemblyItem()` return the item and fire
+  `inventory.bundle.component-updated` or `inventory.assembly.part-updated` when the component or part already holds
+  the quantity and extra attributes they are given. They used to return `false` and fire nothing when the update
+  changed no column, which needs the call to land in the same second as the row's `updated_at`. `addBundleItem()` with
+  a quantity of 0 for a component already in the bundle, `addBundleItems()`, `updateBundleItems()` and
+  `updateAssemblyItems()` follow: they return the item or count it. Other databases already behaved this way. A
+  component or part that is not in the bundle or assembly still returns `false` and fires nothing.
 - `SupplierSKU::supplier()` works: `$sku->supplier` is the SKU's supplier. It used to return `null`.
 - `SupplierSKU::items()` has been removed. It never returned the SKU's item. Use the new `SupplierSKU::item()`:
   `$sku->item` is the SKU's inventory item.
