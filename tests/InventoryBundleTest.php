@@ -294,6 +294,73 @@ class InventoryBundleTest extends FunctionalTestCase
         $this->assertEquals(10, $items->get(1)->pivot->quantity);
     }
 
+    public function test_add_bundle_item_already_in_bundle_at_zero_quantity_with_zero_quantity()
+    {
+        $this->freezeSecond();
+
+        $item = $this->newInventory();
+
+        $childItem = $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+
+        $item->addBundleItem($childItem, 0);
+        $item->getBundleItems();
+
+        Event::fake(['inventory.bundle.component-updated']);
+
+        $this->assertSame($item, $item->addBundleItem($childItem, 0));
+        $this->assertFalse($item->hasCachedBundleItems());
+        $this->assertEquals(1, $item->addBundleItems([$childItem], 0));
+        Event::assertDispatched('inventory.bundle.component-updated', 2);
+    }
+
+    public function test_update_bundle_item_to_the_values_it_already_holds()
+    {
+        // MySQL reports changed rows, not matched rows: within one second, an update that
+        // changes nothing (not even updated_at) affects 0 rows.
+        $this->freezeSecond();
+
+        $item = $this->newInventory();
+
+        $childItem = $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+
+        $item->addBundleItem($childItem, 5);
+        $item->getBundleItems();
+
+        Event::fake(['inventory.bundle.component-updated']);
+
+        $this->assertSame($item, $item->updateBundleItem($childItem, 5));
+        $this->assertFalse($item->hasCachedBundleItems());
+        $this->assertEquals(1, $item->updateBundleItems([$childItem], 5));
+        Event::assertDispatched('inventory.bundle.component-updated', 2);
+    }
+
+    public function test_update_bundle_item_that_is_not_in_the_bundle()
+    {
+        $item = $this->newInventory();
+
+        $childItem = $this->newInventory([
+            'name' => 'Child Item',
+            'sku' => $this->generateSku(),
+            'metric_id' => $item->metric_id,
+            'category_id' => $item->category_id,
+        ]);
+
+        Event::fake(['inventory.bundle.component-updated']);
+
+        $this->assertFalse($item->updateBundleItem($childItem, 5));
+        Event::assertNotDispatched('inventory.bundle.component-updated');
+    }
+
     public function test_update_invalid_quantity_with_bundle_item()
     {
         $item = $this->newInventory();
@@ -733,9 +800,12 @@ class InventoryBundleTest extends FunctionalTestCase
 
     public function test_add_bundle_item_accepts_a_component_with_a_different_non_numeric_key()
     {
-        $item = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'item-uuid', 'is_bundle' => true])->syncOriginal();
-        $component = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'component-uuid', 'is_bundle' => true])->syncOriginal();
+        $this->createUuidInventoryTables();
+
+        $item = $this->newUuidInventory('item-uuid', ['is_bundle' => true]);
+        $component = $this->newUuidInventory('component-uuid', ['is_bundle' => true]);
 
         $this->assertSame($item, $item->addBundleItem($component));
+        $this->assertSame('component-uuid', $item->getBundleItems()->sole()->getKey());
     }
 }
