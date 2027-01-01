@@ -47,7 +47,8 @@
     "scripts": {
         "lint": "pint --test",
         "lint:fix": "pint",
-        "analyse": "phpstan analyse"
+        "analyse": "phpstan analyse",
+        "test": "paratest"
     },
     "minimum-stability": "stable",
     "config": {

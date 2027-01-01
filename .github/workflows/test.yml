@@ -51,7 +51,7 @@ jobs:
           composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-scripts
 
       - name: Run test suite
-        run: vendor/bin/paratest
+        run: composer test
 
   mysql:
     runs-on: ubuntu-latest
