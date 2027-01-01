@@ -2,12 +2,15 @@
 
 namespace Stevebauman\Inventory\Traits;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
 
 /**
  * Trait DatabaseTransactionTrait.
+ *
+ * @phpstan-require-extends Model
  */
 trait DatabaseTransactionTrait
 {

@@ -20,6 +20,8 @@ use Stevebauman\Inventory\Models\Supplier;
 
 /**
  * Trait InventoryTrait.
+ *
+ * @phpstan-require-extends Model
  */
 trait InventoryTrait
 {

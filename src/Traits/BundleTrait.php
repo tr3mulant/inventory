@@ -13,6 +13,8 @@ use Stevebauman\Inventory\Exceptions\NonEmptyBundleException;
 
 /**
  * Class BundleTrait.
+ *
+ * @phpstan-require-extends Model
  */
 trait BundleTrait
 {

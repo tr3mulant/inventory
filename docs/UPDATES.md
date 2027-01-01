@@ -127,6 +127,10 @@ and the database schema are unchanged, so no migration is needed.
   return `InventoryStock`, `getLocation()` and `getSupplier()` return `Model`, `getMovement()` returns
   `InventoryStockMovement`, `getLastMovement()` returns `InventoryStockMovement|false`, `getCustomAttributeValueObj()`
   returns `CustomAttributeValue|null`, and the supplier SKU methods take `Supplier|int|string`.
+- Static analysis (PHPStan) now reports an error when a class that does not extend `Illuminate\Database\Eloquent\Model`
+  uses one of these traits: `AssemblyTrait`, `BundleTrait`, `CustomAttributeTrait`, `DatabaseTransactionTrait`,
+  `InventoryStockMovementTrait`, `InventoryStockTrait`, `InventoryTrait`, `InventoryTransactionHistoryTrait`,
+  `InventoryTransactionTrait`, `InventoryVariantTrait` and `SupplierTrait`. Runtime behavior is unchanged.
 
 ### Updating from 1.0.* to 1.1.*
 

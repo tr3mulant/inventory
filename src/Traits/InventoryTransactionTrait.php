@@ -3,6 +3,7 @@
 namespace Stevebauman\Inventory\Traits;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Lang;
 use Stevebauman\Inventory\Exceptions\InvalidQuantityException;
@@ -14,6 +15,8 @@ use Stevebauman\Inventory\Models\InventoryStock;
 
 /**
  * Trait InventoryTransactionTrait.
+ *
+ * @phpstan-require-extends Model
  */
 trait InventoryTransactionTrait
 {
