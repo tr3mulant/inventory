@@ -3,7 +3,6 @@
 namespace Stevebauman\Inventory\Tests;
 
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -797,13 +796,12 @@ class InventoryBundleTest extends FunctionalTestCase
 
     public function test_add_bundle_item_accepts_a_component_with_a_different_non_numeric_key()
     {
-        if (DB::getDriverName() !== 'sqlite') {
-            $this->markTestSkipped('Needs SQLite, which stores a string key in the integer key columns.');
-        }
+        $this->createUuidInventoryTables();
 
-        $item = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'item-uuid', 'is_bundle' => true])->syncOriginal();
-        $component = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'component-uuid', 'is_bundle' => true])->syncOriginal();
+        $item = $this->newUuidInventory('item-uuid', ['is_bundle' => true]);
+        $component = $this->newUuidInventory('component-uuid', ['is_bundle' => true]);
 
         $this->assertSame($item, $item->addBundleItem($component));
+        $this->assertSame('component-uuid', $item->getBundleItems()->sole()->getKey());
     }
 }

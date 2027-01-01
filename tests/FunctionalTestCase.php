@@ -5,8 +5,10 @@ namespace Stevebauman\Inventory\Tests;
 use Faker\Factory;
 use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Eloquent\Model as Eloquent;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase;
 use Stevebauman\Inventory\InventoryServiceProvider;
 use Stevebauman\Inventory\Models\Category;
@@ -15,6 +17,7 @@ use Stevebauman\Inventory\Models\InventoryStock;
 use Stevebauman\Inventory\Models\Location;
 use Stevebauman\Inventory\Models\Metric;
 use Stevebauman\Inventory\Models\Supplier;
+use Stevebauman\Inventory\Tests\Fixtures\UuidInventory;
 
 class FunctionalTestCase extends TestCase
 {
@@ -444,6 +447,48 @@ class FunctionalTestCase extends TestCase
     protected static function dropTables()
     {
         DB::schema()->dropAllTables();
+    }
+
+    /**
+     * Creates the tables of UuidInventory: the inventories table and its two pivot
+     * tables, with string keys.
+     */
+    protected function createUuidInventoryTables(): void
+    {
+        Schema::create('uuid_inventories', function (Blueprint $table) {
+            $table->string('id', 36)->primary();
+            $table->timestamps();
+            $table->softDeletes();
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->string('name');
+            $table->boolean('is_assembly')->default(false);
+            $table->boolean('is_bundle')->default(false);
+        });
+
+        foreach (['uuid_inventory_assemblies' => 'part_id', 'uuid_inventory_bundles' => 'component_id'] as $pivot => $relatedKey) {
+            Schema::create($pivot, function (Blueprint $table) use ($relatedKey) {
+                $table->id();
+                $table->timestamps();
+                $table->string('inventory_id', 36);
+                $table->string($relatedKey, 36);
+                $table->integer('quantity')->nullable();
+
+                $table->foreign('inventory_id')->references('id')->on('uuid_inventories')->onDelete('cascade');
+                $table->foreign($relatedKey)->references('id')->on('uuid_inventories')->onDelete('cascade');
+                $table->unique(['inventory_id', $relatedKey]);
+            });
+        }
+    }
+
+    /**
+     * @return UuidInventory
+     */
+    protected function newUuidInventory(string $id, array $attributes = [])
+    {
+        $item = (new UuidInventory)->forceFill(['id' => $id, 'name' => 'Milk'] + $attributes);
+        $item->save();
+
+        return $item;
     }
 
     protected function generateSku()

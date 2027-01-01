@@ -674,13 +674,12 @@ class InventoryAssemblyTest extends FunctionalTestCase
 
     public function test_add_assembly_item_accepts_a_part_with_a_different_non_numeric_key()
     {
-        if (DB::getDriverName() !== 'sqlite') {
-            $this->markTestSkipped('Needs SQLite, which stores a string key in the integer key columns.');
-        }
+        $this->createUuidInventoryTables();
 
-        $item = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'item-uuid', 'is_assembly' => true])->syncOriginal();
-        $part = $this->newInventory()->setKeyType('string')->forceFill(['id' => 'part-uuid', 'is_assembly' => true])->syncOriginal();
+        $item = $this->newUuidInventory('item-uuid', ['is_assembly' => true]);
+        $part = $this->newUuidInventory('part-uuid', ['is_assembly' => true]);
 
         $this->assertSame($item, $item->addAssemblyItem($part));
+        $this->assertSame('part-uuid', $item->getAssemblyItems()->sole()->getKey());
     }
 }
