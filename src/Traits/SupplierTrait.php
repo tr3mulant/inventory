@@ -106,24 +106,14 @@ trait SupplierTrait
      */
     private function processItemAttach($item)
     {
-        $this->dbStartTransaction();
-
-        try {
+        return $this->dbTransaction(function () use ($item) {
             $this->items()->attach($item);
 
-            $this->dbCommitTransaction();
-
-            $this->fireEvent('inventory.supplier.attached', [
-                'item' => $item,
-                'supplier' => $this,
-            ]);
-
             return true;
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+        }, 'inventory.supplier.attached', [
+            'item' => $item,
+            'supplier' => $this,
+        ]);
     }
 
     /**
@@ -134,24 +124,14 @@ trait SupplierTrait
      */
     private function processItemDetach($item)
     {
-        $this->dbStartTransaction();
-
-        try {
+        return $this->dbTransaction(function () use ($item) {
             $this->items()->detach($item);
 
-            $this->dbCommitTransaction();
-
-            $this->fireEvent('inventory.supplier.detached', [
-                'item' => $item,
-                'supplier' => $this,
-            ]);
-
             return true;
-        } catch (\Exception $e) {
-            $this->dbRollbackTransaction();
-        }
-
-        return false;
+        }, 'inventory.supplier.detached', [
+            'item' => $item,
+            'supplier' => $this,
+        ]);
     }
 
     /**
