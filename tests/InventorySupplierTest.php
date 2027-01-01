@@ -3,6 +3,7 @@
 namespace Stevebauman\Inventory\Tests;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use Stevebauman\Inventory\Exceptions\InvalidSupplierException;
 use Stevebauman\Inventory\Models\Inventory;
@@ -26,17 +27,15 @@ class InventorySupplierTest extends FunctionalTestCase
 
         $newSupplier = $this->newSupplier();
 
-        // Sometimes we get "facade root not set" errors, so we have to do
-        // this on the first test.  Why?  ...  Laravel I guess is why.
-        DB::shouldReceive('beginTransaction')->once()->andReturn(true);
-        DB::shouldReceive('commit')->once()->andReturn(true);
-        DB::shouldReceive('afterCommit')->once()->andReturnUsing(fn (callable $fire) => $fire());
+        Event::fake(['inventory.supplier.attached']);
 
         $item->addSupplier($newSupplier);
 
         $supplier = $item->suppliers()->first();
 
         $this->assertEquals('Supplier', $supplier->name);
+        Event::assertDispatched('inventory.supplier.attached', 1);
+        $this->assertSame(0, DB::transactionLevel());
     }
 
     /**
