@@ -8,6 +8,8 @@ use Stevebauman\Inventory\Exceptions\NotEnoughStockException;
 
 /**
  * Trait DatabaseTransactionTrait.
+ *
+ * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
  */
 trait DatabaseTransactionTrait
 {

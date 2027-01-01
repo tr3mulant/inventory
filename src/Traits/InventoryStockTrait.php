@@ -16,6 +16,8 @@ use Stevebauman\Inventory\Models\InventoryStockMovement;
 
 /**
  * Trait InventoryStockTrait.
+ *
+ * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
  */
 trait InventoryStockTrait
 {

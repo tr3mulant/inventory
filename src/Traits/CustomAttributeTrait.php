@@ -12,6 +12,8 @@ use Stevebauman\Inventory\Models\CustomAttributeValue;
 
 /**
  * Class CustomAttributeTrait.
+ *
+ * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
  */
 trait CustomAttributeTrait
 {

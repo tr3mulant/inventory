@@ -9,6 +9,8 @@ use Stevebauman\Inventory\Exceptions\InvalidItemException;
 
 /**
  * Trait SupplierTrait.
+ *
+ * @phpstan-require-extends \Illuminate\Database\Eloquent\Model
  */
 trait SupplierTrait
 {
