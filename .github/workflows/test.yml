@@ -53,6 +53,50 @@ jobs:
       - name: Run test suite
         run: vendor/bin/paratest
 
+  mysql:
+    runs-on: ubuntu-latest
+    name: Bundle and assembly tests on MySQL 8.0
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: inventory_test
+        ports:
+          - 3306:3306
+        options: >-
+          --tmpfs /var/lib/mysql
+          --health-cmd "mysqladmin ping -uroot -proot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+
+      - name: Install Composer dependencies
+        run: composer update --prefer-stable --prefer-dist --no-interaction --no-scripts
+
+      # MySQL counts changed rows where SQLite counts matched rows. Only these tests depend on it.
+      - name: Run bundle and assembly tests
+        run: vendor/bin/phpunit --no-coverage tests/InventoryBundleTest.php tests/InventoryAssemblyTest.php
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: inventory_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+
   lint:
     runs-on: ubuntu-latest
     name: Lint and static analysis
@@ -79,8 +123,8 @@ jobs:
 
   ci-passed:
     if: always()
-    needs: [tests, lint]
+    needs: [tests, mysql, lint]
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every required job succeeded
-        run: test "${{ needs.tests.result }}" = "success" && test "${{ needs.lint.result }}" = "success"
+        run: test "${{ needs.tests.result }}" = "success" && test "${{ needs.mysql.result }}" = "success" && test "${{ needs.lint.result }}" = "success"
